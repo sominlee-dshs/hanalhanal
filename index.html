@@ -1,0 +1,1032 @@
+<title>한알한알 포도 플래너</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poor+Story&display=swap">
+<style>
+/* Layout: a primary-school picture diary. Left: the crayon grape field with the praise character. Right: the diary page (date/weather row, goal, to-dos, one-line diary on 원고지). Below: 2-week strip and harvested clusters. Deliberately single-theme: it is a paper notebook. */
+:root{
+  color-scheme:light;
+  --paper:#F7F6EE; --sheet:#FFFFFF; --ink:#2C2C3A; --muted:#5A5A6E; --pen:#3E5BA9; --rule:#8FA3D6; --rule-soft:#D6DEF2;
+  --red:#C9362B; --grape:#8A4FCF; --grape-deep:#4E2390; --grape-light:#C9A6F2; --grape-empty:#9D9DAE;
+  --leaf:#5DAE48; --leaf-deep:#2F7A2B; --stem:#7A4A28; --note:#FFF6C9; --blush:#FF8DB1; --sun:#F6C343; --sun-line:#E8963A;
+  --hand:"Poor Story","Gaegu","Apple SD Gothic Neo","Malgun Gothic",cursive;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--paper)}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:20px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 56px}
+.wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:700;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px dashed var(--pen);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:34px;color:var(--pen);line-height:1}
+.brand small{display:block;font-size:16px;color:var(--muted)}
+.top-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.motive{max-width:340px;background:var(--note);border:0;padding:8px 14px 8px 12px;transform:rotate(-1.5deg);box-shadow:0 3px 6px rgba(0,0,0,.12);text-align:left;font-size:17px;line-height:1.3}
+.motive b{color:var(--red);margin-right:4px}
+.motive span{overflow-wrap:anywhere}
+.chip{border:2px solid var(--ink);background:var(--sheet);border-radius:999px;padding:3px 14px;font-size:17px}
+.chip:hover{background:var(--note)}
+
+.banner{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px dashed var(--pen);background:var(--sheet);padding:10px 16px;font-size:18px}
+.banner b{color:var(--pen)}
+
+.main{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+
+/* field (grape side) */
+.field{position:relative;background:var(--sheet);border:2px solid var(--pen);padding:16px 16px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.field-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.field-head h2{font-size:28px;line-height:1.1}
+.field-head p{font-size:17px;color:var(--muted)}
+.tag{background:var(--note);padding:4px 12px;font-size:22px;font-weight:700;color:var(--pen);transform:rotate(3deg);box-shadow:0 3px 6px rgba(0,0,0,.12);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cluster-box{max-width:400px;width:100%;margin:0 auto}
+.cluster-box svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{text-align:center;font-size:16px;color:var(--muted)}
+.sizes{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;font-size:16px;color:var(--muted);border-top:1.5px dashed var(--rule);padding-top:10px;margin-top:4px}
+.sizes button{border:1.5px solid var(--rule);background:transparent;border-radius:999px;padding:0 10px;font-size:16px;color:var(--muted)}
+.sizes button[aria-pressed="true"]{border-color:var(--grape);background:var(--grape);color:#fff}
+
+/* character */
+.buddy{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
+.buddy img{flex:none;width:128px;height:auto;display:block}
+.bubble{position:relative;flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:20px 20px 20px 4px;padding:8px 14px;font-size:20px;font-weight:700;line-height:1.35;margin-bottom:46px;overflow-wrap:anywhere}
+.bubble small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+.bubble.say{animation:say .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes say{0%{transform:scale(.85)}100%{transform:scale(1)}}
+.bud{transform-origin:50% 100%}
+.bud.cheer{animation:wig 1.4s ease-in-out .6s 2}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.bud.hop{animation:hop .6s cubic-bezier(.3,1.4,.5,1)}
+.bud.hop.cheer{animation:hop .6s cubic-bezier(.3,1.4,.5,1),wig 1.4s ease-in-out .6s 2}
+@keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-14px) scale(.96,1.04)}70%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+.arms-up{display:none}
+.cheer .arms-up{display:inline}.cheer .arms-down{display:none}
+
+/* svg grapes */
+.gi{transform-box:fill-box;transform-origin:center}
+.gi.pop{animation:drop .95s cubic-bezier(.2,.8,.3,1) both}
+@keyframes drop{0%{transform:translateY(-90px) scale(.35);opacity:0}40%{transform:translateY(0) scale(1.18,.8);opacity:1}60%{transform:scale(.9,1.12)}78%{transform:scale(1.05,.95)}100%{transform:scale(1)}}
+.cluster{transform-box:view-box;transform-origin:150px 10px}
+.cluster.sway{animation:sway 1.2s ease-in-out .3s}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(2.2deg)}55%{transform:rotate(-1.6deg)}80%{transform:rotate(.6deg)}}
+.cluster.wiggle .gi{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* diary page */
+.diary{background:var(--sheet);border:2px solid var(--pen);display:grid;grid-template-columns:minmax(0,1fr)}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr);border-bottom:1.5px solid var(--pen)}
+.row > .k{border-right:1.5px solid var(--pen);color:var(--pen);display:grid;place-items:center;font-size:18px;padding:6px 0}
+.row > .v{padding:6px 10px;min-width:0}
+.dateline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dateline h2{font-size:22px;flex:1;min-width:0}
+@media (max-width:480px){.dateline h2{font-size:19px}.row{grid-template-columns:50px minmax(0,1fr)}}
+.nav{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--rule);background:var(--sheet);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+.nav:disabled{opacity:.3;cursor:default}
+.badge{font-size:15px;border:1.5px solid var(--red);color:var(--red);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:2px;font-weight:400}
+.badge.past{border-color:var(--muted);color:var(--muted)} .badge.future{border-color:var(--pen);color:var(--pen)}
+.weather{display:flex;gap:4px;flex-wrap:wrap}
+.weather button{border:2px solid transparent;background:transparent;border-radius:12px;padding:2px;width:44px;height:44px;display:grid;place-items:center}
+.weather button[aria-pressed="true"]{border-color:var(--red);background:#FFF1EF}
+.weather button:disabled{cursor:default}
+.weather button:disabled:not([aria-pressed="true"]){opacity:.3}
+.weather svg{width:32px;height:32px}
+.goalrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.goalrow input[type=range]{flex:1;min-width:120px;accent-color:var(--grape)}
+.goalrow output{font-size:24px;font-weight:700;color:var(--grape);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+
+.sect{padding:12px 14px;border-bottom:1.5px solid var(--pen);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.sect:last-child{border-bottom:0}
+.sect-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sect-h h3{font-size:21px;color:var(--pen)}
+.sect-h span{font-size:16px;color:var(--muted)}
+
+.meter{display:flex;align-items:center;gap:12px}
+.meter .pct{font-size:40px;font-weight:700;color:var(--grape);line-height:1;font-variant-numeric:tabular-nums;min-width:96px}
+.meter .pct small{font-size:22px}
+.track{position:relative;flex:1;height:22px}
+.track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.goalflag{position:absolute;top:-8px;bottom:-8px;width:0;border-left:3px solid var(--red);transition:left .3s}
+.goalflag span{position:absolute;top:100%;left:-14px;font-size:14px;color:var(--red);white-space:nowrap}
+.status{font-size:18px;color:var(--muted);min-height:1.5em;margin-top:6px}
+.status.win{color:var(--red);font-weight:700}
+
+.tasks{list-style:none;margin:0;padding:0;background:repeating-linear-gradient(var(--sheet) 0 41px,var(--rule-soft) 41px 43px)}
+.task{display:flex;align-items:center;gap:10px;min-height:43px;padding:0 4px}
+.task .txt{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere;line-height:1.2;padding-block:4px}
+.task.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.chk{flex:none;width:30px;height:30px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+.chk svg{width:30px;height:30px;overflow:visible}
+.chk .tick{opacity:0;stroke-dasharray:30;stroke-dashoffset:30;transition:opacity .1s,stroke-dashoffset .35s ease-out}
+.task.done .chk .tick{opacity:1;stroke-dashoffset:0}
+.chk:disabled{cursor:default}
+.del{border:0;background:none;color:var(--muted);font-size:24px;line-height:1;width:34px;height:34px;border-radius:50%;flex:none}
+.del:hover{background:var(--note);color:var(--ink)}
+.empty-tasks{min-height:86px;display:grid;place-items:center;color:var(--muted);font-size:18px;text-align:center;padding:0 10px}
+.add{display:flex;gap:8px}
+.add input,.line-input,.modal textarea{flex:1;min-width:0;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:6px 4px;font-size:20px;border-radius:0}
+.add input:focus,.line-input:focus,.modal textarea:focus{outline:none;border-bottom-color:var(--grape)}
+.btn{border:2px solid var(--ink);background:var(--grape);color:#fff;border-radius:14px;padding:4px 18px;font-size:20px;font-weight:700;white-space:nowrap;box-shadow:2px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,3px);box-shadow:none}
+.btn.ghost{background:var(--sheet);color:var(--ink)}
+.lock{font-size:16px;color:var(--muted);background:var(--paper);padding:6px 10px}
+
+.wongo{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));border-top:1.5px solid var(--rule);border-left:1.5px solid var(--rule)}
+.wongo span{aspect-ratio:1;border-right:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule);display:grid;place-items:center;font-size:21px;font-weight:700;line-height:1}
+.line-form{display:flex;gap:8px;align-items:flex-end}
+
+/* strip + shelf */
+.card{background:var(--sheet);border:2px solid var(--pen);padding:14px 16px}
+.card .sect-h{margin-bottom:10px}
+.strip-scroll{overflow-x:auto;padding:2px}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(44px,1fr));gap:4px;min-width:640px}
+.dayb{border:2px solid transparent;background:transparent;border-radius:12px;padding:4px 0;display:grid;justify-items:center;gap:0;font-size:15px;color:var(--muted)}
+.dayb .n{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.dayb svg{width:28px;height:28px}
+.dayb[aria-current="true"]{border-color:var(--pen);background:#F2F5FC}
+.dayb.today .n{color:var(--red)}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.lower{grid-template-columns:minmax(0,1fr)}}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.harv{display:grid;justify-items:center;gap:0;padding:10px 6px;border:1.5px solid var(--rule);text-align:center;background:var(--sheet)}
+.harv svg{width:76px;height:auto}
+.harv b{font-size:18px}
+.harv span{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.harv.next{border-style:dashed;color:var(--muted);font-size:16px;align-content:center;min-height:120px}
+.reward h3{font-size:22px;color:var(--pen);margin-bottom:4px}
+.reward p{font-size:17px;color:var(--muted);margin-bottom:6px}
+.reward ol{margin:0;padding-left:22px;font-size:18px}
+.soon{font-size:15px;border:1.5px solid var(--red);color:var(--red);border-radius:999px;padding:0 8px;margin-left:6px;font-weight:400;vertical-align:3px}
+
+/* long tasks */
+.ltag{display:inline-block;margin-left:8px;font-size:15px;color:var(--pen);border:1.5px solid var(--rule);border-radius:999px;padding:0 8px;text-decoration:none;vertical-align:2px}
+.task.done .ltag{text-decoration:none}
+.multi{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:17px;color:var(--muted)}
+.multi input[type=checkbox]{accent-color:var(--grape);width:18px;height:18px;vertical-align:-3px}
+.multi input[type=date]{font:inherit;font-size:17px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:2px 4px}
+.add{flex-wrap:wrap}
+.longs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lg{display:grid;gap:4px;border:1.5px dashed var(--rule);padding:8px 10px}
+.lg.fin{opacity:.6}
+.lg-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lg-top b{font-weight:400;font-size:20px;overflow-wrap:anywhere;min-width:0}
+.lg-top span{font-size:15px;color:var(--red);white-space:nowrap}
+.lg-meta{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:var(--muted);flex-wrap:wrap}
+.lg-bar{height:8px;border-radius:4px;background:var(--rule-soft);overflow:hidden}
+.lg-bar i{display:block;height:100%;background:var(--grape)}
+.lg-act{display:flex;gap:12px;justify-content:flex-end}
+.lg-act button{border:0;background:none;font-size:16px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
+.lg-act button.done{color:var(--grape)}
+.long-empty{font-size:17px;color:var(--muted)}
+.howto{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.howto li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--sheet);border:2px solid var(--rule-soft);padding:8px 12px}
+.howto .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--note);border:2px solid var(--ink)}
+.howto .ic svg{width:28px;height:28px}
+.howto b{display:block;font-size:19px;color:var(--ink);line-height:1.3}
+.howto span{display:block;font-size:16px;color:var(--muted);line-height:1.35}
+.story .howto-note{font-size:16px;color:var(--muted)}
+/* login */
+.login{position:fixed;inset:0;z-index:60;overflow-y:auto;background:
+  repeating-linear-gradient(var(--paper) 0 37px,var(--rule-soft) 37px 39px);display:grid;place-items:center;padding:24px 16px}
+.login::before{content:"";position:fixed;top:0;bottom:0;left:max(16px,calc(50% - 250px));width:2px;background:#F2A7A0}
+.login-card{position:relative;width:100%;max-width:400px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;text-align:center}
+.login-card .lbrand{display:flex;align-items:center;gap:10px}
+.login-card h1{font-size:46px;color:var(--pen);line-height:1}
+.login-card .tag{font-size:19px;color:var(--muted)}
+.login-pod{position:relative;width:190px;height:170px}
+.login-pod img{width:190px;height:auto;display:block}
+.login-pod .lb{position:absolute;right:-70px;top:4px;background:#fff;border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:4px 10px;font-size:17px;font-weight:700;white-space:nowrap;transform:rotate(3deg)}
+.login-form{width:100%;background:var(--sheet);border:2px solid var(--pen);padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;box-shadow:6px 8px 0 rgba(62,91,169,.18)}
+.login-form label{font-size:19px;color:var(--pen)}
+.login-form input{font-family:var(--hand);font-size:24px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:4px 2px;outline:none;color:var(--ink)}
+.login-form input:focus{border-bottom-color:var(--grape)}
+.login-form .btn{min-height:52px;font-size:22px}
+.login-form .err{color:var(--red);font-size:17px;min-height:1em}
+.login-note{font-size:16px;color:var(--muted);line-height:1.45}
+.login-grapes{position:absolute;pointer-events:none;opacity:.9}
+/* gallery */
+.gallery{position:fixed;inset:0;z-index:45;overflow-y:auto;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,#F6E7C8 0 26px,#F1DFBC 26px 52px)}
+.gallery:not([hidden]){display:flex}
+.gfloor{flex:none;height:64px;background:repeating-linear-gradient(90deg,#B98A57 0 120px,#AF7F4C 120px 122px),#B98A57;border-top:6px solid #8A5A2E}
+.gwrap{flex:1 0 auto;width:100%;max-width:1000px;margin:0 auto;padding:16px 16px 0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:8px;position:relative}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gtop h2{font-size:30px;color:var(--pen)}
+.gsub{font-size:18px;color:#6A5A44;text-align:center}
+.bunting{width:100%;height:56px;display:block}
+.cork{background-color:#C99560;background-image:radial-gradient(#A8743F 1.2px,transparent 1.6px),radial-gradient(#DDB07A 1px,transparent 1.5px);background-size:13px 13px,17px 17px;background-position:0 0,6px 9px;
+  border:14px solid #8A5A2E;border-radius:6px;box-shadow:inset 0 0 0 3px #6E4520,0 8px 0 rgba(90,60,30,.25);padding:28px 18px 26px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:30px 20px}
+.gboard{position:relative;background:#FFFEF8;background-image:repeating-linear-gradient(#FFFEF8 0 27px,#E3E8F5 27px 28px);padding:22px 14px 14px;transform:rotate(var(--r,0deg));box-shadow:2px 5px 0 rgba(70,40,10,.28);display:grid;justify-items:center;text-align:center;gap:2px}
+.gboard .tape{position:absolute;top:-11px;left:50%;width:76px;height:22px;margin-left:-38px;background:rgba(246,195,67,.62);transform:rotate(-4deg)}
+.gboard header b{display:block;font-size:22px;color:var(--ink)}
+.gboard header span{font-size:16px;color:var(--muted)}
+.gboard svg{width:150px;height:auto}
+.gboard .gdate{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.gboard .gmot{font-size:16px;color:var(--pen);line-height:1.35;margin-top:2px}
+.gboard .stamp{position:absolute;right:8px;top:62px;width:62px;height:62px;border:3px solid #D2402F;border-radius:50%;color:#D2402F;font-size:15px;font-weight:700;line-height:1.1;display:grid;place-items:center;transform:rotate(-16deg);opacity:.85;background:rgba(255,255,255,.35)}
+.gboard.now{background-color:#FFFFFF}
+.gboard.now .stamp{display:none}
+.gboard.now .ing{font-size:16px;color:#fff;background:var(--grape);border-radius:999px;padding:1px 10px}
+.gslot{border:3px dashed rgba(255,255,255,.75);display:grid;place-items:center;text-align:center;min-height:240px;color:#FFF8EA;font-size:19px;padding:12px}
+.gfoot{justify-self:end;align-self:end;display:flex;align-items:flex-end;gap:6px;margin:8px 0 -14px;position:relative;z-index:1}
+.gfoot img{width:110px;height:auto}
+.gfoot .lb{background:#fff;border:2px solid var(--ink);border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:18px;margin-bottom:56px;max-width:220px}
+.user-chip{background:var(--note)}
+/* story */
+.story{max-width:440px;gap:10px}
+.slide{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.story .art{width:100%;max-height:42vh;display:grid;place-items:center;border:2px solid var(--pen);overflow:hidden}
+.story .art svg{width:100%;height:auto;max-height:42vh;display:block}
+.story h2{font-size:26px;color:var(--ink);line-height:1.25}
+.story p{font-size:19px;color:var(--muted);line-height:1.45}
+.story-top{display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--rule-soft)}
+.dots i.on{width:22px;background:var(--grape)}
+.linkbtn{border:0;background:none;color:var(--muted);font-size:18px;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.story-nav{display:flex;gap:10px}
+.story-nav .btn{flex:1;min-height:50px}
+.story-nav .btn.ghost{flex:0 0 96px}
+/* modal, toast */
+.overlay{position:fixed;inset:0;background:rgba(30,25,45,.5);display:grid;place-items:center;z-index:40;padding:20px;overflow-y:auto}
+.modal{background:var(--sheet);border:2px solid var(--pen);max-width:420px;width:100%;padding:22px 22px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;position:relative;box-shadow:6px 8px 0 rgba(62,91,169,.25)}
+.modal h2{font-size:28px;color:var(--pen);line-height:1.15}
+.modal p{font-size:18px;color:var(--muted)}
+.modal textarea{resize:none;min-height:70px;line-height:1.4}
+.modal .opts{display:flex;flex-wrap:wrap;gap:6px}
+.modal .opts button{border:1.5px solid var(--rule);background:var(--sheet);border-radius:999px;padding:0 12px;font-size:18px}
+.modal .opts button[aria-pressed="true"]{background:var(--grape);border-color:var(--grape);color:#fff}
+.modal label{font-size:19px;font-weight:700}
+.modal .err{color:var(--red);font-size:16px;min-height:1.2em}
+.harvest-card{text-align:center;justify-items:center}
+.harvest-card svg.mini{width:160px;height:auto}
+.stamp{position:absolute;right:18px;top:18px;width:84px;height:84px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 5px var(--red);transform:rotate(-14deg);display:grid;place-items:center;text-align:center;color:var(--red);font-size:20px;font-weight:700;line-height:1.05;opacity:.9}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:18px;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
+.confetti i.leaf{border-radius:0 80% 0 80%;background:var(--leaf);border-color:var(--leaf-deep)}
+@media (prefers-reduced-motion: reduce){.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="crayon" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="wob"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.4" result="mask"/>
+      <feComposite in="SourceGraphic" in2="mask" operator="in" result="tex"/>
+      <feDisplacementMap in="tex" in2="wob" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="wobble" x="-10%" y="-30%" width="120%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 48 52" width="44" height="48" aria-hidden="true"><g filter="url(#crayon)">
+        <path d="M24 12 C22 7 26 5 24 1" stroke="#7A4A28" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M25 8 C31 1 41 3 43 8 C37 14 29 14 25 8Z" fill="#5DAE48"/>
+        <g fill="#8A4FCF" stroke="#4E2390" stroke-width="1.5"><circle cx="15" cy="21" r="6.5"/><circle cx="33" cy="21" r="6.5"/><circle cx="24" cy="21" r="6.5"/><circle cx="19.5" cy="32" r="6.5"/><circle cx="28.5" cy="32" r="6.5"/><circle cx="24" cy="43" r="6.5"/></g></g></svg>
+      <div><h1>한알한알</h1><small>하루를 지키면 포도알이 하나</small></div>
+    </div>
+    <div class="top-right">
+      <button class="motive" id="motiveBtn" type="button" aria-label="내 다짐 고치기"><b>내 다짐</b><span id="motiveText"></span></button>
+      <button class="chip" id="galleryBtn" type="button">포도판 전시관</button>
+      <button class="chip" id="storyBtn" type="button">포동이 이야기</button>
+      <button class="chip user-chip" id="userBtn" type="button"></button>
+      <button class="chip" id="soundBtn" type="button" aria-pressed="true"></button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden>
+    <span><b>예시 일기장이에요.</b> 오늘 할 일 하나만 더 체크해 보세요. 포도알이 채워져요.</span>
+    <button class="btn ghost" id="clearSample" type="button">내 일기장 새로 만들기</button>
+  </div>
+
+  <section class="main">
+    <div class="field" aria-labelledby="clusterTitle">
+      <div class="field-head">
+        <div><h2 id="clusterTitle">첫 번째 포도송이</h2><p id="clusterSub"></p></div>
+        <div class="tag" id="clusterCount">0 / 15알</div>
+      </div>
+      <div class="cluster-box" id="clusterBox"></div>
+      <p class="legend">포도알 한 알 = 내가 정한 목표를 지킨 하루</p>
+      <div class="buddy">
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <img id="buddy" class="bud" src="podong.webp" width="360" height="300" alt="칭찬해 주는 포도 캐릭터 포동이">
+      </div>
+      <div class="sizes"><span>한 송이 포도알 수</span><span id="sizeSeg" role="group" aria-label="한 송이 포도알 수" style="display:inline-flex;gap:6px"></span></div>
+    </div>
+
+    <div class="diary" aria-label="그림일기">
+      <div class="row"><div class="k">날짜</div><div class="v dateline">
+        <button class="nav" id="prevDay" type="button" aria-label="전날">‹</button>
+        <h2 id="dayTitle"></h2>
+        <button class="nav" id="nextDay" type="button" aria-label="다음날">›</button>
+      </div></div>
+      <div class="row"><div class="k">날씨</div><div class="v"><div class="weather" id="weather" role="group" aria-label="날씨"></div></div></div>
+      <div class="row" id="goalRow"><div class="k">목표</div><div class="v goalrow">
+        <label class="sr" for="goalRange">목표 이수율</label>
+        <input type="range" id="goalRange" min="10" max="100" step="10" value="70">
+        <output id="goalOut" for="goalRange">70%</output>
+      </div></div>
+
+      <div class="sect">
+        <div class="meter">
+          <div class="pct" id="rateBig">0<small>%</small></div>
+          <div class="track" aria-hidden="true">
+            <svg viewBox="0 0 300 22" preserveAspectRatio="none"><g filter="url(#wobble)">
+              <rect x="1" y="3" width="298" height="16" rx="8" fill="none" stroke="#2C2C3A" stroke-width="2"/>
+              <rect id="barFill" x="3" y="5" width="0" height="12" rx="6" fill="#8A4FCF" style="transition:width .5s cubic-bezier(.2,.8,.3,1)"/>
+            </g></svg>
+            <div class="goalflag" id="barMark"><span>목표</span></div>
+          </div>
+        </div>
+        <p class="status" id="status"></p>
+      </div>
+
+      <div class="sect">
+        <div class="sect-h"><h3>오늘 할 일</h3><span id="doneCount"></span></div>
+        <ul class="tasks" id="taskList"></ul>
+        <form class="add" id="addForm" autocomplete="off">
+          <label class="sr" for="taskInput">새 할 일</label>
+          <input id="taskInput" type="text" maxlength="40" placeholder="할 일을 적어요 (예: 책 20쪽 읽기)">
+          <button class="btn" type="submit">적기</button>
+          <div class="multi"><label><input type="checkbox" id="multiChk"> 여러 날에 걸쳐 할 일</label><span id="multiEnd" hidden><label for="endInput">끝나는 날</label> <input type="date" id="endInput"></span></div>
+        </form>
+        <p class="lock" id="lockNote" hidden>지난 날은 다시 고칠 수 없어요. 나중에 보상을 줄 때 공정하도록 잠가 두었어요.</p>
+      </div>
+
+      <div class="sect">
+        <div class="sect-h"><h3>여러 날 할 일</h3><span id="longCount"></span></div>
+        <ul class="longs" id="longList"></ul>
+      </div>
+
+      <div class="sect">
+        <div class="sect-h"><h3>오늘의 한 줄</h3><span>40자까지</span></div>
+        <div class="wongo" id="wongo" aria-hidden="true"></div>
+        <form class="line-form" id="lineForm" autocomplete="off">
+          <label class="sr" for="lineInput">오늘의 한 줄 일기</label>
+          <input class="line-input" id="lineInput" type="text" maxlength="40" placeholder="오늘 하루를 한 줄로 적어요">
+          <button class="btn ghost" type="submit">저장</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="histTitle">
+    <div class="sect-h"><h3 id="histTitle">최근 2주</h3><span id="streak"></span></div>
+    <div class="strip-scroll"><div class="strip" id="strip"></div></div>
+  </section>
+
+  <section class="lower">
+    <div class="card" aria-labelledby="shelfTitle">
+      <div class="sect-h"><h3 id="shelfTitle">수확한 포도송이</h3><span id="shelfCount"></span></div>
+      <button class="linkbtn" id="shelfGal" type="button" style="margin:-4px 0 10px">전시관에서 크게 보기</button>
+      <div class="shelf" id="shelf"></div>
+    </div>
+    <div class="card reward" aria-labelledby="rewardTitle">
+      <h3 id="rewardTitle">포도 보상<span class="soon">준비 중</span></h3>
+      <p>포도송이를 다 채우면 문화상품권 같은 보상으로 바꿀 수 있게 만들 예정이에요.</p>
+      <ol>
+        <li>한 송이를 다 채우면 포인트가 쌓여요</li>
+        <li>연속으로 지킨 날에는 보너스</li>
+        <li>모은 포인트를 상품권으로 바꿔요</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="storyOverlay" hidden>
+  <div class="modal story" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <div class="story-top"><div class="dots" id="storyDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button class="linkbtn" id="storySkip" type="button">건너뛰기</button></div>
+
+    <div class="slide" data-s="0">
+      <div class="art" style="background:#FFFFFF"><svg viewBox="0 0 340 330" role="img" aria-label="포도 덩굴 끝에 매달린 덜 익은 초록 포동이">
+        <g filter="url(#crayon)">
+          <circle cx="280" cy="60" r="28" fill="#F6C343" stroke="#E8963A" stroke-width="3"/>
+          <path d="M0 100 C60 70 110 110 170 90 C220 72 260 100 340 80" stroke="#7A4A28" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M60 84 C70 50 110 46 124 68 C108 92 74 96 60 84Z" fill="#5DAE48" stroke="#2F7A2B" stroke-width="2.5"/>
+          <path d="M230 88 C246 60 288 62 296 86 C278 106 244 106 230 88Z" fill="#5DAE48" stroke="#2F7A2B" stroke-width="2.5"/>
+          <path d="M120 100 C110 120 128 132 136 122 C142 114 132 108 128 114" stroke="#2F7A2B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M170 92 C168 110 172 124 170 140" stroke="#7A4A28" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M0 330 L0 300 C60 284 120 304 180 294 C240 284 300 300 340 290 L340 330Z" fill="#CFE3A6"/>
+        </g>
+        <image href="podong_green.webp" x="92" y="126" width="156" height="130"/>
+        <text x="246" y="150" font-family="Poor Story, cursive" font-size="20" fill="#3E5BA9">z z</text>
+      </svg></div>
+      <h2>안녕, 나는 포동이야.</h2>
+      <p>보다시피 아직 덜 익은 초록 포도알이야. 내가 왜 아직 초록색인지, 이야기 하나 들어 줄래?</p>
+    </div>
+
+    <div class="slide" data-s="1" hidden>
+      <div class="art" style="background:#E9DCC0"><svg viewBox="0 20 340 430" role="img" aria-label="어린이집 포도알 스티커판. 열네 알이 붙어 있고 마지막 한 칸에 초록 포동이가 있어요">
+        <defs>
+          <g id="st2s"><circle r="17" fill="#FFFFFF"/><circle r="14" fill="#8A4FCF"/><circle cx="-5" cy="-5" r="3.5" fill="#D7BBF7"/><circle cx="-4" cy="1" r="1.4" fill="#1E1530"/><circle cx="4" cy="1" r="1.4" fill="#1E1530"/><path d="M-3 5 q3 3 6 0" stroke="#1E1530" stroke-width="1.4" fill="none"/></g>
+        </defs>
+        <g transform="rotate(-3 170 200)">
+          <rect x="46" y="56" width="248" height="290" fill="#FFFEFA" stroke="#D2402F" stroke-width="4"/>
+          <rect x="56" y="66" width="228" height="270" fill="none" stroke="#D2402F" stroke-width="1.5"/>
+          <rect x="80" y="40" width="70" height="24" fill="rgba(246,195,67,.6)" transform="rotate(-8 115 52)"/>
+          <rect x="196" y="40" width="70" height="24" fill="rgba(246,195,67,.6)" transform="rotate(6 231 52)"/>
+          <text x="170" y="104" text-anchor="middle" font-family="Poor Story, cursive" font-size="28" fill="#2449A8">우리 반 포도알</text>
+          <g filter="url(#crayon)">
+            <path d="M170 116 C166 128 174 134 170 146" stroke="#2E8B3E" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M173 126 C184 112 206 114 212 126 C200 138 182 138 173 126Z" fill="none" stroke="#2E8B3E" stroke-width="2.5"/>
+          </g>
+          <use href="#st2s" x="110" y="170"/><use href="#st2s" x="140" y="170"/><use href="#st2s" x="170" y="170"/><use href="#st2s" x="200" y="170"/><use href="#st2s" x="230" y="170"/>
+          <use href="#st2s" x="125" y="198"/><use href="#st2s" x="155" y="198"/><use href="#st2s" x="185" y="198"/><use href="#st2s" x="215" y="198"/>
+          <use href="#st2s" x="140" y="226"/><use href="#st2s" x="170" y="226"/><use href="#st2s" x="200" y="226"/>
+          <use href="#st2s" x="155" y="254"/><use href="#st2s" x="185" y="254"/>
+          <circle cx="170" cy="282" r="15" fill="none" stroke="#9D9DAE" stroke-width="2" stroke-dasharray="4 3"/>
+          <image href="podong_green.webp" x="152" y="267" width="36" height="30"/>
+          <path d="M194 300 q22 14 34 2" stroke="#3E5BA9" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <text x="234" y="312" font-family="Poor Story, cursive" font-size="18" fill="#3E5BA9">나야!</text>
+          <g transform="translate(92 318) rotate(-14)"><circle r="26" fill="none" stroke="#D2402F" stroke-width="3"/><circle r="21" fill="none" stroke="#D2402F" stroke-width="1.5"/><text y="-2" text-anchor="middle" font-family="Poor Story, cursive" font-size="14" fill="#D2402F">참</text><text y="13" text-anchor="middle" font-family="Poor Story, cursive" font-size="12" fill="#D2402F">잘했어요</text></g>
+        </g>
+        <g filter="url(#crayon)">
+          <circle cx="64" cy="386" r="16" fill="#F2C9A0" stroke="#7A4A28" stroke-width="2"/>
+          <path d="M50 380 q14 -16 28 0" stroke="#3A2A18" stroke-width="5" fill="none"/>
+          <path d="M58 388 q6 5 12 0" stroke="#3A2A18" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M64 402 L64 432 M64 412 L46 398 M64 412 L84 396" stroke="#F06A4A" stroke-width="5" stroke-linecap="round"/>
+        </g>
+      </svg></div>
+      <h2>나는 원래 어린이집 포도알 스티커판의 마지막 한 칸이었어.</h2>
+      <p>한 아이가 잘한 날마다 한 알씩 붙여서, 열네 알이 차곡차곡 찼지. 이제 딱 한 알, 나만 남았었어.</p>
+    </div>
+
+    <div class="slide" data-s="2" hidden>
+      <div class="art" style="background:#3B4370"><svg viewBox="0 20 340 400" role="img" aria-label="밤이 된 빈 교실. 스티커판은 상자에 들어갔고, 초록 포동이가 창가에 혼자 앉아 달을 봐요">
+        <g filter="url(#crayon)">
+          <rect x="0" y="0" width="340" height="300" fill="#4A5384"/>
+          <rect x="0" y="300" width="340" height="140" fill="#6B5A4A"/>
+          <path d="M0 300 H340" stroke="#3A2E24" stroke-width="4"/>
+          <rect x="190" y="40" width="120" height="130" fill="#1F2650" stroke="#D9C9A8" stroke-width="6"/>
+          <path d="M250 40 V170 M190 105 H310" stroke="#D9C9A8" stroke-width="4"/>
+          <circle cx="282" cy="72" r="16" fill="#FFF2B8"/>
+          <circle cx="290" cy="66" r="14" fill="#1F2650"/>
+          <path d="M208 60 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z M226 140 l1.5 -4 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5Z" fill="#FFF2B8"/>
+          <rect x="186" y="170" width="128" height="12" fill="#D9C9A8"/>
+          <rect x="30" y="60" width="120" height="140" fill="none" stroke="#6E78A8" stroke-width="2" stroke-dasharray="7 6"/>
+          <rect x="40" y="52" width="34" height="14" fill="rgba(246,195,67,.45)" transform="rotate(-8 57 59)"/>
+          <rect x="106" y="52" width="34" height="14" fill="rgba(246,195,67,.45)" transform="rotate(6 123 59)"/>
+          <path d="M40 330 L48 410 H150 L158 330Z" fill="#C79A5E" stroke="#7A5A30" stroke-width="3"/>
+          <path d="M40 330 L24 312 M158 330 L176 312" stroke="#7A5A30" stroke-width="3" stroke-linecap="round"/>
+          <rect x="70" y="282" width="20" height="60" rx="10" fill="#FFFEFA" stroke="#D2402F" stroke-width="2.5" transform="rotate(-14 80 312)"/>
+          <rect x="100" y="290" width="18" height="52" rx="9" fill="#FFFEFA" stroke="#D2402F" stroke-width="2.5" transform="rotate(10 109 316)"/>
+        </g>
+        <image href="podong_green.webp" x="238" y="122" width="62" height="52"/>
+        <text x="99" y="372" text-anchor="middle" font-family="Poor Story, cursive" font-size="22" fill="#5A3A1A">졸업</text>
+      </svg></div>
+      <h2>그런데 그 아이는 마지막 한 알을 붙이기 전에 졸업했어.</h2>
+      <p>스티커판은 돌돌 말려 상자에 들어갔고, 나는 덜 익은 채로 오래오래 기다렸어.</p>
+    </div>
+
+    <div class="slide" data-s="3" hidden>
+      <div class="art" style="background:#FFFFFF"><svg viewBox="0 0 340 316" role="img" aria-label="초록 포동이가 하루하루 보라색 캠벨로 익고, 한 송이를 수확하면 샤인머스캣 친구 샤인이를 만나요">
+        <defs>
+          <radialGradient id="stsg" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FBFFE0"/><stop offset=".35" stop-color="#E4F29A"/><stop offset=".75" stop-color="#BCD866"/><stop offset="1" stop-color="#93B53E"/></radialGradient>
+          <g id="stsm"><circle r="15" fill="url(#stsg)"/><path d="M-9 -5 q4 -7 11 -6" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="-3" cy="-9" r="1.6" fill="#FFFFFF"/><circle r="15" fill="none" stroke="#6E9A2E" stroke-width="1.8"/></g>
+        </defs>
+        <image href="podong_green.webp" x="14" y="24" width="120" height="100"/>
+        <path d="M142 74 h42 m-10 -8 l10 8 l-10 8" stroke="#3E5BA9" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#crayon)"/>
+        <image href="podong.webp" x="190" y="18" width="136" height="113"/>
+        <g font-family="Poor Story, cursive" font-size="17" fill="#5A5A6E" text-anchor="middle"><text x="74" y="144">지금 나</text><text x="258" y="144">캠벨 완성!</text></g>
+        <path d="M20 160 H320" stroke="#8FA3D6" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <g filter="url(#crayon)">
+          <path d="M40 250 C40 224 120 220 130 250 L122 286 C120 296 56 296 54 286Z" fill="#E8B872" stroke="#9A6A2E" stroke-width="3"/>
+          <g fill="#8A4FCF" stroke="#4E2390" stroke-width="2"><circle cx="62" cy="222" r="12"/><circle cx="85" cy="218" r="12"/><circle cx="108" cy="222" r="12"/><circle cx="74" cy="204" r="12"/><circle cx="97" cy="204" r="12"/><circle cx="85" cy="188" r="12"/></g>
+        </g>
+        <circle cx="250" cy="228" r="52" fill="#FFF3A8" opacity=".55"/>
+        <g filter="url(#crayon)">
+          <path d="M250 190 C247 182 253 176 250 168" stroke="#7A4A28" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M252 180 C262 166 286 168 292 180 C280 192 262 192 252 180Z" fill="#7CC04F" stroke="#3F7D35" stroke-width="2"/>
+          <use href="#stsm" x="221" y="208"/><use href="#stsm" x="279" y="208"/>
+          <use href="#stsm" x="235" y="234"/><use href="#stsm" x="265" y="234"/><use href="#stsm" x="250" y="260"/>
+          <use href="#stsm" x="250" y="206"/>
+        </g>
+        <g transform="translate(250 208)"><path d="M-8 1 q3 -4 6 0 M2 1 q3 -4 6 0" stroke="#1E1530" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-3.5 6 q3.5 4 7 0Z" fill="#1E1530"/><ellipse cx="-10" cy="5" rx="3" ry="1.9" fill="#FF8DB1"/><ellipse cx="10" cy="5" rx="3" ry="1.9" fill="#FF8DB1"/></g>
+        <g fill="#F6C343" stroke="#E8963A" stroke-width="1.2"><path d="M196 196 l2.5 -7 l2.5 7 l7 2.5 l-7 2.5 l-2.5 7 l-2.5 -7 l-7 -2.5Z"/><path d="M306 240 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z"/></g>
+        <g font-family="Poor Story, cursive" font-size="16" fill="#5A5A6E" text-anchor="middle"><text x="86" y="310">한 송이 수확!</text><text x="250" y="310">새 친구 샤인이</text></g>
+      </svg></div>
+      <h2>그래서 이번엔 너랑 끝까지 채워 보고 싶어.</h2>
+      <p>네가 정한 목표를 지킨 날마다 내가 조금씩 익어. 캠벨 한 송이를 다 채우면 새 친구들도 만날 수 있어.</p>
+    </div>
+
+    <div class="slide" data-s="4" hidden>
+      <h2>한알한알은 이렇게 써요</h2>
+      <ol class="howto">
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#3E5BA9" stroke-width="3"/><circle cx="14" cy="14" r="4" fill="#C9362B"/></svg></span><div><b>1. 하루 목표를 정해요</b><span>몇 %를 하면 성공인지 골라요. 예: 70%</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M6 22 L8 16 L19 5 L23 9 L12 20Z" fill="#F6C343" stroke="#2C2C3A" stroke-width="2" stroke-linejoin="round"/><path d="M6 22 L8 16 L12 20Z" fill="#2C2C3A"/></svg></span><div><b>2. 오늘 할 일을 적어요</b><span>며칠 걸리는 일은 '여러 날 할 일'로 적어요</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="4" y="6" width="16" height="16" fill="#FFFFFF" stroke="#2C2C3A" stroke-width="2.5"/><path d="M8 13 L13 19 L24 4" fill="none" stroke="#C9362B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>3. 한 일은 체크해요</b><span>체크할 때마다 포동이가 칭찬해 줘요</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M14 7 C13 4 15 3 14 1" stroke="#7A4A28" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="16" r="9" fill="#8A4FCF" stroke="#4E2390" stroke-width="2"/><path d="M9 13 q2 -3 5 -3" stroke="#C9A6F2" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span><div><b>4. 목표 달성하면 포도알 꾹!</b><span>15알을 다 채우면 캠벨 한 송이 수확이에요</span></div></li>
+      </ol>
+      <p class="howto-note">지나간 날은 고칠 수 없어요. 오늘의 한 알은 오늘만 붙일 수 있거든요.</p>
+    </div>
+
+    <div class="story-nav">
+      <button class="btn ghost" id="storyPrev" type="button">이전</button>
+      <button class="btn" id="storyNext" type="button">다음</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="startOverlay" hidden>
+  <form class="modal" id="startForm" role="dialog" aria-modal="true" aria-labelledby="startTitle" autocomplete="off">
+    <img src="podong_green.webp" id="startImg" alt="" width="360" height="300" style="width:110px;height:auto;justify-self:center">
+    <h2 id="startTitle">새 일기장을 펴요</h2>
+    <p id="startLead">시작하기 전에, 왜 열심히 해 보려는지 적어 두세요. 힘 빠지는 날 포동이가 꺼내서 보여 줄게요.</p>
+    <label for="motiveInput">내 다짐</label>
+    <textarea id="motiveInput" maxlength="40" rows="2" placeholder="예: 올해는 꼭 영어 공부 습관 만들기"></textarea>
+    <div class="err" id="startErr"></div>
+    <div id="startOpts" style="display:grid;gap:10px">
+      <div style="display:grid;gap:4px"><span style="font-size:19px;font-weight:700">하루 목표 이수율</span><div class="opts" id="goalOpts" role="group" aria-label="하루 목표 이수율"></div></div>
+      <div style="display:grid;gap:4px"><span style="font-size:19px;font-weight:700">한 송이 포도알 수</span><div class="opts" id="sizeOpts" role="group" aria-label="한 송이 포도알 수"></div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn ghost" type="button" id="startCancel">닫기</button>
+      <button class="btn" type="submit" id="startSubmit">포도판 만들기</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="harvOverlay" hidden>
+  <div class="modal harvest-card" role="dialog" aria-modal="true" aria-labelledby="harvTitle">
+    <div class="stamp" aria-hidden="true">참<br>잘했어요</div>
+    <div id="harvArt"></div>
+    <h2 id="harvTitle">포도 한 송이 수확!</h2>
+    <p id="harvText"></p>
+    <button class="btn" id="harvBtn" type="button">새 송이 시작하기</button>
+  </div>
+</div>
+<div class="login" id="loginOverlay" hidden>
+  <svg class="login-grapes" style="left:6%;top:8%" width="70" height="76" viewBox="0 0 48 52" aria-hidden="true"><g filter="url(#crayon)"><path d="M25 8 C31 1 41 3 43 8 C37 14 29 14 25 8Z" fill="#5DAE48"/><g fill="#C9A6F2" stroke="#8A4FCF" stroke-width="1.5"><circle cx="15" cy="21" r="6.5"/><circle cx="33" cy="21" r="6.5"/><circle cx="24" cy="21" r="6.5"/><circle cx="19.5" cy="32" r="6.5"/><circle cx="28.5" cy="32" r="6.5"/><circle cx="24" cy="43" r="6.5"/></g></g></svg>
+  <svg class="login-grapes" style="right:7%;bottom:9%" width="60" height="60" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#crayon)" fill="none" stroke-width="3" stroke-linecap="round"><circle cx="20" cy="20" r="14" stroke="#9D9DAE" stroke-dasharray="5 4"/></g></svg>
+  <form class="login-card" id="loginForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="lbrand">
+      <svg viewBox="0 0 48 52" width="52" height="56" aria-hidden="true"><g filter="url(#crayon)"><path d="M24 12 C22 7 26 5 24 1" stroke="#7A4A28" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M25 8 C31 1 41 3 43 8 C37 14 29 14 25 8Z" fill="#5DAE48"/><g fill="#8A4FCF" stroke="#4E2390" stroke-width="1.5"><circle cx="15" cy="21" r="6.5"/><circle cx="33" cy="21" r="6.5"/><circle cx="24" cy="21" r="6.5"/><circle cx="19.5" cy="32" r="6.5"/><circle cx="28.5" cy="32" r="6.5"/><circle cx="24" cy="43" r="6.5"/></g></g></svg>
+      <h1 id="loginTitle">한알한알</h1>
+    </div>
+    <p class="tag">하루를 지키면 포도알이 하나</p>
+    <div class="login-pod"><img src="podong.webp" alt="포동이"><span class="lb">어서 와!</span></div>
+    <div class="login-form">
+      <label for="loginName">이름(별명)을 적어 주세요</label>
+      <input id="loginName" maxlength="12" placeholder="예: 소민" autocomplete="nickname">
+      <span class="err" id="loginErr" role="alert"></span>
+      <button class="btn" type="submit">들어가기</button>
+    </div>
+    <p class="login-note">같은 이름으로 들어오면 내 포도판이 그대로 있어요.<br>지금은 베타라서 이 기기에만 저장돼요.</p>
+  </form>
+</div>
+
+<div class="gallery" id="galleryOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="galTitle">
+  <div class="gwrap">
+    <div class="gtop"><h2 id="galTitle">포도판 전시관</h2><button class="chip" id="galClose" type="button">돌아가기</button></div>
+    <svg class="bunting" viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#crayon)"><path d="M0 8 Q300 34 600 8" stroke="#7A4A28" stroke-width="2.5" fill="none"/>
+      <g stroke="#2C2C3A" stroke-width="1.2"><path d="M20 11 L58 15 L37 46Z" fill="#8A4FCF"/><path d="M82 17 L122 20 L100 52Z" fill="#F6C343"/><path d="M146 22 L186 24 L165 54Z" fill="#5DAE48"/><path d="M210 25 L250 27 L229 56Z" fill="#FF8DB1"/><path d="M274 27 L314 27 L294 56Z" fill="#3E5BA9"/><path d="M338 27 L378 25 L357 56Z" fill="#8A4FCF"/><path d="M402 24 L442 22 L423 54Z" fill="#F6C343"/><path d="M466 20 L506 17 L488 52Z" fill="#5DAE48"/><path d="M530 15 L570 11 L553 46Z" fill="#FF8DB1"/></g></g></svg>
+    <p class="gsub" id="galSub"></p>
+    <div class="cork" id="galBoard"></div>
+    <div class="gfoot" aria-hidden="true"><span class="lb" id="galSay">우리가 같이 채운 포도판들이야!</span><img src="podong.webp" alt=""></div>
+  </div>
+  <div class="gfloor" aria-hidden="true"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+const UKEY='hanal-user',BASE='hanal-grape-v1';
+let USER='';try{USER=localStorage.getItem(UKEY)||'';}catch(e){}
+let KEY=USER?BASE+':'+USER:BASE;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d);};
+const TODAY=ymd(new Date());
+const WD=['일','월','화','수','목','금','토'];
+const ROWS={10:4,15:5,21:6,28:7};
+const NUMK=['첫','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+const ordK=n=>n<=10?NUMK[n-1]+' 번째':n+'번째';
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function sample(){
+  const pool=['물 8잔 마시기','영어 단어 30개','30분 산책','책 20쪽 읽기','방 정리','일기 쓰기','스트레칭 10분','가계부 정리','문제집 2장','11시 전에 자기','운동 40분','이메일 답장'];
+  const lines=['비가 와서 산책 대신 스트레칭을 했다','단어 외우기가 오늘은 쉬웠다','책이 재밌어서 30쪽이나 읽었다','늦잠을 자서 좀 바빴다'];
+  const W=['sun','cloud','rain','sun','snow','sun','cloud'];
+  const fails=[4,11,17,23,26,31,36],days={};
+  for(let k=40;k>=1;k--){
+    const n=3+(k%3),goal=70,tasks=[];
+    for(let j=0;j<n;j++) tasks.push({id:uid(),t:pool[(k*5+j*3)%pool.length],d:false});
+    const need=fails.includes(k)?Math.max(0,Math.ceil(goal*n/100)-1-(k%2)):(k%4===0?n:Math.ceil(goal*n/100));
+    for(let j=0;j<need;j++) tasks[j].d=true;
+    days[addDays(TODAY,-k)]={goal,tasks,weather:W[k%7],line:k<5?lines[k-1]:''};
+  }
+  days[TODAY]={goal:70,weather:'sun',line:'',tasks:[
+    {id:uid(),t:'영어 단어 30개 외우기',d:true},{id:uid(),t:'30분 산책',d:true},
+    {id:uid(),t:'책 20쪽 읽기',d:false},{id:uid(),t:'11시 전에 잠들기',d:false}]};
+  days[addDays(TODAY,1)]={goal:70,weather:'',line:'',tasks:[{id:uid(),t:'치과 예약 3시',d:false},{id:uid(),t:'운동 40분',d:false}]};
+  const longs=[{id:uid(),t:'토익 교재 1권 끝내기',start:addDays(TODAY,-3),end:addDays(TODAY,10),done:{[addDays(TODAY,-3)]:true,[addDays(TODAY,-2)]:true,[addDays(TODAY,-1)]:true,[TODAY]:true},fin:null}];
+  return {v:2,size:15,goal:70,sound:true,sample:true,acked:2,motive:'매일 조금씩 나아지는 내가 되기',hist:[{m:'일찍 일어나는 사람 되기'},{m:'매일 조금씩 나아지는 내가 되기'}],days,longs};
+}
+function blank(sound){return {v:2,size:15,goal:70,sound:sound!==false,sample:false,acked:0,motive:'',days:{},longs:[]};}
+let firstVisit=true;
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)firstVisit=false;if(o&&o.days&&(o.v===1||o.v===2)){o.v=2;if(typeof o.motive!=='string')o.motive=o.sample?'매일 조금씩 나아지는 내가 되기':'';return o;}}catch(e){}return sample();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+let S=load(); let view=TODAY;
+
+const longsOn=s=>(S.longs||[]).filter(l=>l.start<=s&&s<=l.end&&(!l.fin||s<=l.fin));
+function items(s){const d=S.days[s];const a=d?d.tasks.slice():[];longsOn(s).forEach(l=>a.push({id:'L'+l.id,t:l.t,d:!!(l.done&&l.done[s]),long:l}));return a;}
+const goalOf=s=>{const d=S.days[s];return d?d.goal:S.goal;};
+const rate=s=>{const a=items(s);return a.length?Math.round(a.filter(t=>t.d).length/a.length*100):0;};
+const ok=s=>{const a=items(s);return a.length>0&&s<=TODAY&&rate(s)>=goalOf(s);};
+const successList=()=>Object.keys(S.days).filter(ok).sort();
+function clusterInfo(){
+  const L=successList(),n=S.size,full=Math.floor(L.length/n),rem=L.length%n;
+  if(S.acked>full) S.acked=full;
+  if(rem>0&&full>S.acked) S.acked=full;
+  if(rem===0&&full>S.acked) return {list:L.slice((full-1)*n,full*n),number:full,pending:true,full,L};
+  return {list:L.slice(full*n),number:full+1,pending:false,full,L};
+}
+function ensureDay(s){if(!S.days[s])S.days[s]={goal:S.goal,tasks:[],weather:'',line:''};return S.days[s];}
+function streak(){let n=0,s=ok(TODAY)?TODAY:addDays(TODAY,-1);while(ok(s)){n++;s=addDays(s,-1);}return n;}
+function needFor(s){const a=items(s);if(!a.length)return 0;return Math.max(0,Math.ceil(goalOf(s)*a.length/100)-a.filter(t=>t.d).length);}
+const dday=l=>{const n=Math.round((parse(l.end)-parse(TODAY))/864e5);return n>0?'D-'+n:n===0?'D-day':'기간 끝';};
+const spanDays=l=>Math.round((parse(l.end)-parse(l.start))/864e5)+1;
+
+/* ---------- crayon grape cluster ---------- */
+let gidSeq=0;
+function grapeSVG(size,filled,o){
+  o=o||{};
+  const rows=ROWS[size]||5,r=+(128/rows).toFixed(2),top=100,gx=r*1.9,gy=r*1.66,faces=o.faces!==false;
+  let g='',i=0;
+  for(let row=0;row<rows;row++){const c=rows-row;for(let j=0;j<c;j++){
+    const x=+(150+(j-(c-1)/2)*gx).toFixed(1),y=+(top+row*gy).toFixed(1);
+    g+=grape(i,x,y,r,i<filled,i===o.pop,faces,o.nums!==false);i++;}}
+  const bottom=top+(rows-1)*gy+r;
+  return `<svg viewBox="0 0 300 ${Math.ceil(bottom+12)}" class="${o.cls||''}" role="img" aria-label="포도알 ${size}개 중 ${filled}개 채움">
+  <g class="cluster${o.sway?' sway':''}${o.wiggle?' wiggle':''}" filter="url(#crayon)">
+  <path d="M150 ${top-r+8} C144 ${top-50} 160 30 152 8" stroke="#7A4A28" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M156 34 C176 6 222 8 238 32 C216 56 176 58 156 34Z" fill="#5DAE48" stroke="#2F7A2B" stroke-width="2.5"/>
+  <path d="M162 34 Q198 26 232 32 M188 30 L196 18 M208 30 L218 18 M196 34 L204 46" stroke="#2F7A2B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M146 44 C124 34 108 48 116 60 C122 68 134 64 131 56" stroke="#2F7A2B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  ${g}</g></svg>`;
+}
+function grape(i,x,y,r,f,popIt,faces,nums){
+  const R=v=>(r*v).toFixed(1);
+  if(!f) return `<g transform="translate(${x} ${y})" data-i="${i}" data-x="${x}" data-y="${y}"><circle r="${R(.95)}" fill="none" stroke="#9D9DAE" stroke-width="2" stroke-dasharray="5 4"/>${nums?`<text y="${R(.3)}" font-size="${R(.8)}" text-anchor="middle" fill="#9D9DAE" font-family="Poor Story, cursive">${i+1}</text>`:''}</g>`;
+  const v=i%4;let face='';
+  if(faces){
+    const ex=r*.32,arc=cx=>`<path d="M${(cx-r*.14).toFixed(1)} ${R(.02)} q${R(.14)} ${R(-.18)} ${R(.28)} 0" stroke="#1E1530" stroke-width="${R(.1)}" fill="none" stroke-linecap="round"/>`,
+      dot=cx=>`<circle cx="${cx.toFixed(1)}" cy="0" r="${R(.1)}" fill="#1E1530"/>`;
+    const eyes=v===1?arc(-ex)+arc(ex):v===3?arc(-ex)+dot(ex):dot(-ex)+dot(ex);
+    const mouth=v===2?`<ellipse cx="0" cy="${R(.28)}" rx="${R(.1)}" ry="${R(.09)}" fill="#1E1530"/>`:`<path d="M${R(-.15)} ${R(.2)} q${R(.15)} ${R(.17)} ${R(.3)} 0" stroke="#1E1530" stroke-width="${R(.09)}" fill="none" stroke-linecap="round"/>`;
+    face=eyes+mouth+`<ellipse cx="${R(-.56)}" cy="${R(.22)}" rx="${R(.15)}" ry="${R(.09)}" fill="#FF8DB1"/><ellipse cx="${R(.56)}" cy="${R(.22)}" rx="${R(.15)}" ry="${R(.09)}" fill="#FF8DB1"/>`;
+  }
+  return `<g transform="translate(${x} ${y})" data-i="${i}" data-x="${x}" data-y="${y}"><g class="gi${popIt?' pop':''}">
+  <circle r="${r}" fill="#8A4FCF"/><path d="M${R(-.7)} ${R(-.25)} q${R(.45)} ${R(-.6)} ${R(1.05)} ${R(-.4)}" stroke="#C9A6F2" stroke-width="${R(.22)}" fill="none" stroke-linecap="round"/>
+  <circle r="${r}" fill="none" stroke="#4E2390" stroke-width="2.4"/>${face}</g></g>`;
+}
+function burst(svg,i){
+  if(reduce||!svg) return;
+  const g=svg.querySelector(`[data-i="${i}"]`); if(!g) return;
+  const x=+g.dataset.x,y=+g.dataset.y,NS='http://www.w3.org/2000/svg',host=svg.querySelector('.cluster');
+  const cols=['#F6C343','#5DAE48','#C9A6F2','#FF8DB1'];
+  for(let n=0;n<10;n++){
+    const a=n/10*Math.PI*2+Math.random()*.3,d=40+Math.random()*26,s=3.5+Math.random()*3,star=document.createElementNS(NS,'path');
+    star.setAttribute('d',`M${x} ${y-s*1.6}L${x+s*.45} ${y-s*.45}L${x+s*1.6} ${y}L${x+s*.45} ${y+s*.45}L${x} ${y+s*1.6}L${x-s*.45} ${y+s*.45}L${x-s*1.6} ${y}L${x-s*.45} ${y-s*.45}Z`);
+    star.setAttribute('fill',cols[n%4]);star.setAttribute('style','transform-box:fill-box;transform-origin:center');
+    host.appendChild(star);
+    star.animate([{transform:'translate(0,0) scale(.2)',opacity:0},{opacity:1,offset:.25},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(1)`,opacity:0}],
+      {duration:850,delay:380,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}).onfinish=()=>star.remove();
+  }
+}
+
+/* ---------- weather icons ---------- */
+const WEATHER={
+  sun:['맑음','<g stroke="#E8963A" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="20" cy="20" r="8" fill="#F6C343"/><path d="M20 3v6M20 31v6M3 20h6M31 20h6M8 8l4 4M28 28l4 4M32 8l-4 4M8 32l4-4"/></g>'],
+  cloud:['흐림','<path d="M10 28 a7 7 0 0 1 2-13 a9 9 0 0 1 17 2 a6 6 0 0 1 1 11Z" fill="#D9DDE8" stroke="#6C7390" stroke-width="2.5" stroke-linejoin="round"/>'],
+  rain:['비','<path d="M10 22 a7 7 0 0 1 2-13 a9 9 0 0 1 17 2 a6 6 0 0 1 1 11Z" fill="#D9DDE8" stroke="#6C7390" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 27l-2 6M21 27l-2 6M29 27l-2 6" stroke="#3E5BA9" stroke-width="2.5" stroke-linecap="round"/>'],
+  snow:['눈','<g stroke="#5B8BD0" stroke-width="2.6" stroke-linecap="round"><path d="M20 5v30M7 12l26 16M33 12L7 28"/></g><circle cx="20" cy="20" r="3" fill="#5B8BD0"/>']
+};
+const wIcon=k=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#crayon)">${WEATHER[k][1]}</g></svg>`;
+
+/* ---------- sound ---------- */
+let AC=null;
+function sound(kind){
+  if(!S.sound) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+.01,notes=kind==='grape'?[523,659,784,1047]:kind==='harvest'?[523,659,784,1047,1319,1568]:[880];
+    notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),at=t+i*(kind==='grape'?.08:.1);
+      o.type=kind==='tick'?'triangle':'sine';o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(f*1.25,at+.08);
+      g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(kind==='tick'?.08:.16,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+.28);
+      o.connect(g).connect(AC.destination);o.start(at);o.stop(at+.32);});
+  }catch(e){}
+}
+
+/* ---------- 포동이 praise ---------- */
+function say(text,sub,cheer){
+  const b=$('bubble');b.innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');
+  b.classList.remove('say');void b.offsetWidth;if(!reduce)b.classList.add('say');
+  const bud=$('buddy');bud.classList.remove('hop','cheer');void bud.offsetWidth;if(cheer&&!reduce)bud.classList.add('hop','cheer');
+}
+const q=t=>'「'+t+'」';
+function motiveNudge(){return S.motive?pick([`${q(S.motive)} 하려고 시작했잖아. 한 알 더 가까워졌어.`,`${q(S.motive)}, 오늘도 지켰어!`]):'';}
+function praiseCheck(t,s){
+  const a=items(s),need=needFor(s),all=a.every(x=>x.d);
+  if(t.long){const n=Object.keys(t.long.done||{}).length;return say(`${q(t.t)} 오늘 몫도 해냈어!`,`벌써 ${n}일째야`+(need>0?`. 목표까지 ${need}개 남았어`:''),true);}
+  if(all&&a.length>1) return say(pick(['오늘 할 일 전부 끝! 완벽한 하루야','하나도 안 남기고 다 했어! 최고야']),`마지막은 ${q(t.t)}였어`,true);
+  const main=pick([`${q(t.t)} 해냈네! 멋져`,`우와, ${q(t.t)} 끝! 손이 빠르다`,`${q(t.t)} 완료! 오늘 컨디션 좋은데?`,`한 줄 지웠다! ${q(t.t)} 수고했어`]);
+  say(main,need>0?`목표까지 ${need}개 남았어`:'',true);
+}
+function greet(){
+  const a=items(TODAY),st=streak();
+  if(!a.length) return say(S.motive?`오늘도 ${q(S.motive)} 위해 한 줄 적어 볼까?`:'오늘 할 일을 적어 볼까? 하나만 적어도 좋아',null,false);
+  if(ok(TODAY)) return say('오늘 포도알은 벌써 채웠어!',st>1?`${st}일 연속이야. 푹 쉬어도 돼`:'남은 건 덤이야',true);
+  const need=needFor(TODAY),last=a.filter(t=>t.d).pop();
+  say(`목표까지 ${need}개만 더 하면 포도알 하나!`,last?`아까 ${q(last.t)} 한 거 봤어`:(st?`어제까지 ${st}일 연속이었어`:'천천히 해도 돼'),false);
+}
+
+/* ---------- render ---------- */
+function renderBoard(popIdx){
+  const ci=clusterInfo(),f=ci.list.length,left=S.size-f;
+  $('clusterTitle').textContent=ordK(ci.number)+' 포도송이';
+  $('clusterCount').textContent=f+' / '+S.size+'알';
+  $('clusterSub').textContent=ci.pending?'한 송이를 다 채웠어요!':f===0?'첫 포도알을 채워 볼까요?':'다 채우기까지 '+left+'알 남았어요';
+  $('clusterBox').innerHTML=grapeSVG(S.size,f,{pop:popIdx,sway:popIdx>=0&&!reduce});
+  if(popIdx>=0) burst($('clusterBox').querySelector('svg'),popIdx);
+  $('sizeSeg').innerHTML=[10,15,21,28].map(n=>`<button type="button" data-size="${n}" aria-pressed="${S.size===n}">${n}</button>`).join('');
+}
+function fmtDay(s){const d=parse(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';}
+function renderDay(){
+  const isToday=view===TODAY,past=view<TODAY,future=view>TODAY,d=S.days[view];
+  const badge=isToday?'<span class="badge">오늘</span>':past?'<span class="badge past">지난 날</span>':'<span class="badge future">예정</span>';
+  $('dayTitle').innerHTML=esc(fmtDay(view))+badge;
+  $('prevDay').disabled=view<=addDays(TODAY,-30);
+  $('nextDay').disabled=view>=addDays(TODAY,7);
+  const w=d&&d.weather||'';
+  $('weather').innerHTML=Object.keys(WEATHER).map(k=>`<button type="button" data-w="${k}" aria-pressed="${w===k}" aria-label="${WEATHER[k][0]}" ${isToday?'':'disabled'}>${wIcon(k)}</button>`).join('');
+  const its=items(view),goal=goalOf(view),r=rate(view),n=its.length,done=its.filter(t=>t.d).length;
+  $('goalRow').querySelector('input').disabled=past;
+  $('goalRange').value=goal;$('goalOut').textContent=goal+'%';
+  $('rateBig').innerHTML=r+'<small>%</small>';
+  $('barFill').setAttribute('width',Math.max(0,r/100*294).toFixed(1));
+  $('barMark').style.left=goal+'%';
+  $('doneCount').textContent=n?done+' / '+n+'개 완료':'';
+  const st=$('status');st.className='status';
+  if(!n) st.textContent=past?'이날은 계획이 없었어요.':'할 일을 적으면 진행률이 여기 그려져요.';
+  else if(ok(view)){st.textContent=past?'이날 포도알을 채웠어요.':'오늘의 포도알을 채웠어요!';st.classList.add('win');}
+  else if(future) st.textContent='그날이 되면 체크할 수 있어요.';
+  else if(past) st.textContent='이날은 목표에 조금 못 미쳤어요.';
+  else st.textContent='목표까지 할 일 '+needFor(view)+'개 남았어요.';
+  const list=$('taskList');
+  if(!n) list.innerHTML=`<li class="empty-tasks">${past?'적힌 할 일이 없어요.':'아직 할 일이 없어요. 아래 줄에 적어 보세요.'}</li>`;
+  else list.innerHTML=its.map(t=>`<li class="task${t.d?' done':''}${t.long?' long':''}" data-id="${t.id}">
+    <button class="chk" type="button" role="checkbox" aria-checked="${t.d}" aria-label="${esc(t.t)} 완료" ${isToday?'':'disabled'}>
+      <svg viewBox="0 0 30 30"><g filter="url(#wobble)"><rect x="4" y="5" width="21" height="21" rx="3" fill="#fff" stroke="#2C2C3A" stroke-width="2.2"/>
+      <path class="tick" d="M7 15 L13 22 L28 3" stroke="#C9362B" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
+    <span class="txt">${esc(t.t)}${t.long?`<span class="ltag">여러 날 · ${dday(t.long)}</span>`:''}</span>${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
+  renderLongs();
+  $('addForm').hidden=past;$('lockNote').hidden=!past;
+  const line=d&&d.line||'';
+  renderWongo(line);
+  $('lineInput').value=line;$('lineForm').hidden=past;
+}
+function renderWongo(text){
+  const ch=Array.from(text).slice(0,40);
+  let h='';for(let i=0;i<40;i++)h+=`<span>${ch[i]&&ch[i]!==' '?esc(ch[i]):''}</span>`;
+  $('wongo').innerHTML=h;
+}
+function renderStrip(){
+  let h='';
+  for(let k=13;k>=0;k--){
+    const s=addDays(TODAY,-k),d=parse(s),has=items(s).length,win=ok(s);
+    const icon=win?`<svg viewBox="0 0 28 28" aria-hidden="true"><g filter="url(#crayon)"><path d="M14 6 q1-4 5-4" stroke="#2F7A2B" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="14" cy="16" r="9.5" fill="#8A4FCF" stroke="#4E2390" stroke-width="2"/></g></svg>`
+      :has?`<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="16" r="8.5" fill="none" stroke="#9D9DAE" stroke-width="2" stroke-dasharray="4 3"/></svg>`
+      :`<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="16" r="2.5" fill="#D6DEF2"/></svg>`;
+    h+=`<button type="button" class="dayb${s===TODAY?' today':''}" data-day="${s}" aria-current="${s===view}" aria-label="${fmtDay(s)}${win?', 달성':has?', 못 채움':''}">${WD[d.getDay()]}<span class="n">${d.getDate()}</span>${icon}</button>`;
+  }
+  $('strip').innerHTML=h;
+  const st=streak();
+  $('streak').textContent=st?st+'일 연속 지키는 중':'오늘부터 연속 기록 시작';
+}
+function renderShelf(){
+  const ci=clusterInfo(),n=S.size,L=ci.L,cnt=S.acked;
+  let h='';
+  for(let c=cnt-1;c>=0;c--){const seg=L.slice(c*n,c*n+n);if(!seg.length)continue;const a=parse(seg[0]),b=parse(seg[seg.length-1]);
+    h+=`<div class="harv">${grapeSVG(n,n,{faces:false,nums:false})}<b>${ordK(c+1)} 송이</b><span>${a.getMonth()+1}.${a.getDate()} – ${b.getMonth()+1}.${b.getDate()}</span></div>`;}
+  h+=`<div class="harv next">${cnt?'다음 송이도 여기에 걸려요':'포도알 '+n+'개를 다 채우면 여기에 송이가 걸려요'}</div>`;
+  $('shelf').innerHTML=h;
+  $('shelfCount').textContent=cnt?'모두 '+cnt+'송이, 포도알 '+cnt*n+'개':'';
+}
+function renderChrome(){
+  $('banner').hidden=!S.sample;
+  $('motiveText').textContent=S.motive||'아직 안 적었어요';
+  $('userBtn').hidden=!USER;$('userBtn').textContent=USER?USER+' 님':'';
+  const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);b.textContent=S.sound?'소리 켜짐':'소리 꺼짐';
+}
+function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();}
+
+/* ---------- actions ---------- */
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function commit(fn,onNormal){
+  const before=ok(TODAY);fn();save();const after=ok(TODAY);
+  if(!before&&after){
+    const ci=clusterInfo(),idx=ci.list.indexOf(TODAY);renderAll(idx);sound('grape');
+    const st=streak(),nudge=Math.random()<.5?motiveNudge():'';
+    if(ci.pending){say('마지막 포도알까지 채웠어! 한 송이 완성이야!',null,true);setTimeout(showHarvest,reduce?200:1400);}
+    else say(`포도알 꾹! ${ordK(idx+1)} 알이야`,nudge||(st>1?`${st}일 연속으로 지켰어!`:'오늘 목표 달성!'),true);
+  }else{
+    renderAll(-1);
+    if(before&&!after){say('어, 포도알이 다시 비었어.','괜찮아, 다시 체크하면 돼',false);}
+    else if(onNormal) onNormal();
+  }
+}
+function showHarvest(){
+  const ci=clusterInfo();if(!ci.pending)return;
+  $('harvArt').innerHTML=grapeSVG(S.size,S.size,{cls:'mini',wiggle:!reduce,nums:false});
+  $('harvTitle').textContent=ordK(ci.number)+' 송이 수확!';
+  $('harvText').textContent='목표를 지킨 하루 '+S.size+'일이 모여 한 송이가 됐어요.'+(S.motive?' '+q(S.motive)+'에 그만큼 가까워졌어요.':'');
+  $('harvOverlay').hidden=false;$('harvBtn').focus();sound('harvest');confetti();
+}
+function confetti(){
+  if(reduce)return;const box=$('confetti');
+  for(let i=0;i<46;i++){const e=document.createElement('i');if(i%5===0)e.className='leaf';
+    const sz=10+Math.random()*12;e.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px`;box.appendChild(e);
+    e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+60}px) translateX(${(Math.random()-.5)*160}px) rotate(${Math.random()*720}deg)`}],
+      {duration:1800+Math.random()*1400,delay:Math.random()*500,easing:'cubic-bezier(.3,.2,.6,1)'}).onfinish=()=>e.remove();}
+}
+$('harvBtn').onclick=()=>{S.acked=clusterInfo().full;S.hist=S.hist||[];while(S.hist.length<S.acked)S.hist.push({m:S.motive||''});save();$('harvOverlay').hidden=true;renderAll(-1);say('새 송이를 걸었어! 또 같이 채워 보자',null,true);};
+
+$('taskList').addEventListener('click',e=>{
+  const li=e.target.closest('.task');if(!li)return;const d=S.days[view];const t=items(view).find(x=>x.id===li.dataset.id);if(!t)return;
+  if(e.target.closest('.chk')&&view===TODAY){
+    const was=t.d;
+    commit(()=>{ensureDay(view);if(t.long){t.long.done=t.long.done||{};if(was)delete t.long.done[view];else t.long.done[view]=true;}else{const r=S.days[view].tasks.find(x=>x.id===t.id);r.d=!r.d;}},()=>{if(!was){sound('tick');praiseCheck(t,view);}else say('괜찮아, 천천히 해도 돼.',`${q(t.t)} 다시 남겨 뒀어`,false);});
+  }else if(e.target.closest('.del')&&view>=TODAY&&!t.long&&d){commit(()=>{d.tasks=d.tasks.filter(x=>x.id!==t.id);});}
+});
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('taskInput').value.trim();if(!v||view<TODAY)return;
+  if($('multiChk').checked){
+    const end=$('endInput').value;if(!end||end<=view){toast('끝나는 날을 시작한 날 다음으로 골라 주세요');return;}
+    const l={id:uid(),t:v,start:view,end,done:{},fin:null};
+    commit(()=>{S.longs=S.longs||[];S.longs.push(l);},()=>say(`${q(v)}, ${spanDays(l)}일 동안 같이 하자!`,'매일 할 일 목록에 같이 나올게',true));
+    $('taskInput').value='';$('multiChk').checked=false;$('multiEnd').hidden=true;return;
+  }
+  commit(()=>{ensureDay(view).tasks.push({id:uid(),t:v,d:false});},()=>say(view===TODAY?`좋아, ${q(v)} 적어 뒀어. 같이 해 보자!`:`${q(v)}, ${fmtDay(view)}에 하기로 적어 뒀어`,null,false));
+  $('taskInput').value='';$('taskInput').focus();
+});
+$('weather').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||view!==TODAY)return;
+  const d=ensureDay(view);d.weather=d.weather===b.dataset.w?'':b.dataset.w;save();renderDay();
+  if(d.weather) say({sun:'날씨 맑음! 산책하기 좋겠다',cloud:'흐린 날엔 차분하게 하나씩',rain:'비 오는 날, 실내에서 할 일부터 해 볼까?',snow:'눈 온다! 따뜻하게 하고 해'}[d.weather],null,false);});
+$('goalRange').addEventListener('input',e=>{$('goalOut').textContent=e.target.value+'%';});
+$('goalRange').addEventListener('change',e=>{const v=+e.target.value;if(view<TODAY)return;
+  commit(()=>{S.goal=v;ensureDay(view).goal=v;if(view===TODAY)Object.keys(S.days).forEach(k=>{if(k>TODAY)S.days[k].goal=v;});},
+    ()=>say(`목표를 ${v}%로 정했구나.`,v>=90?'높은 목표! 멋지다':v<=40?'작게 시작하는 것도 좋아':'딱 좋아',false));});
+$('lineInput').addEventListener('input',e=>renderWongo(e.target.value));
+$('lineForm').addEventListener('submit',e=>{e.preventDefault();if(view<TODAY)return;const v=$('lineInput').value.trim();
+  ensureDay(view).line=v;save();renderWongo(v);if(v){say('일기 잘 썼어!','나중에 다시 읽으면 재밌을 거야',true);toast('오늘의 한 줄을 저장했어요');}});
+$('prevDay').onclick=()=>{view=addDays(view,-1);renderDay();renderStrip();};
+$('nextDay').onclick=()=>{view=addDays(view,1);renderDay();renderStrip();};
+$('strip').addEventListener('click',e=>{const b=e.target.closest('.dayb');if(!b)return;view=b.dataset.day;renderDay();renderStrip();});
+$('sizeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(!b)return;const n=+b.dataset.size;if(n===S.size)return;
+  S.size=n;S.acked=Math.floor(successList().length/n);save();renderAll(-1);toast('한 송이를 포도알 '+n+'개로 바꿨어요');});
+$('soundBtn').onclick=()=>{S.sound=!S.sound;save();renderChrome();if(S.sound)sound('tick');};
+
+
+/* long tasks */
+let armDel=null;
+function renderLongs(){
+  const L=(S.longs||[]).slice().sort((a,b)=>(!!a.fin-!!b.fin)||a.end.localeCompare(b.end));
+  $('longCount').textContent=L.filter(l=>!l.fin).length?'진행 중 '+L.filter(l=>!l.fin).length+'개':'';
+  if(!L.length){$('longList').innerHTML='<li class="long-empty">시험 공부, 책 한 권 읽기처럼 며칠 걸리는 일은 위에서 "여러 날에 걸쳐 할 일"을 체크하고 적어요. 기간 동안 매일 할 일에 같이 나와요.</li>';return;}
+  $('longList').innerHTML=L.map(l=>{const total=spanDays(l),did=Object.keys(l.done||{}).length,pct=Math.round(did/total*100),a=parse(l.start),b=parse(l.end);
+    return `<li class="lg${l.fin?' fin':''}" data-l="${l.id}"><div class="lg-top"><b>${esc(l.t)}</b><span>${l.fin?'끝냄':dday(l)}</span></div>
+    <div class="lg-meta"><span>${a.getMonth()+1}.${a.getDate()} – ${b.getMonth()+1}.${b.getDate()} (${total}일)</span><span>${did}일 했어요</span></div>
+    <div class="lg-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="lg-act">${l.fin?'':'<button type="button" class="done" data-act="fin">다 끝냈어요</button>'}<button type="button" data-act="del">${armDel===l.id?'정말 지울까요?':'지우기'}</button></div></li>`;}).join('');
+}
+$('longList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-l]').dataset.l;const l=(S.longs||[]).find(x=>x.id===id);if(!l)return;
+  if(b.dataset.act==='fin'){commit(()=>{l.fin=TODAY<l.start?l.start:TODAY;});say(`${q(l.t)} 끝까지 해냈어!`,'정말 대단해. 오래 걸리는 일을 해낸 거야',true);}
+  else if(armDel!==id){armDel=id;renderLongs();}
+  else{armDel=null;commit(()=>{S.longs=S.longs.filter(x=>x.id!==id);});toast('여러 날 할 일을 지웠어요');}});
+$('multiChk').addEventListener('change',e=>{$('multiEnd').hidden=!e.target.checked;if(e.target.checked&&!$('endInput').value){$('endInput').value=addDays(view,6);}$('endInput').min=addDays(view,1);});
+
+/* 포동이 story */
+const SEEN='hanal-story-seen';let slide=0;
+const seenKey=()=>SEEN+(USER?':'+USER:'');
+function storySeen(){try{return localStorage.getItem(seenKey())==='1';}catch(e){return false;}}
+function markSeen(){try{localStorage.setItem(seenKey(),'1');}catch(e){}}
+function showSlide(i){
+  slide=i;document.querySelectorAll('#storyOverlay .slide').forEach(el=>{el.hidden=+el.dataset.s!==i;});
+  document.querySelectorAll('#storyDots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+  $('storyPrev').hidden=i===0;$('storyNext').textContent=i===4?'좋아, 같이 하자':'다음';
+  const h=document.querySelector(`#storyOverlay .slide[data-s="${i}"] h2`);if(h)h.id='storyTitle';
+  document.querySelectorAll('#storyOverlay .slide h2').forEach(x=>{if(x!==h)x.removeAttribute('id');});
+}
+function openStory(){showSlide(0);$('storyOverlay').hidden=false;$('storyNext').focus();}
+function endStory(){markSeen();$('storyOverlay').hidden=true;openStart('new',true);}
+$('storyNext').onclick=()=>{if(slide<4)showSlide(slide+1);else endStory();};
+$('storyPrev').onclick=()=>{if(slide>0)showSlide(slide-1);};
+$('storySkip').onclick=endStory;
+$('storyBtn').onclick=()=>{openStory();};
+/* start / motive modal */
+let draft={goal:70,size:15},startMode='new';
+function openStart(mode,fromStory){
+  startMode=mode;draft={goal:S.goal,size:S.size};
+  $('startTitle').textContent=mode==='new'?'새 일기장을 펴요':'내 다짐 고치기';
+  $('startLead').textContent=fromStory?'우리 이번엔 끝까지 가 보자! 왜 시작하는지 한 줄 적어 줄래? 힘 빠지는 날 내가 꺼내서 보여 줄게.':mode==='new'?'시작하기 전에, 왜 열심히 해 보려는지 적어 두세요. 힘 빠지는 날 포동이가 꺼내서 보여 줄게요.':'다짐은 언제든 고칠 수 있어요.';
+  $('startTitle').textContent=fromStory?'내 다짐':$('startTitle').textContent;
+  $('startOpts').hidden=mode!=='new';
+  $('startSubmit').textContent=mode==='new'?'포도판 만들기':'저장';
+  $('startCancel').hidden=mode==='new'&&!S.sample&&!S.motive;
+  $('motiveInput').value=mode==='new'?'':S.motive;$('startErr').textContent='';
+  drawOpts();$('startOverlay').hidden=false;$('motiveInput').focus();
+}
+function drawOpts(){
+  $('goalOpts').innerHTML=[50,60,70,80,90,100].map(v=>`<button type="button" data-g="${v}" aria-pressed="${draft.goal===v}">${v}%</button>`).join('');
+  $('sizeOpts').innerHTML=[10,15,21,28].map(v=>`<button type="button" data-s="${v}" aria-pressed="${draft.size===v}">${v}알</button>`).join('');
+}
+$('goalOpts').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){draft.goal=+b.dataset.g;drawOpts();}});
+$('sizeOpts').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){draft.size=+b.dataset.s;drawOpts();}});
+$('startCancel').onclick=()=>{$('startOverlay').hidden=true;};
+$('startForm').addEventListener('submit',e=>{
+  e.preventDefault();const m=$('motiveInput').value.trim();
+  if(!m){$('startErr').textContent='다짐을 한 줄만 적어 주세요. 짧아도 괜찮아요.';$('motiveInput').focus();return;}
+  if(startMode==='new'){const snd=S.sound;S=blank(snd);S.goal=draft.goal;S.size=draft.size;view=TODAY;}
+  S.motive=m;save();$('startOverlay').hidden=true;renderAll(-1);
+  say(startMode==='new'?`${q(m)}, 멋진 다짐이야!`:'다짐을 새로 적었어!',startMode==='new'?'나는 포동이야. 오늘 할 일부터 적어 볼까?':null,true);
+  if(startMode==='new')$('taskInput').focus();
+});
+$('motiveBtn').onclick=()=>openStart(S.sample||!S.motive?'new':'edit');
+$('clearSample').onclick=()=>openStart('new');
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('storyOverlay').hidden){endStory();return;}
+  if(!$('harvOverlay').hidden)$('harvBtn').click();else if(!$('startOverlay').hidden&&!$('startCancel').hidden)$('startOverlay').hidden=true;});
+
+/* login */
+function showLogin(){$('loginOverlay').hidden=false;$('loginErr').textContent='';$('loginName').value='';setTimeout(()=>$('loginName').focus(),50);}
+$('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('loginName').value.trim().replace(/\s+/g,' ');
+  if(!n){$('loginErr').textContent='이름을 한 글자 이상 적어 주세요.';$('loginName').focus();return;}
+  USER=n;KEY=BASE+':'+n;
+  try{localStorage.setItem(UKEY,n);
+    if(!localStorage.getItem(KEY)&&localStorage.getItem(BASE)&&!localStorage.getItem('hanal-legacy-owner')){
+      localStorage.setItem(KEY,localStorage.getItem(BASE));localStorage.setItem('hanal-legacy-owner',n);
+      if(localStorage.getItem(SEEN)==='1')localStorage.setItem(seenKey(),'1');}
+  }catch(err){}
+  firstVisit=true;S=load();view=TODAY;$('loginOverlay').hidden=true;boot(true);
+});
+let userArm=null;
+$('userBtn').onclick=()=>{const b=$('userBtn');
+  if(!userArm){b.textContent='다른 이름으로 들어갈까요?';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
+  clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}USER='';showLogin();};
+/* gallery */
+function renderGallery(){
+  const ci=clusterInfo(),n=S.size,L=ci.L,cnt=S.acked,hist=S.hist||[],rots=[-2.4,1.8,-1.2,2.6,-1.8,1.1];
+  const md=d=>(d.getMonth()+1)+'.'+d.getDate();
+  let h='';
+  for(let c=0;c<cnt;c++){const seg=L.slice(c*n,c*n+n);if(!seg.length)continue;const a=parse(seg[0]),b=parse(seg[seg.length-1]);
+    const span=Math.round((b-a)/864e5)+1,m=hist[c]&&hist[c].m;
+    h+=`<article class="gboard" style="--r:${rots[c%rots.length]}deg"><i class="tape" aria-hidden="true"></i><header><b>${ordK(c+1)} 포도판</b><span>캠벨 · ${n}알</span></header>${grapeSVG(n,n,{faces:true,nums:false})}<p class="gdate">${md(a)} – ${md(b)} · ${span}일 걸렸어요</p>${m?`<p class="gmot">“${esc(m)}”</p>`:''}<span class="stamp" aria-label="참 잘했어요 도장">참 잘<br>했어요</span></article>`;}
+  const f=ci.pending?n:ci.list.length;
+  h+=`<article class="gboard now" style="--r:${rots[cnt%rots.length]}deg"><i class="tape" aria-hidden="true"></i><header><b>${ordK(cnt+1)} 포도판</b><span class="ing">채우는 중</span></header>${grapeSVG(n,f,{faces:true,nums:false})}<p class="gdate">${f} / ${n}알</p>${S.motive?`<p class="gmot">“${esc(S.motive)}”</p>`:''}</article>`;
+  h+=`<div class="gslot">${cnt?'다음 포도판도<br>여기에 붙여 줄게':'첫 포도판을 다 채우면<br>여기에 붙여 줄게'}</div>`;
+  $('galBoard').innerHTML=h;
+  $('galSub').textContent=cnt?`지금까지 포도판 ${cnt}개, 포도알 ${cnt*n}개를 채웠어요`:'아직 다 채운 포도판이 없어요. 첫 포도판을 같이 채워 봐요';
+  $('galSay').textContent=cnt?(cnt>1?`벌써 ${cnt}개나 붙였어! 우리 진짜 멋지다`:'우리가 같이 채운 첫 포도판이야!'):'여기 벽에 우리 포도판을 붙일 거야!';
+}
+function openGallery(){renderGallery();$('galleryOverlay').hidden=false;$('galleryOverlay').scrollTop=0;$('galClose').focus();}
+$('galleryBtn').onclick=openGallery;$('shelfGal').onclick=openGallery;
+$('galClose').onclick=()=>{$('galleryOverlay').hidden=true;$('galleryBtn').focus();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('galleryOverlay').hidden)$('galClose').click();});
+
+function boot(fromLogin){
+  renderAll(-1);greet();
+  if(fromLogin&&!firstVisit)say(`${USER}, 다시 왔구나!`,S.motive?`${q(S.motive)} 계속 같이 하자`:null,true);
+  if(firstVisit&&!storySeen()) openStory();
+  else if(!S.sample&&!S.motive) openStart('new');
+  else if(clusterInfo().pending) setTimeout(showHarvest,600);
+}
+if(USER) boot(false); else {renderAll(-1);showLogin();}
+})();
+</script>
