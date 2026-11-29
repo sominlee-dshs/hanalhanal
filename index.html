@@ -23,6 +23,7 @@ h1,h2,h3{font-weight:700;text-wrap:balance}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px dashed var(--pen);outline-offset:3px;border-radius:6px}
+.story .btn:focus:not(:focus-visible),#storyNext:focus:not(.kbd){outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* header */
@@ -944,7 +945,7 @@ function showSlide(i){
   const h=document.querySelector(`#storyOverlay .slide[data-s="${i}"] h2`);if(h)h.id='storyTitle';
   document.querySelectorAll('#storyOverlay .slide h2').forEach(x=>{if(x!==h)x.removeAttribute('id');});
 }
-function openStory(){showSlide(0);$('storyOverlay').hidden=false;$('storyNext').focus();}
+function openStory(){showSlide(0);$('storyOverlay').hidden=false;$('storyNext').focus({focusVisible:false});}
 function endStory(){markSeen();$('storyOverlay').hidden=true;openStart('new',true);}
 $('storyNext').onclick=()=>{if(slide<4)showSlide(slide+1);else endStory();};
 $('storyPrev').onclick=()=>{if(slide>0)showSlide(slide-1);};
@@ -1015,7 +1016,7 @@ function renderGallery(){
   $('galSub').textContent=cnt?`지금까지 포도판 ${cnt}개, 포도알 ${cnt*n}개를 채웠어요`:'아직 다 채운 포도판이 없어요. 첫 포도판을 같이 채워 봐요';
   $('galSay').textContent=cnt?(cnt>1?`벌써 ${cnt}개나 붙였어! 우리 진짜 멋지다`:'우리가 같이 채운 첫 포도판이야!'):'여기 벽에 우리 포도판을 붙일 거야!';
 }
-function openGallery(){renderGallery();$('galleryOverlay').hidden=false;$('galleryOverlay').scrollTop=0;$('galClose').focus();}
+function openGallery(){renderGallery();$('galleryOverlay').hidden=false;$('galleryOverlay').scrollTop=0;$('galClose').focus({focusVisible:false});}
 $('galleryBtn').onclick=openGallery;$('shelfGal').onclick=openGallery;
 $('galClose').onclick=()=>{$('galleryOverlay').hidden=true;$('galleryBtn').focus();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('galleryOverlay').hidden)$('galClose').click();});
