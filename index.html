@@ -864,7 +864,15 @@ function sound(kind){
 }
 
 /* ---------- 포동이 praise ---------- */
-function say(text,sub,cheer){
+const FACE={smile:'podong.webp',wow:'podong_wow.webp',sleep:'podong_sleep.webp'};
+Object.values(FACE).forEach(src=>{const i=new Image();i.src=src;});
+let faceT=null;
+function face(f){const img=$('buddy').querySelector('img');if(img&&!img.src.endsWith(FACE[f]))img.src=FACE[f];}
+const sleepyHour=()=>{const h=new Date().getHours();return h>=23||h<6;};
+function say(text,sub,cheer,mood){
+  clearTimeout(faceT);
+  const f=mood||(cheer?'wow':(sleepyHour()?'sleep':'smile'));face(f);
+  if(f==='wow')faceT=setTimeout(()=>face(sleepyHour()?'sleep':'smile'),2600);
   const b=$('bubble');b.innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');
   b.classList.remove('say');void b.offsetWidth;if(!reduce)b.classList.add('say');
   const bud=$('buddy');bud.classList.remove('hop','cheer');void bud.offsetWidth;if(cheer&&!reduce)bud.classList.add('hop','cheer');
@@ -881,7 +889,7 @@ function praiseCheck(t,s){
 function greet(){
   const a=items(TODAY),st=streak();
   if(!a.length) return say(S.motive?`오늘도 ${q(S.motive)} 위해 한 줄 적어 볼까?`:'오늘 할 일을 적어 볼까? 하나만 적어도 좋아',null,false);
-  if(ok(TODAY)) return say('오늘 포도알은 벌써 채웠어!',st>1?`${st}일 연속이야. 푹 쉬어도 돼`:'남은 건 덤이야',true);
+  if(ok(TODAY)) return say('오늘 포도알은 벌써 채웠어!',st>1?`${st}일 연속이야. 푹 쉬어도 돼`:'남은 건 덤이야',false,'sleep');
   const need=needFor(TODAY),last=a.filter(t=>t.d).pop();
   say(`목표까지 ${need}개만 더 하면 포도알 하나!`,last?`아까 ${q(last.t)} 한 거 봤어`:(st?`어제까지 ${st}일 연속이었어`:'천천히 해도 돼'),false);
 }
@@ -1011,7 +1019,7 @@ $('taskList').addEventListener('click',e=>{
   if(e.target.closest('.tmr')&&view===TODAY){openFocus(t);return;}
   if(e.target.closest('.chk')&&view===TODAY){
     const was=t.d;
-    commit(()=>{ensureDay(view);if(t.long){t.long.done=t.long.done||{};if(was)delete t.long.done[view];else t.long.done[view]=true;}else{const r=S.days[view].tasks.find(x=>x.id===t.id);r.d=!r.d;}},()=>{if(!was){sound('tick');praiseCheck(t,view);}else say('괜찮아, 천천히 해도 돼.',`${q(t.t)} 다시 남겨 뒀어`,false);});
+    commit(()=>{ensureDay(view);if(t.long){t.long.done=t.long.done||{};if(was)delete t.long.done[view];else t.long.done[view]=true;}else{const r=S.days[view].tasks.find(x=>x.id===t.id);r.d=!r.d;}},()=>{if(!was){sound('tick');praiseCheck(t,view);}else say('괜찮아, 천천히 해도 돼.',`${q(t.t)} 다시 남겨 뒀어`,false,'sleep');});
   }else if(e.target.closest('.del')&&view>=TODAY&&!t.long&&d){commit(()=>{d.tasks=d.tasks.filter(x=>x.id!==t.id);});}
 });
 $('addForm').addEventListener('submit',e=>{
@@ -1187,7 +1195,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('decoOv
 
 /* ---------- 포동이 꾸미기: 노란 어린이집 모자 ---------- */
 const HAT_NEED=5;
-const HAT_G=`<g transform="rotate(-16 128 70)" filter="url(#crayon)">
+const HAT_G=`<g transform="translate(46 30) scale(.79) rotate(-16 128 70)" filter="url(#crayon)">
   <path d="M92 76 q4 -52 40 -54 q38 -2 42 52 z" fill="#F6C343" stroke="#8A5A12" stroke-width="4" stroke-linejoin="round"/>
   <path d="M96 62 q36 -8 74 0 l1 10 q-38 -7 -76 1 z" fill="#E5484D" stroke="#8A5A12" stroke-width="3"/>
   <path d="M70 84 q62 -22 126 -2 q4 10 -4 14 q-58 -16 -118 2 q-8 -4 -4 -14 z" fill="#FFD75E" stroke="#8A5A12" stroke-width="4" stroke-linejoin="round"/>
@@ -1205,7 +1213,7 @@ function renderDeco(){
   if(!w.querySelector('.hat'))w.insertAdjacentHTML('beforeend',HAT);
   w.querySelector('.hat').style.opacity=on?1:open?0:.35;
   const it=$('decoItem');it.classList.toggle('locked',!open);
-  it.innerHTML=`<svg viewBox="60 10 145 95" aria-hidden="true">${HAT_G}</svg><div><b>노란 어린이집 모자</b>`+
+  it.innerHTML=`<svg viewBox="93 38 115 75" aria-hidden="true">${HAT_G}</svg><div><b>노란 어린이집 모자</b>`+
     (open?`<span>${on?'포동이가 쓰고 있어요.':'포도알 '+HAT_NEED+'개를 채워서 받았어요.'}</span>`
          :`<span>포도알 ${HAT_NEED}개를 채우면 받아요. 지금 ${n}개</span><div class="deco-prog" aria-hidden="true"><i style="width:${n/HAT_NEED*100}%"></i></div>`)+'</div>';
   $('decoSay').textContent=open?(on?'어린이집 다닐 때 생각난다! 고마워.':'이 모자, 어린이집 때 쓰던 거랑 똑같아!'):'포도알 '+(HAT_NEED-n)+'개만 더 채우면 모자 쓸 수 있어!';
@@ -1277,7 +1285,7 @@ $('focusBtns').addEventListener('click',e=>{
   else if(k==='stop'){const used=Math.floor((FT.min*60000-fLeft())/60000);
     if(used>=1&&FT.day===TODAY){addFocus(FT.id,used);save();}
     FT=null;fSave();fClose();renderDay();say(used>=1?`${used}분이라도 집중한 거 대단해!`:'괜찮아, 다음에 다시 해 보자',null,false);return;}
-  else if(k==='later'){const t=FT.t;FT=null;fSave();fClose();renderDay();say('좋아, 조금 쉬었다가 마저 하자',`${q(t)} 아직 남겨 뒀어`,false);return;}
+  else if(k==='later'){const t=FT.t;FT=null;fSave();fClose();renderDay();say('좋아, 조금 쉬었다가 마저 하자',`${q(t)} 아직 남겨 뒀어`,false,'sleep');return;}
   else if(k==='finish'){const id=FT.id;FT=null;fSave();fClose();
     const t=items(TODAY).find(x=>x.id===id);
     if(view!==TODAY){view=TODAY;renderDay();renderStrip();}
