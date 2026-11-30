@@ -1,5 +1,13 @@
 <meta charset="utf-8">
 <title>한알한알 포도 플래너</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#F7F6EE">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한알한알">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,6 +69,13 @@ button{cursor:pointer}
 /* character */
 .buddy{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
 .buddy img{flex:none;width:128px;height:auto;display:block}
+.podwrap{position:relative;display:block;flex:none}
+.buddy .podwrap{width:128px}
+.podwrap img{width:100%;height:auto;display:block}
+.podwrap .hat{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.buddy-foot{display:flex;justify-content:flex-end;margin-top:-6px}
+.deco-btn{display:inline-flex;align-items:center;gap:6px}
+.deco-btn .new{background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;text-decoration:none}
 .bubble{position:relative;flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:20px 20px 20px 4px;padding:8px 14px;font-size:20px;font-weight:700;line-height:1.35;margin-bottom:46px;overflow-wrap:anywhere}
 .bubble small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
 .bubble.say{animation:say .35s cubic-bezier(.3,1.5,.5,1)}
@@ -131,6 +146,10 @@ button{cursor:pointer}
 .chk .tick{opacity:0;stroke-dasharray:30;stroke-dashoffset:30;transition:opacity .1s,stroke-dashoffset .35s ease-out}
 .task.done .chk .tick{opacity:1;stroke-dashoffset:0}
 .chk:disabled{cursor:default}
+.tmr{flex:none;border:0;background:none;width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;color:var(--muted)}
+.tmr svg{width:26px;height:26px;overflow:visible}
+.tmr:hover{background:var(--note);color:var(--ink)}
+.focus-min{display:inline-block;margin-left:6px;font-size:14px;color:var(--grape-deep);background:#EFE4FB;border-radius:999px;padding:0 8px;vertical-align:2px}
 .del{border:0;background:none;color:var(--muted);font-size:24px;line-height:1;width:34px;height:34px;border-radius:50%;flex:none}
 .del:hover{background:var(--note);color:var(--ink)}
 .empty-tasks{min-height:86px;display:grid;place-items:center;color:var(--muted);font-size:18px;text-align:center;padding:0 10px}
@@ -272,6 +291,29 @@ button{cursor:pointer}
 .harvest-card{text-align:center;justify-items:center}
 .harvest-card svg.mini{width:160px;height:auto}
 .stamp{position:absolute;right:18px;top:18px;width:84px;height:84px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 5px var(--red);transform:rotate(-14deg);display:grid;place-items:center;text-align:center;color:var(--red);font-size:20px;font-weight:700;line-height:1.05;opacity:.9}
+/* focus timer */
+.focus-modal{text-align:center;justify-items:center}
+.focus-modal .ftask{font-size:22px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.fstage{position:relative;width:220px;height:220px;display:grid;place-items:center}
+.fstage .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fstage .ring .bar{transition:stroke-dashoffset .6s linear}
+.fstage .podwrap{width:132px}
+.fstage .ripe{position:absolute;inset:0;transition:opacity .6s linear}
+.ftime{font-size:54px;font-weight:700;line-height:1;color:var(--pen);font-variant-numeric:tabular-nums}
+.fmsg{font-size:18px;color:var(--muted);min-height:1.4em}
+.focus-modal .opts{justify-content:center}
+.focus-modal .fbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.focus-modal .fbtns .btn{min-height:48px;flex:1 1 120px}
+/* 포동이 꾸미기 */
+.deco-modal{justify-items:center;text-align:center}
+.deco-modal .podwrap{width:170px}
+.deco-item{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:2px dashed var(--rule);border-radius:16px;padding:10px 12px;background:#FFFDF3}
+.deco-item svg{width:64px;height:auto}
+.deco-item b{display:block;font-size:20px}
+.deco-item span{display:block;font-size:16px;color:var(--muted)}
+.deco-item.locked svg{filter:grayscale(1);opacity:.45}
+.deco-prog{height:10px;border-radius:999px;background:var(--rule-soft);overflow:hidden;margin-top:6px}
+.deco-prog i{display:block;height:100%;background:var(--grape);border-radius:999px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:18px;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .cloud-note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;width:min(560px,calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--note);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 6px 0 rgba(62,91,169,.18);font-size:17px;line-height:1.35}
@@ -314,6 +356,7 @@ button{cursor:pointer}
       <button class="motive" id="motiveBtn" type="button" aria-label="내 다짐 고치기"><b>내 다짐</b><span id="motiveText"></span></button>
       <button class="chip" id="galleryBtn" type="button">포도판 전시관</button>
       <button class="chip" id="storyBtn" type="button">포동이 이야기</button>
+      <button class="chip" id="installBtn" type="button" hidden>홈 화면에 추가</button>
       <button class="chip user-chip" id="userBtn" type="button"></button>
       <button class="chip" id="soundBtn" type="button" aria-pressed="true"></button>
     </div>
@@ -334,8 +377,9 @@ button{cursor:pointer}
       <p class="legend">포도알 한 알 = 내가 정한 목표를 지킨 하루</p>
       <div class="buddy">
         <div class="bubble" id="bubble" aria-live="polite"></div>
-        <img id="buddy" class="bud" src="podong.webp" width="360" height="300" alt="칭찬해 주는 포도 캐릭터 포동이">
+        <span id="buddy" class="bud podwrap"><img src="podong.webp" width="360" height="300" alt="칭찬해 주는 포도 캐릭터 포동이"></span>
       </div>
+      <div class="buddy-foot"><button class="linkbtn deco-btn" id="decoBtn" type="button">포동이 꾸미기</button></div>
       <div class="sizes"><span>한 송이 포도알 수</span><span id="sizeSeg" role="group" aria-label="한 송이 포도알 수" style="display:inline-flex;gap:6px"></span></div>
     </div>
 
@@ -611,6 +655,32 @@ button{cursor:pointer}
   </div>
   <div class="gfloor" aria-hidden="true"></div>
 </div>
+<div class="overlay" id="focusOverlay" hidden>
+  <div class="modal focus-modal" role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+    <h2 id="focusTitle">집중 시간</h2>
+    <p class="ftask" id="focusTask"></p>
+    <div class="fstage" aria-hidden="true">
+      <svg class="ring" viewBox="0 0 220 220"><g filter="url(#wobble)">
+        <circle cx="110" cy="110" r="100" fill="none" stroke="#D6DEF2" stroke-width="12" stroke-dasharray="3 9"/>
+        <circle class="bar" id="focusBar" cx="110" cy="110" r="100" fill="none" stroke="#8A4FCF" stroke-width="12" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="628.3"/>
+      </g></svg>
+      <span class="podwrap" id="focusPod"><img src="podong_green.webp" width="360" height="300" alt=""><img class="ripe" id="focusRipe" src="podong.webp" width="360" height="300" alt="" style="opacity:0"></span>
+    </div>
+    <div class="ftime" id="focusTime" role="timer" aria-live="off">25:00</div>
+    <p class="fmsg" id="focusMsg" aria-live="polite"></p>
+    <div class="opts" id="focusOpts" role="group" aria-label="집중할 시간"></div>
+    <div class="fbtns" id="focusBtns"></div>
+  </div>
+</div>
+<div class="overlay" id="decoOverlay" hidden>
+  <div class="modal deco-modal" role="dialog" aria-modal="true" aria-labelledby="decoTitle">
+    <h2 id="decoTitle">포동이 꾸미기</h2>
+    <span class="podwrap" id="decoPod"><img src="podong.webp" width="360" height="300" alt="포동이"></span>
+    <p id="decoSay"></p>
+    <div class="deco-item" id="decoItem"></div>
+    <div class="fbtns" style="display:flex;gap:10px;width:100%"><button class="btn ghost" id="decoClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="decoWear" type="button" style="flex:1"></button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <div class="cloud-note" id="cloudNote" hidden role="dialog" aria-labelledby="cloudNoteTitle">
   <img src="podong.webp" alt="" aria-hidden="true">
@@ -822,7 +892,7 @@ function renderDay(){
     <button class="chk" type="button" role="checkbox" aria-checked="${t.d}" aria-label="${esc(t.t)} 완료" ${isToday?'':'disabled'}>
       <svg viewBox="0 0 30 30"><g filter="url(#wobble)"><rect x="4" y="5" width="21" height="21" rx="3" fill="#fff" stroke="#2C2C3A" stroke-width="2.2"/>
       <path class="tick" d="M7 15 L13 22 L28 3" stroke="#C9362B" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
-    <span class="txt">${esc(t.t)}${t.long?`<span class="ltag">여러 날 · ${dday(t.long)}</span>`:''}</span>${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
+    <span class="txt">${esc(t.t)}${t.long?`<span class="ltag">여러 날 · ${dday(t.long)}</span>`:''}${focusOf(t,view)?`<span class="focus-min">집중 ${focusOf(t,view)}분</span>`:''}</span>${isToday&&!t.d?`<button class="tmr" type="button" aria-label="${esc(t.t)} 집중 타이머">${CLOCK}</button>`:''}${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
   renderLongs();
   $('addForm').hidden=past;$('lockNote').hidden=!past;
   const line=d&&d.line||'';
@@ -861,6 +931,8 @@ function renderChrome(){
   $('motiveText').textContent=S.motive||'아직 안 적었어요';
   $('userBtn').hidden=!USER;$('userBtn').textContent=USER?USER+' 님':'';
   const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);b.textContent=S.sound?'소리 켜짐':'소리 꺼짐';
+  applyHats();
+  const dg=S.deco||{};$('decoBtn').innerHTML='포동이 꾸미기'+(hatOpen()&&!dg.seen?'<span class="new">새 모자</span>':'');
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();}
 
@@ -868,7 +940,8 @@ function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);re
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
 function commit(fn,onNormal){
-  const before=ok(TODAY);fn();save();const after=ok(TODAY);
+  const before=ok(TODAY),hatBefore=hatOpen();fn();save();const after=ok(TODAY);
+  if(!hatBefore&&hatOpen()&&!S.sample)setTimeout(()=>toast('포동이가 노란 모자를 받았어요! 「포동이 꾸미기」에서 씌워 줄 수 있어요'),reduce?300:1600);
   if(!before&&after){
     const ci=clusterInfo(),idx=ci.list.indexOf(TODAY);renderAll(idx);sound('grape');
     const st=streak(),nudge=Math.random()<.5?motiveNudge():'';
@@ -898,6 +971,7 @@ $('harvBtn').onclick=()=>{S.acked=clusterInfo().full;S.hist=S.hist||[];while(S.h
 
 $('taskList').addEventListener('click',e=>{
   const li=e.target.closest('.task');if(!li)return;const d=S.days[view];const t=items(view).find(x=>x.id===li.dataset.id);if(!t)return;
+  if(e.target.closest('.tmr')&&view===TODAY){openFocus(t);return;}
   if(e.target.closest('.chk')&&view===TODAY){
     const was=t.d;
     commit(()=>{ensureDay(view);if(t.long){t.long.done=t.long.done||{};if(was)delete t.long.done[view];else t.long.done[view]=true;}else{const r=S.days[view].tasks.find(x=>x.id===t.id);r.d=!r.d;}},()=>{if(!was){sound('tick');praiseCheck(t,view);}else say('괜찮아, 천천히 해도 돼.',`${q(t.t)} 다시 남겨 뒀어`,false);});
@@ -1038,9 +1112,125 @@ function openGallery(){renderGallery();$('galleryOverlay').hidden=false;$('galle
 $('galleryBtn').onclick=openGallery;$('shelfGal').onclick=openGallery;
 $('galClose').onclick=()=>{$('galleryOverlay').hidden=true;$('galleryBtn').focus();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('galleryOverlay').hidden)$('galClose').click();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('decoOverlay').hidden)$('decoClose').click();else if(!$('focusOverlay').hidden&&!FT)fClose();});
+
+/* ---------- 포동이 꾸미기: 노란 어린이집 모자 ---------- */
+const HAT_NEED=5;
+const HAT_G=`<g transform="rotate(-16 128 70)" filter="url(#crayon)">
+  <path d="M92 76 q4 -52 40 -54 q38 -2 42 52 z" fill="#F6C343" stroke="#8A5A12" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M96 62 q36 -8 74 0 l1 10 q-38 -7 -76 1 z" fill="#E5484D" stroke="#8A5A12" stroke-width="3"/>
+  <path d="M70 84 q62 -22 126 -2 q4 10 -4 14 q-58 -16 -118 2 q-8 -4 -4 -14 z" fill="#FFD75E" stroke="#8A5A12" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M112 36 q8 -8 18 -9" stroke="#FFF3C4" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+const HAT=`<svg class="hat" viewBox="0 0 360 300" aria-hidden="true">${HAT_G}</svg>`;
+const hatCount=()=>successList().length;
+const hatOpen=()=>hatCount()>=HAT_NEED;
+const hatOn=()=>!!(S.deco&&S.deco.hat)&&hatOpen();
+function applyHats(){
+  const on=hatOn();
+  document.querySelectorAll('#buddy,#focusPod').forEach(w=>{const h=w.querySelector('.hat');if(on&&!h)w.insertAdjacentHTML('beforeend',HAT);if(!on&&h)h.remove();});
+}
+function renderDeco(){
+  const open=hatOpen(),on=hatOn(),n=Math.min(hatCount(),HAT_NEED),w=$('decoPod');
+  if(!w.querySelector('.hat'))w.insertAdjacentHTML('beforeend',HAT);
+  w.querySelector('.hat').style.opacity=on?1:open?0:.35;
+  const it=$('decoItem');it.classList.toggle('locked',!open);
+  it.innerHTML=`<svg viewBox="60 10 145 95" aria-hidden="true">${HAT_G}</svg><div><b>노란 어린이집 모자</b>`+
+    (open?`<span>${on?'포동이가 쓰고 있어요.':'포도알 '+HAT_NEED+'개를 채워서 받았어요.'}</span>`
+         :`<span>포도알 ${HAT_NEED}개를 채우면 받아요. 지금 ${n}개</span><div class="deco-prog" aria-hidden="true"><i style="width:${n/HAT_NEED*100}%"></i></div>`)+'</div>';
+  $('decoSay').textContent=open?(on?'어린이집 다닐 때 생각난다! 고마워.':'이 모자, 어린이집 때 쓰던 거랑 똑같아!'):'포도알 '+(HAT_NEED-n)+'개만 더 채우면 모자 쓸 수 있어!';
+  const b=$('decoWear');b.hidden=!open;b.textContent=on?'모자 벗기':'모자 씌워 주기';
+}
+function openDeco(){S.deco=S.deco||{};if(hatOpen()&&!S.deco.seen){S.deco.seen=true;save();renderChrome();}renderDeco();$('decoOverlay').hidden=false;$('decoClose').focus({focusVisible:false});}
+$('decoBtn').onclick=openDeco;
+$('decoClose').onclick=()=>{$('decoOverlay').hidden=true;$('decoBtn').focus({focusVisible:false});};
+$('decoWear').onclick=()=>{if(!hatOpen())return;S.deco=S.deco||{};S.deco.hat=!S.deco.hat;save();renderDeco();renderChrome();sound('tick');
+  say(S.deco.hat?'모자 써 봤어! 어때, 잘 어울려?':'모자는 잠깐 벗어 둘게',null,S.deco.hat);};
+$('decoOverlay').addEventListener('click',e=>{if(e.target===$('decoOverlay'))$('decoClose').click();});
+
+/* ---------- 집중 타이머 ---------- */
+const CLOCK=`<svg viewBox="0 0 26 26" aria-hidden="true"><g filter="url(#wobble)"><circle cx="13" cy="14" r="9" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M13 9 v5 l3.5 2.5" stroke="#C9362B" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M10 3.5 h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></g></svg>`;
+const FKEY='hanal-focus',RING=628.3,FMINS=[10,25,50];
+let FT=null,fTick=null,fMin=25;const baseTitle=document.title;
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(t/60))+':'+pad(t%60);};
+function focusOf(t,s){if(t.long)return (t.long.fm&&t.long.fm[s])||0;const d=S.days[s],r=d&&d.tasks.find(x=>x.id===t.id);return r&&r.f||0;}
+function addFocus(id,min){
+  const d=ensureDay(TODAY);d.focus=(d.focus||0)+min;
+  if(id[0]==='L'){const l=(S.longs||[]).find(x=>'L'+x.id===id);if(l){l.fm=l.fm||{};l.fm[TODAY]=(l.fm[TODAY]||0)+min;}}
+  else{const r=d.tasks.find(x=>x.id===id);if(r)r.f=(r.f||0)+min;}
+}
+function fSave(){try{FT?localStorage.setItem(FKEY,JSON.stringify(FT)):localStorage.removeItem(FKEY);}catch(e){}}
+function fLeft(){return !FT?fMin*60000:FT.paused!=null?FT.paused:FT.end-Date.now();}
+function fBtns(list){$('focusBtns').innerHTML=list.map(([id,label,ghost])=>`<button class="btn${ghost?' ghost':''}" type="button" data-f="${id}">${label}</button>`).join('');}
+function fDraw(){
+  const total=(FT?FT.min:fMin)*60000,left=fLeft(),p=FT?Math.min(1,Math.max(0,1-left/total)):0;
+  $('focusTime').textContent=mmss(left);
+  $('focusBar').style.strokeDashoffset=(RING*(1-p)).toFixed(1);
+  $('focusRipe').style.opacity=p.toFixed(3);
+  if(FT&&FT.paused==null)document.title='⏱ '+mmss(left)+' · 한알한알';
+}
+function fRender(){
+  const run=FT&&!FT.done;
+  $('focusOpts').hidden=!!FT;
+  $('focusOpts').innerHTML=FMINS.map(m=>`<button type="button" data-min="${m}" aria-pressed="${m===fMin}">${m}분</button>`).join('');
+  if(!FT){$('focusMsg').textContent='포동이가 다 익을 때까지 이것만 해 봐요.';fBtns([['close','닫기',1],['start','시작']]);}
+  else if(FT.done){$('focusMsg').textContent=`${FT.min}분 집중 끝! 할 일도 다 끝냈어요?`;fBtns([['later','아직 남았어요',1],['finish','다 끝냈어요']]);}
+  else if(FT.paused!=null){$('focusMsg').textContent='잠깐 쉬는 중이에요.';fBtns([['stop','그만하기',1],['resume','이어 하기']]);}
+  else{$('focusMsg').textContent=pick(['폰은 잠깐 내려놓고, 하나만 집중!','포동이가 조금씩 익고 있어요.','지금 이 할 일만 생각해요.']);fBtns([['stop','그만하기',1],['pause','잠깐 멈춤']]);}
+  fDraw();
+  clearInterval(fTick);if(run&&FT.paused==null)fTick=setInterval(()=>{if(fLeft()<=0)fDone();else fDraw();},500);
+}
+function openFocus(t){
+  if(FT&&!FT.done&&FT.id!==t.id){toast('먼저 하던 집중을 끝내거나 그만해 주세요');$('focusOverlay').hidden=false;fRender();return;}
+  if(!FT){$('focusTask').textContent=t.t;$('focusOverlay').dataset.id=t.id;$('focusOverlay').dataset.t=t.t;}
+  $('focusOverlay').hidden=false;fRender();applyHats();
+  const f=$('focusBtns').querySelector('.btn:not(.ghost)');if(f)f.focus({focusVisible:false});
+}
+function fDone(){
+  if(!FT||FT.done)return;clearInterval(fTick);FT.done=true;FT.paused=null;fSave();
+  document.title=baseTitle;
+  if(FT.day===TODAY){addFocus(FT.id,FT.min);save();}
+  $('focusOverlay').hidden=false;$('focusTask').textContent=FT.t;fRender();renderDay();
+  sound('harvest');say(`${FT.min}분 동안 ${q(FT.t)}에 집중했어!`,'포동이가 다 익었어',true);
+  try{if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('한알한알',{body:`${FT.min}분 집중 끝! 포동이가 다 익었어요.`,icon:'/icons/icon-192.png'});}catch(e){}
+}
+function fClose(){clearInterval(fTick);document.title=baseTitle;$('focusOverlay').hidden=true;}
+$('focusOpts').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(!b)return;fMin=+b.dataset.min;fRender();});
+$('focusBtns').addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]');if(!b)return;const k=b.dataset.f,ov=$('focusOverlay');
+  if(k==='close'){fClose();return;}
+  if(k==='start'){FT={id:ov.dataset.id,t:ov.dataset.t,min:fMin,day:TODAY,end:Date.now()+fMin*60000,paused:null};fSave();sound('tick');
+    try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
+    say(`좋아, ${fMin}분 동안 ${q(FT.t)}만 하자!`,'다 하면 내가 완전히 익을 거야',true);}
+  else if(k==='pause'){FT.paused=fLeft();fSave();}
+  else if(k==='resume'){FT.end=Date.now()+FT.paused;FT.paused=null;fSave();}
+  else if(k==='stop'){const used=Math.floor((FT.min*60000-fLeft())/60000);
+    if(used>=1&&FT.day===TODAY){addFocus(FT.id,used);save();}
+    FT=null;fSave();fClose();renderDay();say(used>=1?`${used}분이라도 집중한 거 대단해!`:'괜찮아, 다음에 다시 해 보자',null,false);return;}
+  else if(k==='later'){const t=FT.t;FT=null;fSave();fClose();renderDay();say('좋아, 조금 쉬었다가 마저 하자',`${q(t)} 아직 남겨 뒀어`,false);return;}
+  else if(k==='finish'){const id=FT.id;FT=null;fSave();fClose();
+    const t=items(TODAY).find(x=>x.id===id);
+    if(view!==TODAY){view=TODAY;renderDay();renderStrip();}
+    if(t&&!t.d){$('taskList').querySelector(`.task[data-id="${CSS.escape(id)}"] .chk`)?.click();}else renderDay();
+    return;}
+  fRender();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FT&&!FT.done&&FT.paused==null&&fLeft()<=0)fDone();});
+function resumeFocus(){
+  try{FT=JSON.parse(localStorage.getItem(FKEY)||'null');}catch(e){FT=null;}
+  if(!FT)return;
+  if(FT.day!==TODAY&&!FT.done&&FT.end<Date.now()){FT=null;fSave();return;}
+  $('focusTask').textContent=FT.t;$('focusOverlay').dataset.id=FT.id;$('focusOverlay').dataset.t=FT.t;$('focusOverlay').hidden=false;
+  if(!FT.done&&FT.paused==null&&fLeft()<=0)fDone();else fRender();applyHats();
+}
+
+/* ---------- 홈 화면에 추가 ---------- */
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installBtn').hidden=false;});
+addEventListener('appinstalled',()=>{installEvt=null;$('installBtn').hidden=true;toast('홈 화면에 한알한알을 추가했어요');});
+$('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$('installBtn').hidden=true;};
 
 function boot(fromLogin){
-  renderAll(-1);greet();if(USER)CLOUD.changed(USER);
+  renderAll(-1);greet();if(USER)CLOUD.changed(USER);resumeFocus();
   if(fromLogin&&!firstVisit)say(`${USER}, 다시 왔구나!`,S.motive?`${q(S.motive)} 계속 같이 하자`:null,true);
   if(firstVisit&&!storySeen()) openStory();
   else if(!S.sample&&!S.motive) openStart('new');

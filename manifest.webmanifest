@@ -1,0 +1,16 @@
+{
+  "name": "한알한알 포도 플래너",
+  "short_name": "한알한알",
+  "description": "할 일을 지킨 날마다 포도알을 하나씩 채우는 그림일기 플래너",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F6EE",
+  "theme_color": "#F7F6EE",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
