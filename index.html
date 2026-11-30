@@ -1267,7 +1267,7 @@ function boot(fromLogin){
 }
 if(CLOUD.on){
   $('pwRow').hidden=false;
-  $('loginNote').innerHTML='처음 적는 이름이면 새 계정이 만들어져요. 어느 기기에서든 같은 이름과 비밀번호로 들어오면 돼요.<br>포도판과 일기는 한알한알 서버에 저장되고, 운영자가 볼 수 있어요.';
+  $('loginNote').innerHTML='처음 적는 이름이면 새 계정이 만들어져요. 어느 기기에서든 같은 이름과 비밀번호로 들어오면 돼요.<br>포도판과 일기는 한알한알 서버에 안전하게 저장돼요.';
   const acct=CLOUD.currentName();
   if(acct){
     if(USER!==acct){enterAs(acct);S=load();}
