@@ -2,7 +2,7 @@
 <title>한알한알 포도 플래너</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#F7F6EE">
+<meta name="theme-color" content="#F1E7CF">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,9 +16,9 @@
 /* Layout: a primary-school picture diary. Left: the crayon grape field with the praise character. Right: the diary page (date/weather row, goal, to-dos, one-line diary on 원고지). Below: 2-week strip and harvested clusters. Deliberately single-theme: it is a paper notebook. */
 :root{
   color-scheme:light;
-  --paper:#F7F6EE; --sheet:#FFFFFF; --ink:#2C2C3A; --muted:#5A5A6E; --pen:#3E5BA9; --rule:#8FA3D6; --rule-soft:#D6DEF2;
-  --red:#C9362B; --grape:#8A4FCF; --grape-deep:#4E2390; --grape-light:#C9A6F2; --grape-empty:#9D9DAE;
-  --leaf:#5DAE48; --leaf-deep:#2F7A2B; --stem:#7A4A28; --note:#FFF6C9; --blush:#FF8DB1; --sun:#F6C343; --sun-line:#E8963A;
+  --paper:#F1E7CF; --sheet:#FBF5E6; --ink:#3A2E25; --muted:#6E5F50; --pen:#2F4A7A; --rule:#9AA6C2; --rule-soft:#E4DCC6;
+  --red:#B8402E; --grape:#7A3FA0; --grape-deep:#4A2266; --grape-light:#C9A6F2; --grape-empty:#9D9DAE;
+  --leaf:#5DAE48; --leaf-deep:#2F7A2B; --stem:#7A4A28; --note:#F7E7A6; --blush:#FF8DB1; --sun:#F6C343; --sun-line:#E8963A;
   --hand:"Poor Story","Gaegu","Apple SD Gothic Neo","Malgun Gothic",cursive;
 }
 *{box-sizing:border-box}
@@ -173,7 +173,7 @@ button{cursor:pointer}
 .dayb{border:2px solid transparent;background:transparent;border-radius:12px;padding:4px 0;display:grid;justify-items:center;gap:0;font-size:15px;color:var(--muted)}
 .dayb .n{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .dayb svg{width:28px;height:28px}
-.dayb[aria-current="true"]{border-color:var(--pen);background:#F2F5FC}
+.dayb[aria-current="true"]{border-color:var(--pen);background:var(--note)}
 .dayb.today .n{color:var(--red)}
 .lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
 @media (max-width:860px){.lower{grid-template-columns:minmax(0,1fr)}}
