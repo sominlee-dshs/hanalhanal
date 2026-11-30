@@ -42,6 +42,10 @@ grant select, insert, update on public.records to authenticated;
 grant select on public.admins to authenticated;
 grant execute on function public.is_admin() to authenticated;
 
+-- Authentication > Sign In / Providers > Email 에서 'Confirm email' 은 꺼 주세요 (이름으로 로그인해서 확인 메일을 받을 곳이 없어요).
+
 -- 3) 관리자 등록: Authentication > Users 에서 소민 님 이메일 계정을 만든 뒤,
 --    아래 줄의 이메일을 바꿔서 한 번 더 Run 하세요.
 -- insert into public.admins (user_id) select id from auth.users where email = '여기에-이메일' on conflict do nothing;
+-- 앱에서 쓰는 이름 계정을 관리자로 만들려면 (예: 이름이 '소민'인 계정):
+-- insert into public.admins (user_id) select id from auth.users where raw_user_meta_data->>'name' = '소민' on conflict do nothing;

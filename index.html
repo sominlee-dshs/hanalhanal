@@ -214,6 +214,9 @@ button{cursor:pointer}
 .login-form .btn{min-height:52px;font-size:22px}
 .login-form .err{color:var(--red);font-size:17px;min-height:1em}
 .login-note{font-size:16px;color:var(--muted);line-height:1.45}
+.pw-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.pw-row input{width:100%;min-width:0}
+.login-lead{background:var(--note);border-radius:10px;padding:8px 12px;font-size:17px;line-height:1.4}
 .login-grapes{position:absolute;pointer-events:none;opacity:.9}
 /* gallery */
 .gallery{position:fixed;inset:0;z-index:45;overflow-y:auto;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,#F6E7C8 0 26px,#F1DFBC 26px 52px)}
@@ -274,11 +277,6 @@ button{cursor:pointer}
 .stamp{position:absolute;right:18px;top:18px;width:84px;height:84px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 5px var(--red);transform:rotate(-14deg);display:grid;place-items:center;text-align:center;color:var(--red);font-size:20px;font-weight:700;line-height:1.05;opacity:.9}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:18px;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.cloud-note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;width:min(560px,calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--note);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 6px 0 rgba(62,91,169,.18);font-size:17px;line-height:1.35}
-.cloud-note img{width:54px;height:auto}
-.cloud-note b{display:block;font-size:19px;color:var(--pen)}
-.cloud-note .btn{white-space:nowrap}
-@media (max-width:520px){.cloud-note{grid-template-columns:auto minmax(0,1fr)}.cloud-note .btn{grid-column:1/-1}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
 .confetti i.leaf{border-radius:0 80% 0 80%;background:var(--leaf);border-color:var(--leaf-deep)}
@@ -583,7 +581,7 @@ button{cursor:pointer}
 <div class="login" id="loginOverlay" hidden>
   <svg class="login-grapes" style="left:6%;top:8%" width="70" height="76" viewBox="0 0 48 52" aria-hidden="true"><g filter="url(#crayon)"><path d="M25 8 C31 1 41 3 43 8 C37 14 29 14 25 8Z" fill="#5DAE48"/><g fill="#C9A6F2" stroke="#8A4FCF" stroke-width="1.5"><circle cx="15" cy="21" r="6.5"/><circle cx="33" cy="21" r="6.5"/><circle cx="24" cy="21" r="6.5"/><circle cx="19.5" cy="32" r="6.5"/><circle cx="28.5" cy="32" r="6.5"/><circle cx="24" cy="43" r="6.5"/></g></g></svg>
   <svg class="login-grapes" style="right:7%;bottom:9%" width="60" height="60" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#crayon)" fill="none" stroke-width="3" stroke-linecap="round"><circle cx="20" cy="20" r="14" stroke="#9D9DAE" stroke-dasharray="5 4"/></g></svg>
-  <form class="login-card" id="loginForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form class="login-card" id="loginForm" novalidate role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="lbrand">
       <svg viewBox="0 0 48 52" width="52" height="56" aria-hidden="true"><g filter="url(#crayon)"><path d="M24 12 C22 7 26 5 24 1" stroke="#7A4A28" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M25 8 C31 1 41 3 43 8 C37 14 29 14 25 8Z" fill="#5DAE48"/><g fill="#8A4FCF" stroke="#4E2390" stroke-width="1.5"><circle cx="15" cy="21" r="6.5"/><circle cx="33" cy="21" r="6.5"/><circle cx="24" cy="21" r="6.5"/><circle cx="19.5" cy="32" r="6.5"/><circle cx="28.5" cy="32" r="6.5"/><circle cx="24" cy="43" r="6.5"/></g></g></svg>
       <h1 id="loginTitle">한알한알</h1>
@@ -591,10 +589,15 @@ button{cursor:pointer}
     <p class="tag">하루를 지키면 포도알이 하나</p>
     <div class="login-pod"><img src="podong.webp" alt="포동이"><span class="lb">어서 와!</span></div>
     <div class="login-form">
+      <p class="login-lead" id="loginLead" hidden></p>
       <label for="loginName">이름(별명)을 적어 주세요</label>
-      <input id="loginName" maxlength="12" placeholder="예: 대곽이" autocomplete="nickname">
+      <input id="loginName" maxlength="12" placeholder="예: 대곽이" autocomplete="username">
+      <div class="pw-row" id="pwRow" hidden>
+        <label for="loginPw">비밀번호 (6자 이상)</label>
+        <input id="loginPw" type="password" minlength="6" maxlength="72" autocomplete="current-password">
+      </div>
       <span class="err" id="loginErr" role="alert"></span>
-      <button class="btn" type="submit">들어가기</button>
+      <button class="btn" type="submit" id="loginSubmit">들어가기</button>
     </div>
     <p class="login-note" id="loginNote">같은 이름으로 들어오면 내 포도판이 그대로 있어요.<br>지금은 베타라서 이 기기에만 저장돼요.</p>
   </form>
@@ -612,14 +615,6 @@ button{cursor:pointer}
   <div class="gfloor" aria-hidden="true"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div class="cloud-note" id="cloudNote" hidden role="dialog" aria-labelledby="cloudNoteTitle">
-  <img src="podong.webp" alt="" aria-hidden="true">
-  <div>
-    <b id="cloudNoteTitle">이제 기록이 서버에도 저장돼요</b>
-    <p>기기를 바꾸거나 브라우저를 지워도 잃어버리지 않게, 포도판과 그림일기를 한알한알 서버에 함께 저장해요. 더 좋은 서비스를 만들려고 운영자가 기록을 볼 수 있어요.</p>
-  </div>
-  <button class="btn" id="cloudNoteOk" type="button">알겠어요</button>
-</div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script src="config.js"></script>
@@ -667,7 +662,7 @@ function sample(){
 function blank(sound){return {v:2,size:15,goal:70,sound:sound!==false,sample:false,acked:0,motive:'',days:{},longs:[]};}
 let firstVisit=true;
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)firstVisit=false;if(o&&o.days&&(o.v===1||o.v===2)){o.v=2;if(typeof o.motive!=='string')o.motive=o.sample?'매일 조금씩 나아지는 내가 되기':'';return o;}}catch(e){}return sample();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(USER)CLOUD.changed(USER);}
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(USER)CLOUD.changed(USER);}
 
 let S=load(); let view=TODAY;
 
@@ -1002,23 +997,57 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('storyO
   if(!$('harvOverlay').hidden)$('harvBtn').click();else if(!$('startOverlay').hidden&&!$('startCancel').hidden)$('startOverlay').hidden=true;});
 
 /* login */
-function showLogin(){$('loginOverlay').hidden=false;$('loginErr').textContent='';$('loginName').value='';setTimeout(()=>$('loginName').focus(),50);}
-$('loginForm').addEventListener('submit',e=>{
-  e.preventDefault();const n=$('loginName').value.trim().replace(/\s+/g,' ');
-  if(!n){$('loginErr').textContent='이름을 한 글자 이상 적어 주세요.';$('loginName').focus();return;}
+function showLogin(prefill,lead){$('loginOverlay').hidden=false;$('loginErr').textContent='';$('loginName').value=prefill||'';$('loginPw').value='';
+  $('loginLead').hidden=!lead;$('loginLead').textContent=lead||'';
+  setTimeout(()=>(prefill&&CLOUD.on?$('loginPw'):$('loginName')).focus(),50);}
+function enterAs(n){
   USER=n;KEY=BASE+':'+n;
   try{localStorage.setItem(UKEY,n);
     if(!localStorage.getItem(KEY)&&localStorage.getItem(BASE)&&!localStorage.getItem('hanal-legacy-owner')){
       localStorage.setItem(KEY,localStorage.getItem(BASE));localStorage.setItem('hanal-legacy-owner',n);
       if(localStorage.getItem(SEEN)==='1')localStorage.setItem(seenKey(),'1');}
   }catch(err){}
-  if(CLOUD.on){try{localStorage.setItem('hanal-cloud-ok','1');}catch(err){}$('cloudNote').hidden=true;}
+}
+function localOf(n){try{const o=JSON.parse(localStorage.getItem(BASE+':'+n)||'null');return o&&o.days?o:null;}catch(e){return null;}}
+/* 서버 기록과 이 기기 기록을 합쳐서 이 기기에 적어 둬요. 이 기기 기록이 바뀌었으면 true */
+async function syncDown(n){
+  const server=await CLOUD.pull();const local=localOf(n);
+  const m=CLOUD.merge(local&&!local.sample?local:null,server);
+  if(!m)return false;
+  const before=JSON.stringify(local),after=JSON.stringify(m);
+  if(before!==after){try{localStorage.setItem(BASE+':'+n,after);}catch(e){}}
+  if(!server||JSON.stringify(server)!==after)CLOUD.changed(n);
+  return before!==after;
+}
+let loggingIn=false;
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(loggingIn)return;
+  const n=$('loginName').value.trim().replace(/\s+/g,' ');
+  if(!n){$('loginErr').textContent='이름을 한 글자 이상 적어 주세요.';$('loginName').focus();return;}
+  if(CLOUD.on){
+    const pw=$('loginPw').value;
+    if(pw.length<6){$('loginErr').textContent='비밀번호를 6자 이상 적어 주세요.';$('loginPw').focus();return;}
+    loggingIn=true;const btn=$('loginSubmit');btn.disabled=true;btn.textContent='들어가는 중…';$('loginErr').textContent='';
+    try{
+      const r=await CLOUD.signIn(n,pw);
+      if(!r.ok){$('loginErr').textContent={wrong:'비밀번호가 맞지 않아요. 이미 누가 쓰는 이름이라면 다른 이름을 적어 주세요.',weak:'비밀번호를 조금 더 어렵게 만들어 주세요.',network:'인터넷 연결을 확인하고 다시 눌러 주세요.',confirm:'지금은 새 계정을 만들 수 없어요. 운영자에게 알려 주세요.'}[r.reason]||'들어가지 못했어요. 잠시 뒤 다시 해 주세요.';
+        if(r.reason==='wrong'||r.reason==='weak')$('loginPw').select();return;}
+      const nn=CLOUD.currentName();enterAs(nn);
+      try{await syncDown(nn);}catch(err){try{console.warn('[한알한알] 서버 기록을 불러오지 못했어요',err&&err.message);}catch(_){}}
+      firstVisit=true;S=load();view=TODAY;$('loginOverlay').hidden=true;boot(true);
+      if(r.created)toast('계정을 만들었어요. 다른 기기에서도 이 이름과 비밀번호로 들어오면 돼요');
+    }finally{loggingIn=false;btn.disabled=false;btn.textContent='들어가기';}
+    return;
+  }
+  enterAs(n);
   firstVisit=true;S=load();view=TODAY;$('loginOverlay').hidden=true;boot(true);
 });
 let userArm=null;
 $('userBtn').onclick=()=>{const b=$('userBtn');
-  if(!userArm){b.textContent='다른 이름으로 들어갈까요?';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
-  clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}USER='';showLogin();};
+  if(!userArm){b.textContent=CLOUD.on?'로그아웃할까요?':'다른 이름으로 들어갈까요?';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
+  clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
+  if(CLOUD.on)CLOUD.signOut();
+  USER='';showLogin();};
 /* gallery */
 function renderGallery(){
   const ci=clusterInfo(),n=S.size,L=ci.L,cnt=S.acked,hist=S.hist||[],rots=[-2.4,1.8,-1.2,2.6,-1.8,1.1];
@@ -1047,11 +1076,17 @@ function boot(fromLogin){
   else if(clusterInfo().pending) setTimeout(showHarvest,600);
 }
 if(CLOUD.on){
-  $('loginNote').innerHTML='같은 이름으로 들어오면 내 포도판이 그대로 있어요.<br>포도판과 일기는 한알한알 서버에도 저장되고, 운영자가 볼 수 있어요.';
-  let seen=false;try{seen=localStorage.getItem('hanal-cloud-ok')==='1';}catch(e){}
-  if(!seen&&USER)$('cloudNote').hidden=false;
-  $('cloudNoteOk').onclick=()=>{$('cloudNote').hidden=true;try{localStorage.setItem('hanal-cloud-ok','1');}catch(e){}};
-}
-if(USER) boot(false); else {renderAll(-1);showLogin();}
+  $('pwRow').hidden=false;
+  $('loginNote').innerHTML='처음 적는 이름이면 새 계정이 만들어져요. 어느 기기에서든 같은 이름과 비밀번호로 들어오면 돼요.<br>포도판과 일기는 한알한알 서버에 저장되고, 운영자가 볼 수 있어요.';
+  const acct=CLOUD.currentName();
+  if(acct){
+    if(USER!==acct){enterAs(acct);S=load();}
+    boot(false);
+    syncDown(acct).then(ch=>{if(ch&&USER===acct){S=load();renderAll(-1);}}).catch(()=>{});
+  }else{
+    const old=USER;USER='';renderAll(-1);
+    showLogin(old,old&&localOf(old)?`${old} 님, 이제 비밀번호로 로그인해요. 비밀번호를 정하면 지금까지의 포도판이 그대로 옮겨지고, 다른 기기에서도 볼 수 있어요.`:'');
+  }
+}else if(USER) boot(false); else {renderAll(-1);showLogin();}
 })();
 </script>
