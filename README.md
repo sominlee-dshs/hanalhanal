@@ -12,6 +12,6 @@
 ## 서버 저장과 관리자 화면
 
 - `config.js` 에 Supabase Project URL 과 anon key 를 넣으면 기록이 서버(`records` 테이블)에도 저장돼요. 비워 두면 예전처럼 브라우저에만 저장돼요.
-- 기기마다 익명 계정이 자동으로 만들어지고, 이름별 포도판이 한 줄씩 올라가요. 처음 켜질 때 그 기기에 있던 기록도 한 번에 올라가요.
-- 테이블과 권한 설정은 `supabase/setup.sql` 을 Supabase SQL Editor 에서 실행하면 돼요. Authentication 설정에서 익명 로그인(Anonymous sign-ins)을 켜 주세요.
+- 이름 + 비밀번호로 로그인해요. 처음 적는 이름이면 계정이 만들어지고, 로그인하면 서버 기록과 그 기기 기록을 합쳐요(지워지는 것 없이). 예전 사용자는 비밀번호를 정하면 그 기기 기록이 계정으로 옮겨져요.
+- 테이블과 권한 설정은 `supabase/setup.sql` 을 Supabase SQL Editor 에서 실행하면 돼요. Authentication 설정에서 Email 의 'Confirm email' 은 꺼 주세요.
 - `/admin` 은 `admins` 테이블에 등록된 계정만 모든 사용자의 포도판과 일기를 볼 수 있어요.

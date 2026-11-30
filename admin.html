@@ -97,8 +97,8 @@ h3{font-size:22px;color:var(--pen);border-bottom:2px solid var(--rule-soft);padd
   <form class="login sheet" id="loginForm" hidden autocomplete="on">
     <h1>한알한알 관리자</h1>
     <p>운영자 계정으로 들어가 주세요.</p>
-    <label for="email">이메일</label>
-    <input id="email" type="email" autocomplete="username" required>
+    <label for="email">이메일 또는 앱에서 쓰는 이름</label>
+    <input id="email" type="text" autocomplete="username" required>
     <label for="pw">비밀번호</label>
     <input id="pw" type="password" autocomplete="current-password" required>
     <span class="err" id="loginErr" role="alert"></span>
@@ -139,6 +139,9 @@ const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);if(m<1)return
 
 if(!API||!C.anonKey){$('boot').textContent='config.js 에 Supabase 주소와 anon key 가 아직 없어요.';return;}
 
+async function idFor(name){const n=String(name).normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));
+  return 'u'+Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40)+'@users.hanalhanal.app';}
 let sess=null;try{sess=JSON.parse(sessionStorage.getItem(SK)||'null');}catch(e){}
 function keep(s){sess=s?{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}:null;
   try{s?sessionStorage.setItem(SK,JSON.stringify(sess)):sessionStorage.removeItem(SK);}catch(e){}}
@@ -170,7 +173,8 @@ async function loadAll(){
   $('users').innerHTML='<p class="empty">불러오는 중이에요…</p>';
   const adm=await rest('admins?select=user_id');
   if(!adm.length){$('users').innerHTML='';$('detail').innerHTML='<p class="empty">이 계정은 관리자로 등록되지 않았어요. setup.sql 의 마지막 줄을 실행해 주세요.</p>';$('stats').innerHTML='';return;}
-  rows=(await rest('records?select=user_id,name,data,updated_at&order=updated_at.desc')).map(r=>({...r,data:r.data||{days:{}},sum:summary(r.data||{days:{}})}));
+  const seenN=new Set();
+  rows=(await rest('records?select=user_id,name,data,updated_at&order=updated_at.desc')).filter(r=>{if(seenN.has(r.name))return false;seenN.add(r.name);return true;}).map(r=>({...r,data:r.data||{days:{}},sum:summary(r.data||{days:{}})}));
   $('updated').textContent='불러온 시각 '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
   renderStats();renderList();
   if(sel&&!rows.some(r=>key(r)===sel))sel=null;
@@ -224,8 +228,8 @@ function fail(e){const isRest=e&&/^rest /.test(e.message);if(e&&(e.status===401|
 function showLogin(msg){$('boot').hidden=true;$('app').hidden=true;$('loginForm').hidden=false;$('loginErr').textContent=msg||'';$('email').focus();}
 function showApp(){$('boot').hidden=true;$('loginForm').hidden=true;$('app').hidden=false;loadAll().catch(fail);}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginErr').textContent='';
-  try{keep(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pw').value}));$('pw').value='';showApp();}
-  catch(err){$('loginErr').textContent=err.status===400?'이메일이나 비밀번호가 맞지 않아요. ('+(err.message||'')+')':'로그인하지 못했어요. ('+(err.status||'')+' '+(err.message||'')+')';}});
+  try{const id=$('email').value.trim();keep(await auth('token?grant_type=password',{email:id.includes('@')?id:await idFor(id),password:$('pw').value}));$('pw').value='';showApp();}
+  catch(err){$('loginErr').textContent=err.status===400?'아이디나 비밀번호가 맞지 않아요.':'로그인하지 못했어요. ('+(err.status||'')+' '+(err.message||'')+')';}});
 if(sess)showApp();else showLogin();
 })();
 </script>
