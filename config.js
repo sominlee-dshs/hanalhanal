@@ -3,6 +3,6 @@
    비워 두면 예전처럼 이 기기 브라우저에만 저장돼요.
    anon key 는 공개용 키라서 여기 적어도 괜찮아요. service_role 키는 절대 넣지 마세요. */
 window.HANAL_CLOUD = {
-  url: '',
-  anonKey: ''
+  url: 'https://vpklpvmaxowzipdfzlhj.supabase.co',
+  anonKey: 'sb_publishable_Dze0LSsBvHTHZ0K69Phs9A_HpwonkRj'
 };
