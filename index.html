@@ -295,6 +295,23 @@ button{cursor:pointer}
 .slide{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .story .art{width:100%;max-height:42vh;display:grid;place-items:center;border:2px solid var(--pen);overflow:hidden}
 .story .art svg{width:100%;height:auto;max-height:42vh;display:block}
+.story .art.pb{position:relative;aspect-ratio:340/290;max-height:42vh;background:var(--sheet) repeating-linear-gradient(transparent 0 27px,var(--rule-soft) 27px 29px);place-items:center}
+.pb-pod{width:62%;height:auto;max-height:90%;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(58,46,37,.12))}
+.pb-note{position:absolute;font-size:17px;color:var(--pen);transform:rotate(-4deg);background:var(--note);padding:2px 10px;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+.story .art.pb.dusk{background-color:#E7DCC2}
+.pb-slot{position:absolute;width:46%;aspect-ratio:1;border:3px dashed #B9AC90;border-radius:50%;top:20%;left:27%}
+.dusk .pb-pod{position:relative;width:50%;margin-top:8%}
+.pb-row{display:flex!important;align-items:center;justify-content:center;gap:4%;padding:0 4%}
+.pb-row figure{margin:0;width:40%;display:grid;justify-items:center;gap:4px}
+.pb-row img{width:100%;height:auto}
+.pb-row figcaption{font-size:17px;color:var(--pen)}
+.story .art .pb-arrow{width:12%;height:auto;flex:none;max-height:none}
+.pb-board{position:relative;width:62%;background:#FFFDF6;border:3px solid var(--red);padding:6px 8px 4px;transform:rotate(-2deg);box-shadow:0 4px 10px rgba(58,46,37,.15)}
+.pb-board b{display:block;text-align:center;color:var(--pen);font-size:18px}
+.story .art .pb-board svg{width:100%;height:auto;display:block;max-height:30vh}
+.pb-board .gpod{position:absolute;width:22%;left:39%;bottom:1%}
+.pb-board .stamp{position:absolute;right:-6%;top:auto;bottom:4%;width:54px;height:54px;border:3px solid #D2402F;border-radius:50%;color:#D2402F;font-size:13px;font-weight:700;line-height:1.1;display:grid;place-items:center;transform:rotate(-16deg);background:rgba(255,255,255,.5);text-align:center}
+.pb-board .tape{position:absolute;top:-10px;width:56px;height:18px;background:rgba(246,195,67,.7)}
 .story h2{font-size:26px;color:var(--ink);line-height:1.25}
 .story p{font-size:19px;color:var(--muted);line-height:1.45}
 .story-top{display:flex;justify-content:space-between;align-items:center}
@@ -500,113 +517,25 @@ button{cursor:pointer}
     <div class="story-top"><div class="dots" id="storyDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button class="linkbtn" id="storySkip" type="button">건너뛰기</button></div>
 
     <div class="slide" data-s="0">
-      <div class="art" style="background:#FFFFFF"><svg viewBox="0 0 340 330" role="img" aria-label="포도 덩굴 끝에 매달린 덜 익은 초록 포동이">
-        <g filter="url(#crayon)">
-          <circle cx="280" cy="60" r="28" fill="#F6C343" stroke="#E8963A" stroke-width="3"/>
-          <path d="M0 100 C60 70 110 110 170 90 C220 72 260 100 340 80" stroke="#7A4A28" stroke-width="9" fill="none" stroke-linecap="round"/>
-          <path d="M60 84 C70 50 110 46 124 68 C108 92 74 96 60 84Z" fill="#5DAE48" stroke="#2F7A2B" stroke-width="2.5"/>
-          <path d="M230 88 C246 60 288 62 296 86 C278 106 244 106 230 88Z" fill="#5DAE48" stroke="#2F7A2B" stroke-width="2.5"/>
-          <path d="M120 100 C110 120 128 132 136 122 C142 114 132 108 128 114" stroke="#2F7A2B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-          <path d="M170 92 C168 110 172 124 170 140" stroke="#7A4A28" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <path d="M0 330 L0 300 C60 284 120 304 180 294 C240 284 300 300 340 290 L340 330Z" fill="#CFE3A6"/>
-        </g>
-        <image href="podong_green.webp" x="92" y="126" width="156" height="130"/>
-        <text x="246" y="150" font-family="Poor Story, cursive" font-size="20" fill="#3E5BA9">z z</text>
-      </svg></div>
+      <div class="art pb" role="img" aria-label="덜 익은 초록 포동이"><img class="pb-pod" src="podong_green.webp" width="324" height="270" alt=""><span class="pb-note" style="right:12%;top:14%">아직 초록색…</span></div>
       <h2>안녕, 나는 포동이야.</h2>
       <p>보다시피 아직 덜 익은 초록 포도알이야. 내가 왜 아직 초록색인지, 이야기 하나 들어 줄래?</p>
     </div>
 
     <div class="slide" data-s="1" hidden>
-      <div class="art" style="background:#E9DCC0"><svg viewBox="0 20 340 430" role="img" aria-label="어린이집 포도알 스티커판. 열네 알이 붙어 있고 마지막 한 칸에 초록 포동이가 있어요">
-        <defs>
-          <g id="st2s"><circle r="17" fill="#FFFFFF"/><circle r="14" fill="#8A4FCF"/><circle cx="-5" cy="-5" r="3.5" fill="#D7BBF7"/><circle cx="-4" cy="1" r="1.4" fill="#1E1530"/><circle cx="4" cy="1" r="1.4" fill="#1E1530"/><path d="M-3 5 q3 3 6 0" stroke="#1E1530" stroke-width="1.4" fill="none"/></g>
-        </defs>
-        <g transform="rotate(-3 170 200)">
-          <rect x="46" y="56" width="248" height="290" fill="#FFFEFA" stroke="#D2402F" stroke-width="4"/>
-          <rect x="56" y="66" width="228" height="270" fill="none" stroke="#D2402F" stroke-width="1.5"/>
-          <rect x="80" y="40" width="70" height="24" fill="rgba(246,195,67,.6)" transform="rotate(-8 115 52)"/>
-          <rect x="196" y="40" width="70" height="24" fill="rgba(246,195,67,.6)" transform="rotate(6 231 52)"/>
-          <text x="170" y="104" text-anchor="middle" font-family="Poor Story, cursive" font-size="28" fill="#2449A8">우리 반 포도알</text>
-          <g filter="url(#crayon)">
-            <path d="M170 116 C166 128 174 134 170 146" stroke="#2E8B3E" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M173 126 C184 112 206 114 212 126 C200 138 182 138 173 126Z" fill="none" stroke="#2E8B3E" stroke-width="2.5"/>
-          </g>
-          <use href="#st2s" x="110" y="170"/><use href="#st2s" x="140" y="170"/><use href="#st2s" x="170" y="170"/><use href="#st2s" x="200" y="170"/><use href="#st2s" x="230" y="170"/>
-          <use href="#st2s" x="125" y="198"/><use href="#st2s" x="155" y="198"/><use href="#st2s" x="185" y="198"/><use href="#st2s" x="215" y="198"/>
-          <use href="#st2s" x="140" y="226"/><use href="#st2s" x="170" y="226"/><use href="#st2s" x="200" y="226"/>
-          <use href="#st2s" x="155" y="254"/><use href="#st2s" x="185" y="254"/>
-          <circle cx="170" cy="282" r="15" fill="none" stroke="#9D9DAE" stroke-width="2" stroke-dasharray="4 3"/>
-          <image href="podong_green.webp" x="152" y="267" width="36" height="30"/>
-          <path d="M194 300 q22 14 34 2" stroke="#3E5BA9" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <text x="234" y="312" font-family="Poor Story, cursive" font-size="18" fill="#3E5BA9">나야!</text>
-          <g transform="translate(92 318) rotate(-14)"><circle r="26" fill="none" stroke="#D2402F" stroke-width="3"/><circle r="21" fill="none" stroke="#D2402F" stroke-width="1.5"/><text y="-2" text-anchor="middle" font-family="Poor Story, cursive" font-size="14" fill="#D2402F">참</text><text y="13" text-anchor="middle" font-family="Poor Story, cursive" font-size="12" fill="#D2402F">잘했어요</text></g>
-        </g>
-        <g filter="url(#crayon)">
-          <circle cx="64" cy="386" r="16" fill="#F2C9A0" stroke="#7A4A28" stroke-width="2"/>
-          <path d="M50 380 q14 -16 28 0" stroke="#3A2A18" stroke-width="5" fill="none"/>
-          <path d="M58 388 q6 5 12 0" stroke="#3A2A18" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M64 402 L64 432 M64 412 L46 398 M64 412 L84 396" stroke="#F06A4A" stroke-width="5" stroke-linecap="round"/>
-        </g>
-      </svg></div>
+      <div class="art pb" id="storyBoard" role="img" aria-label="어린이집 포도알 스티커판. 열네 알이 붙어 있고 마지막 한 칸에 초록 포동이가 있어요"></div>
       <h2>나는 원래 어린이집 포도알 스티커판의 마지막 한 칸이었어.</h2>
       <p>한 아이가 잘한 날마다 한 알씩 붙여서, 열네 알이 차곡차곡 찼지. 이제 딱 한 알, 나만 남았었어.</p>
     </div>
 
     <div class="slide" data-s="2" hidden>
-      <div class="art" style="background:#3B4370"><svg viewBox="0 20 340 400" role="img" aria-label="밤이 된 빈 교실. 스티커판은 상자에 들어갔고, 초록 포동이가 창가에 혼자 앉아 달을 봐요">
-        <g filter="url(#crayon)">
-          <rect x="0" y="0" width="340" height="300" fill="#4A5384"/>
-          <rect x="0" y="300" width="340" height="140" fill="#6B5A4A"/>
-          <path d="M0 300 H340" stroke="#3A2E24" stroke-width="4"/>
-          <rect x="190" y="40" width="120" height="130" fill="#1F2650" stroke="#D9C9A8" stroke-width="6"/>
-          <path d="M250 40 V170 M190 105 H310" stroke="#D9C9A8" stroke-width="4"/>
-          <circle cx="282" cy="72" r="16" fill="#FFF2B8"/>
-          <circle cx="290" cy="66" r="14" fill="#1F2650"/>
-          <path d="M208 60 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z M226 140 l1.5 -4 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5Z" fill="#FFF2B8"/>
-          <rect x="186" y="170" width="128" height="12" fill="#D9C9A8"/>
-          <rect x="30" y="60" width="120" height="140" fill="none" stroke="#6E78A8" stroke-width="2" stroke-dasharray="7 6"/>
-          <rect x="40" y="52" width="34" height="14" fill="rgba(246,195,67,.45)" transform="rotate(-8 57 59)"/>
-          <rect x="106" y="52" width="34" height="14" fill="rgba(246,195,67,.45)" transform="rotate(6 123 59)"/>
-          <path d="M40 330 L48 410 H150 L158 330Z" fill="#C79A5E" stroke="#7A5A30" stroke-width="3"/>
-          <path d="M40 330 L24 312 M158 330 L176 312" stroke="#7A5A30" stroke-width="3" stroke-linecap="round"/>
-          <rect x="70" y="282" width="20" height="60" rx="10" fill="#FFFEFA" stroke="#D2402F" stroke-width="2.5" transform="rotate(-14 80 312)"/>
-          <rect x="100" y="290" width="18" height="52" rx="9" fill="#FFFEFA" stroke="#D2402F" stroke-width="2.5" transform="rotate(10 109 316)"/>
-        </g>
-        <image href="podong_green.webp" x="238" y="122" width="62" height="52"/>
-        <text x="99" y="372" text-anchor="middle" font-family="Poor Story, cursive" font-size="22" fill="#5A3A1A">졸업</text>
-      </svg></div>
+      <div class="art pb dusk" role="img" aria-label="빈 교실에 혼자 남아 꾸벅꾸벅 조는 초록 포동이"><span class="pb-slot" aria-hidden="true"></span><img class="pb-pod" src="podong_green_sleep.webp" width="324" height="270" alt=""><span class="pb-note" style="left:10%;top:12%">스티커판은 상자 속으로…</span></div>
       <h2>그런데 그 아이는 마지막 한 알을 붙이기 전에 졸업했어.</h2>
       <p>스티커판은 돌돌 말려 상자에 들어갔고, 나는 덜 익은 채로 오래오래 기다렸어.</p>
     </div>
 
     <div class="slide" data-s="3" hidden>
-      <div class="art" style="background:#FFFFFF"><svg viewBox="0 0 340 316" role="img" aria-label="초록 포동이가 하루하루 보라색 캠벨로 익고, 한 송이를 수확하면 샤인머스캣 친구 샤인이를 만나요">
-        <defs>
-          <radialGradient id="stsg" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FBFFE0"/><stop offset=".35" stop-color="#E4F29A"/><stop offset=".75" stop-color="#BCD866"/><stop offset="1" stop-color="#93B53E"/></radialGradient>
-          <g id="stsm"><circle r="15" fill="url(#stsg)"/><path d="M-9 -5 q4 -7 11 -6" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="-3" cy="-9" r="1.6" fill="#FFFFFF"/><circle r="15" fill="none" stroke="#6E9A2E" stroke-width="1.8"/></g>
-        </defs>
-        <image href="podong_green.webp" x="14" y="24" width="120" height="100"/>
-        <path d="M142 74 h42 m-10 -8 l10 8 l-10 8" stroke="#3E5BA9" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#crayon)"/>
-        <image href="podong.webp" x="190" y="18" width="136" height="113"/>
-        <g font-family="Poor Story, cursive" font-size="17" fill="#5A5A6E" text-anchor="middle"><text x="74" y="144">지금 나</text><text x="258" y="144">캠벨 완성!</text></g>
-        <path d="M20 160 H320" stroke="#8FA3D6" stroke-width="1.5" stroke-dasharray="6 5"/>
-        <g filter="url(#crayon)">
-          <path d="M40 250 C40 224 120 220 130 250 L122 286 C120 296 56 296 54 286Z" fill="#E8B872" stroke="#9A6A2E" stroke-width="3"/>
-          <g fill="#8A4FCF" stroke="#4E2390" stroke-width="2"><circle cx="62" cy="222" r="12"/><circle cx="85" cy="218" r="12"/><circle cx="108" cy="222" r="12"/><circle cx="74" cy="204" r="12"/><circle cx="97" cy="204" r="12"/><circle cx="85" cy="188" r="12"/></g>
-        </g>
-        <circle cx="250" cy="228" r="52" fill="#FFF3A8" opacity=".55"/>
-        <g filter="url(#crayon)">
-          <path d="M250 190 C247 182 253 176 250 168" stroke="#7A4A28" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <path d="M252 180 C262 166 286 168 292 180 C280 192 262 192 252 180Z" fill="#7CC04F" stroke="#3F7D35" stroke-width="2"/>
-          <use href="#stsm" x="221" y="208"/><use href="#stsm" x="279" y="208"/>
-          <use href="#stsm" x="235" y="234"/><use href="#stsm" x="265" y="234"/><use href="#stsm" x="250" y="260"/>
-          <use href="#stsm" x="250" y="206"/>
-        </g>
-        <g transform="translate(250 208)"><path d="M-8 1 q3 -4 6 0 M2 1 q3 -4 6 0" stroke="#1E1530" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-3.5 6 q3.5 4 7 0Z" fill="#1E1530"/><ellipse cx="-10" cy="5" rx="3" ry="1.9" fill="#FF8DB1"/><ellipse cx="10" cy="5" rx="3" ry="1.9" fill="#FF8DB1"/></g>
-        <g fill="#F6C343" stroke="#E8963A" stroke-width="1.2"><path d="M196 196 l2.5 -7 l2.5 7 l7 2.5 l-7 2.5 l-2.5 7 l-2.5 -7 l-7 -2.5Z"/><path d="M306 240 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z"/></g>
-        <g font-family="Poor Story, cursive" font-size="16" fill="#5A5A6E" text-anchor="middle"><text x="86" y="310">한 송이 수확!</text><text x="250" y="310">새 친구 샤인이</text></g>
-      </svg></div>
+      <div class="art pb pb-row" role="img" aria-label="초록 포동이가 하루하루 보라색 캠벨로 익어요"><figure><img src="podong_green.webp" width="324" height="270" alt=""><figcaption>지금 나</figcaption></figure><svg class="pb-arrow" viewBox="0 0 60 30" aria-hidden="true"><g filter="url(#wobble)"><path d="M4 15 H50 M38 5 L52 15 L38 25" stroke="#2F4A7A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg><figure><img src="podong_wow.webp" width="324" height="270" alt=""><figcaption>다 익은 캠벨!</figcaption></figure></div>
       <h2>그래서 이번엔 너랑 끝까지 채워 보고 싶어.</h2>
       <p>네가 정한 목표를 지킨 날마다 내가 조금씩 익어. 캠벨 한 송이를 다 채우면 새 친구들도 만날 수 있어.</p>
     </div>
@@ -1074,6 +1003,7 @@ const SEEN='hanal-story-seen';let slide=0;
 const seenKey=()=>SEEN+(USER?':'+USER:'');
 function storySeen(){try{return localStorage.getItem(seenKey())==='1';}catch(e){return false;}}
 function markSeen(){try{localStorage.setItem(seenKey(),'1');}catch(e){}}
+$('storyBoard').innerHTML=`<div class="pb-board"><i class="tape" style="left:8%;transform:rotate(-8deg)"></i><i class="tape" style="right:8%;transform:rotate(6deg)"></i><b>우리 반 포도알</b>${grapeSVG(15,14,{nums:false})}<img class="gpod" src="podong_green.webp" alt=""><span class="stamp">참 잘<br>했어요</span></div>`;
 function showSlide(i){
   slide=i;document.querySelectorAll('#storyOverlay .slide').forEach(el=>{el.hidden=+el.dataset.s!==i;});
   document.querySelectorAll('#storyDots i').forEach((d,k)=>d.classList.toggle('on',k===i));
