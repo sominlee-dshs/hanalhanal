@@ -36,6 +36,12 @@ create policy "records: 본인 고치기" on public.records
 create policy "admins: 본인 확인" on public.admins
   for select using (auth.uid() = user_id);
 
+-- 새 프로젝트는 새 표를 사이트(Data API)에서 못 쓰게 막아 둘 때가 있어서 권한을 열어 줘요
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.records to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to authenticated;
+
 -- 3) 관리자 등록: Authentication > Users 에서 소민 님 이메일 계정을 만든 뒤,
 --    아래 줄의 이메일을 바꿔서 한 번 더 Run 하세요.
 -- insert into public.admins (user_id) select id from auth.users where email = '여기에-이메일' on conflict do nothing;

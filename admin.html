@@ -147,7 +147,7 @@ async function auth(path,body){const r=await fetch(API+'/auth/v1/'+path,{method:
 async function token(){if(!sess)throw new Error('login');if(sess.expires_at-60>Date.now()/1000)return sess.access_token;
   keep(await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}));return sess.access_token;}
 async function rest(path){const t=await token();const r=await fetch(API+'/rest/v1/'+path,{headers:{apikey:C.anonKey,Authorization:'Bearer '+t}});
-  if(!r.ok)throw new Error('rest '+r.status);return r.json();}
+  if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error('rest '+r.status+' '+t.slice(0,200));e.status=r.status;throw e;}return r.json();}
 
 /* 앱과 같은 규칙: 할 일(+그날 걸친 여러 날 할 일) 중 목표 % 이상 했으면 포도알 하나 */
 function longsOn(D,s){return (D.longs||[]).filter(l=>l.start<=s&&s<=l.end&&(!l.fin||s<=l.fin));}
@@ -219,13 +219,13 @@ $('q').addEventListener('input',renderList);
 $('refresh').onclick=()=>loadAll().catch(fail);
 $('logout').onclick=()=>{keep(null);rows=[];sel=null;showLogin();};
 
-function fail(e){if(e&&(e.status===400||e.status===401||e.message==='login'||/rest 401/.test(e.message))){keep(null);showLogin('다시 로그인해 주세요.');}
-  else $('detail').innerHTML='<p class="empty">불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.</p>';}
+function fail(e){const isRest=e&&/^rest /.test(e.message);if(e&&(e.status===401||e.message==='login'||(!isRest&&e.status===400))){keep(null);showLogin('다시 로그인해 주세요.');}
+  else{$('users').innerHTML='';$('detail').innerHTML='<p class="empty">불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.</p><p class="empty" style="font-family:monospace;font-size:13px"></p>';$('detail').lastChild.textContent=String(e&&e.message||e);}}
 function showLogin(msg){$('boot').hidden=true;$('app').hidden=true;$('loginForm').hidden=false;$('loginErr').textContent=msg||'';$('email').focus();}
 function showApp(){$('boot').hidden=true;$('loginForm').hidden=true;$('app').hidden=false;loadAll().catch(fail);}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginErr').textContent='';
   try{keep(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pw').value}));$('pw').value='';showApp();}
-  catch(err){$('loginErr').textContent=err.status===400?'이메일이나 비밀번호가 맞지 않아요.':'로그인하지 못했어요. 잠시 뒤 다시 해 주세요.';}});
+  catch(err){$('loginErr').textContent=err.status===400?'이메일이나 비밀번호가 맞지 않아요. ('+(err.message||'')+')':'로그인하지 못했어요. ('+(err.status||'')+' '+(err.message||'')+')';}});
 if(sess)showApp();else showLogin();
 })();
 </script>

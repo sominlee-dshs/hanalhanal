@@ -65,7 +65,7 @@
       body: JSON.stringify({ user_id: sess.uid, name, data, updated_at: new Date().toISOString() })
     });
     if (r.status === 401) { sess.expires_at = 0; }
-    if (!r.ok) throw new Error('save ' + r.status);
+    if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error('save ' + r.status + ' ' + t.slice(0, 200)); }
   }
 
   let timer = null, busy = false; const redo = new Set();
@@ -78,7 +78,7 @@
     for (const n of names) {
       const d = readLocal(n);
       if (!d) continue;
-      try { await put(n, d, keepalive); } catch(e){ left.push(n); }
+      try { await put(n, d, keepalive); } catch(e){ left.push(n); try { console.warn('[한알한알] 서버 저장 실패:', e && e.message); } catch(_){} }
     }
     /* 올리는 동안 새로 바뀐 이름은 남겨 둬요 */
     const now = dirty().filter(n => !names.includes(n) || redo.has(n));
