@@ -264,7 +264,32 @@ button{cursor:pointer}
 .gfoot{justify-self:end;align-self:end;display:flex;align-items:flex-end;gap:6px;margin:8px 0 -14px;position:relative;z-index:1}
 .gfoot img{width:110px;height:auto}
 .gfoot .lb{background:#fff;border:2px solid var(--ink);border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:18px;margin-bottom:56px;max-width:220px}
-.user-chip{background:var(--note)}
+/* menu */
+.menu-wrap{position:relative}
+.menu-btn{display:inline-flex;align-items:center;gap:7px;position:relative;padding:3px 16px}
+.menu-btn svg{width:20px;height:16px}
+.menu-btn[aria-expanded="true"]{background:var(--note)}
+.menu-btn .dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--paper)}
+.menu{position:absolute;right:0;top:calc(100% + 10px);z-index:45;width:300px;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:8px;box-shadow:4px 6px 0 rgba(44,44,58,.18);display:grid;gap:2px}
+.menu::before{content:"";position:absolute;right:28px;top:-9px;width:14px;height:14px;background:var(--sheet);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
+.menu-who{font-size:16px;color:var(--muted);padding:2px 10px 6px}
+.menu-who b{color:var(--pen);font-size:19px}
+.menu hr{border:0;border-top:2px dashed var(--rule-soft);margin:4px 6px}
+.mi{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;text-align:left;border:0;background:none;border-radius:12px;padding:7px 10px;width:100%}
+.mi:hover,.mi:focus-visible{background:var(--note)}
+.mi b{display:block;font-size:19px;line-height:1.2}
+.mi small{display:block;font-size:15px;color:var(--muted);line-height:1.25}
+.mi .new{display:inline-block;margin-left:6px;background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;vertical-align:2px;font-weight:400}
+.ic{width:40px;height:40px;border-radius:12px;background:#F1EAFB;display:grid;place-items:center;color:var(--grape-deep)}
+.ic svg{width:28px;height:28px;overflow:visible}
+.mi[aria-pressed="false"] .ic{background:#ECECF1;color:var(--muted)}
+@media (max-width:640px){
+  .menu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;border-radius:22px 22px 0 0;border-bottom:0;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(30,25,45,.25)}
+  .menu::before{display:none}
+  .top{position:relative}
+  .menu-wrap{position:absolute;right:0;top:6px}
+  .menu-scrim{position:fixed;inset:0;background:rgba(30,25,45,.35);z-index:44}
+}
 /* story */
 .story{max-width:440px;gap:10px}
 .slide{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -352,11 +377,21 @@ button{cursor:pointer}
     </div>
     <div class="top-right">
       <button class="motive" id="motiveBtn" type="button" aria-label="내 다짐 고치기"><b>내 다짐</b><span id="motiveText"></span></button>
-      <button class="chip" id="galleryBtn" type="button">포도판 전시관</button>
-      <button class="chip" id="storyBtn" type="button">포동이 이야기</button>
-      <button class="chip" id="installBtn" type="button" hidden>홈 화면에 추가</button>
-      <button class="chip user-chip" id="userBtn" type="button"></button>
-      <button class="chip" id="soundBtn" type="button" aria-pressed="true"></button>
+      <div class="menu-wrap">
+        <button class="chip menu-btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel">
+          <svg viewBox="0 0 22 18" aria-hidden="true"><g filter="url(#wobble)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 3h18M2 9h18M2 15h18"/></g></svg>메뉴<i class="dot" id="menuDot" hidden></i></button>
+        <div class="menu" id="menuPanel" hidden>
+          <div class="menu-who" id="menuWho"></div>
+          <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><span><b>포도판 전시관</b><small>다 채운 포도판 모아 보기</small></span></button>
+          <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><span><b>집중 타이머</b><small id="menuFocusSub">할 일 하나에 집중하기</small></span></button>
+          <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="hat"></span><span><b>포동이 꾸미기</b><small id="menuDecoSub">모자 씌워 주기</small></span></button>
+          <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><span><b>포동이 이야기</b><small>처음 이야기 다시 보기</small></span></button>
+          <hr>
+          <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><span><b>홈 화면에 추가</b><small>앱처럼 바로 열기</small></span></button>
+          <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><span><b id="soundLabel">소리 켜짐</b><small>체크할 때 나는 소리</small></span></button>
+          <button class="mi" id="userBtn" type="button"><span class="ic" data-ic="door"></span><span><b id="userLabel">로그아웃</b><small id="userSub"></small></span></button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -684,6 +719,7 @@ button{cursor:pointer}
     <div class="fbtns" style="display:flex;gap:10px;width:100%"><button class="btn ghost" id="decoClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="decoWear" type="button" style="flex:1"></button></div>
   </div>
 </div>
+<div class="menu-scrim" id="menuScrim" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
@@ -735,6 +771,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)f
 function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(USER)CLOUD.changed(USER);}
 
 let S=load(); let view=TODAY;
+const standalone=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 
 const longsOn=s=>(S.longs||[]).filter(l=>l.start<=s&&s<=l.end&&(!l.fin||s<=l.fin));
 function items(s){const d=S.days[s];const a=d?d.tasks.slice():[];longsOn(s).forEach(l=>a.push({id:'L'+l.id,t:l.t,d:!!(l.done&&l.done[s]),long:l}));return a;}
@@ -924,10 +961,15 @@ function renderShelf(){
 function renderChrome(){
   $('banner').hidden=!S.sample;
   $('motiveText').textContent=S.motive||'아직 안 적었어요';
-  $('userBtn').hidden=!USER;$('userBtn').textContent=USER?USER+' 님':'';
-  const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);b.textContent=S.sound?'소리 켜짐':'소리 꺼짐';
+  $('userBtn').hidden=!USER;$('userLabel').textContent=CLOUD.on?'로그아웃':'다른 이름으로 들어가기';$('userSub').textContent=USER?USER+' 님으로 들어와 있어요':'';
+  $('menuWho').innerHTML=USER?`<b>${esc(USER)}</b> 님의 일기장`:'한알한알 메뉴';
+  const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);$('soundLabel').textContent=S.sound?'소리 켜짐':'소리 꺼짐';
   applyHats();
-  const dg=S.deco||{};$('decoBtn').innerHTML='포동이 꾸미기'+(hatOpen()&&!dg.seen?'<span class="new">새 모자</span>':'');
+  const dg=S.deco||{},fresh=hatOpen()&&!dg.seen;$('decoBtn').innerHTML='포동이 꾸미기'+(fresh?'<span class="new">새 모자</span>':'');
+  $('menuDot').hidden=!fresh;
+  $('menuDecoSub').innerHTML=fresh?'새 모자를 받았어요!':hatOpen()?(hatOn()?'모자 쓰는 중':'모자 씌워 주기'):`포도알 ${HAT_NEED}개 채우면 모자를 받아요`;
+  $('menuFocusSub').textContent=FT&&!FT.done?'「'+FT.t+'」 집중하는 중':'할 일 하나에 집중하기';
+  $('installBtn').hidden=standalone;
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();}
 
@@ -1117,11 +1159,11 @@ $('loginForm').addEventListener('submit',async e=>{
   firstVisit=true;S=load();view=TODAY;$('loginOverlay').hidden=true;boot(true);
 });
 let userArm=null;
-$('userBtn').onclick=()=>{const b=$('userBtn');
-  if(!userArm){b.textContent=CLOUD.on?'로그아웃할까요?':'다른 이름으로 들어갈까요?';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
+$('userBtn').onclick=()=>{
+  if(!userArm){$('userLabel').textContent=CLOUD.on?'한 번 더 누르면 로그아웃해요':'한 번 더 누르면 나가요';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
   clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
   if(CLOUD.on)CLOUD.signOut();
-  USER='';showLogin();};
+  closeMenu();USER='';showLogin();};
 /* gallery */
 function renderGallery(){
   const ci=clusterInfo(),n=S.size,L=ci.L,cnt=S.acked,hist=S.hist||[],rots=[-2.4,1.8,-1.2,2.6,-1.8,1.1];
@@ -1139,7 +1181,7 @@ function renderGallery(){
 }
 function openGallery(){renderGallery();$('galleryOverlay').hidden=false;$('galleryOverlay').scrollTop=0;$('galClose').focus({focusVisible:false});}
 $('galleryBtn').onclick=openGallery;$('shelfGal').onclick=openGallery;
-$('galClose').onclick=()=>{$('galleryOverlay').hidden=true;$('galleryBtn').focus();};
+$('galClose').onclick=()=>{$('galleryOverlay').hidden=true;$('menuBtn').focus();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('galleryOverlay').hidden)$('galClose').click();});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('decoOverlay').hidden)$('decoClose').click();else if(!$('focusOverlay').hidden&&!FT)fClose();});
 
@@ -1254,9 +1296,37 @@ function resumeFocus(){
 
 /* ---------- 홈 화면에 추가 ---------- */
 let installEvt=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installBtn').hidden=false;});
-addEventListener('appinstalled',()=>{installEvt=null;$('installBtn').hidden=true;toast('홈 화면에 한알한알을 추가했어요');});
-$('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$('installBtn').hidden=true;};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;});
+addEventListener('appinstalled',()=>{installEvt=null;toast('홈 화면에 한알한알을 추가했어요');});
+$('installBtn').onclick=async()=>{closeMenu();
+  if(!installEvt){toast(/iPhone|iPad/.test(navigator.userAgent)?'사파리 공유 버튼 → 「홈 화면에 추가」를 눌러 주세요':'크롬 메뉴(⋮) → 「홈 화면에 추가」를 눌러 주세요');return;}
+  installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;};
+
+/* ---------- 메뉴 ---------- */
+const ICONS={
+  gallery:'<rect x="4" y="6" width="20" height="17" rx="2" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M14 2 l-4 4 M14 2 l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="3" fill="#8A4FCF"/><circle cx="17" cy="15" r="3" fill="#8A4FCF"/><circle cx="14.5" cy="19" r="3" fill="#8A4FCF"/>',
+  clock:'<circle cx="14" cy="15" r="10" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M14 9 v6 l4 3" stroke="#C9362B" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M10.5 2.5 h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  hat:'<path d="M8 17 q1-11 6-11 q6 0 7 11 z" fill="#F6C343" stroke="#8A5A12" stroke-width="2"/><path d="M8.5 14 q6-2 12 0 l.3 2.4 q-6-1.6-12.6 0 z" fill="#E5484D"/><path d="M3 19 q11-4.5 22 0 q.5 2-1 2.5 q-10-3.4-20 0 q-1.5-.5-1-2.5 z" fill="#FFD75E" stroke="#8A5A12" stroke-width="2"/>',
+  book:'<path d="M3 6 q5-2 10 1 v16 q-5-3-10-1 z M25 6 q-5-2-10 1 v16 q5-3 10-1 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="13" r="2.4" fill="#8A4FCF"/>',
+  phone:'<rect x="8" y="3" width="13" height="22" rx="3" fill="#fff" stroke="currentColor" stroke-width="2.2"/><circle cx="14.5" cy="12" r="3.4" fill="#8A4FCF"/><path d="M12 21 h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  sound:'<path d="M4 11 h5 l6-5 v16 l-6-5 h-5 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 10 q3 4 0 8 M22 7 q5 7 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+  door:'<path d="M6 3 h12 v22 h-12 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/><path d="M20 14 h6 m-3 -3 l3 3 l-3 3" stroke="#C9362B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
+document.querySelectorAll('.mi .ic').forEach(e=>{e.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true"><g filter="url(#wobble)">${ICONS[e.dataset.ic]}</g></svg>`;});
+function openMenu(){renderChrome();$('menuPanel').hidden=false;$('menuScrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');}
+function closeMenu(){$('menuPanel').hidden=true;$('menuScrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false');if(userArm){clearTimeout(userArm);userArm=null;renderChrome();}}
+$('menuBtn').onclick=()=>{$('menuPanel').hidden?openMenu():closeMenu();};
+$('menuScrim').onclick=closeMenu;
+document.addEventListener('click',e=>{if(!$('menuPanel').hidden&&!e.target.closest('.menu-wrap')&&e.target!==$('menuScrim'))closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuPanel').hidden){closeMenu();$('menuBtn').focus();}});
+$('menuPanel').addEventListener('click',e=>{const b=e.target.closest('.mi');if(!b)return;if(b.id!=='userBtn'&&b.id!=='soundBtn')closeMenu();});
+$('menuDeco').onclick=openDeco;
+$('menuFocus').onclick=()=>{
+  if(FT){const t=items(TODAY).find(x=>x.id===FT.id)||{id:FT.id,t:FT.t};openFocus(t);return;}
+  if(view!==TODAY){view=TODAY;renderDay();renderStrip();}
+  const t=items(TODAY).find(x=>!x.d);
+  if(!t){toast(items(TODAY).length?'오늘 할 일을 다 끝냈어요! 새 할 일을 적으면 집중할 수 있어요':'오늘 할 일을 먼저 적어 주세요');$('taskInput').focus();return;}
+  openFocus(t);};
+
 
 function boot(fromLogin){
   renderAll(-1);greet();if(USER)CLOUD.changed(USER);resumeFocus();
