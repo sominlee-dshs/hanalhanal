@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>한알한알 포도 플래너</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,6 +274,11 @@ button{cursor:pointer}
 .stamp{position:absolute;right:18px;top:18px;width:84px;height:84px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 5px var(--red);transform:rotate(-14deg);display:grid;place-items:center;text-align:center;color:var(--red);font-size:20px;font-weight:700;line-height:1.05;opacity:.9}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:18px;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.cloud-note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;width:min(560px,calc(100% - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--note);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 6px 0 rgba(62,91,169,.18);font-size:17px;line-height:1.35}
+.cloud-note img{width:54px;height:auto}
+.cloud-note b{display:block;font-size:19px;color:var(--pen)}
+.cloud-note .btn{white-space:nowrap}
+@media (max-width:520px){.cloud-note{grid-template-columns:auto minmax(0,1fr)}.cloud-note .btn{grid-column:1/-1}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
 .confetti i.leaf{border-radius:0 80% 0 80%;background:var(--leaf);border-color:var(--leaf-deep)}
@@ -590,7 +596,7 @@ button{cursor:pointer}
       <span class="err" id="loginErr" role="alert"></span>
       <button class="btn" type="submit">들어가기</button>
     </div>
-    <p class="login-note">같은 이름으로 들어오면 내 포도판이 그대로 있어요.<br>지금은 베타라서 이 기기에만 저장돼요.</p>
+    <p class="login-note" id="loginNote">같은 이름으로 들어오면 내 포도판이 그대로 있어요.<br>지금은 베타라서 이 기기에만 저장돼요.</p>
   </form>
 </div>
 
@@ -606,10 +612,21 @@ button{cursor:pointer}
   <div class="gfloor" aria-hidden="true"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="cloud-note" id="cloudNote" hidden role="dialog" aria-labelledby="cloudNoteTitle">
+  <img src="podong.webp" alt="" aria-hidden="true">
+  <div>
+    <b id="cloudNoteTitle">이제 기록이 서버에도 저장돼요</b>
+    <p>기기를 바꾸거나 브라우저를 지워도 잃어버리지 않게, 포도판과 그림일기를 한알한알 서버에 함께 저장해요. 더 좋은 서비스를 만들려고 운영자가 기록을 볼 수 있어요.</p>
+  </div>
+  <button class="btn" id="cloudNoteOk" type="button">알겠어요</button>
+</div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
+<script src="config.js"></script>
+<script src="cloud.js"></script>
 <script>
 (function(){
+const CLOUD=window.HanalCloud||{on:false,changed(){}};
 const UKEY='hanal-user',BASE='hanal-grape-v1';
 let USER='';try{USER=localStorage.getItem(UKEY)||'';}catch(e){}
 let KEY=USER?BASE+':'+USER:BASE;
@@ -650,7 +667,7 @@ function sample(){
 function blank(sound){return {v:2,size:15,goal:70,sound:sound!==false,sample:false,acked:0,motive:'',days:{},longs:[]};}
 let firstVisit=true;
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)firstVisit=false;if(o&&o.days&&(o.v===1||o.v===2)){o.v=2;if(typeof o.motive!=='string')o.motive=o.sample?'매일 조금씩 나아지는 내가 되기':'';return o;}}catch(e){}return sample();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(USER)CLOUD.changed(USER);}
 
 let S=load(); let view=TODAY;
 
@@ -995,6 +1012,7 @@ $('loginForm').addEventListener('submit',e=>{
       localStorage.setItem(KEY,localStorage.getItem(BASE));localStorage.setItem('hanal-legacy-owner',n);
       if(localStorage.getItem(SEEN)==='1')localStorage.setItem(seenKey(),'1');}
   }catch(err){}
+  if(CLOUD.on){try{localStorage.setItem('hanal-cloud-ok','1');}catch(err){}$('cloudNote').hidden=true;}
   firstVisit=true;S=load();view=TODAY;$('loginOverlay').hidden=true;boot(true);
 });
 let userArm=null;
@@ -1022,11 +1040,17 @@ $('galClose').onclick=()=>{$('galleryOverlay').hidden=true;$('galleryBtn').focus
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('galleryOverlay').hidden)$('galClose').click();});
 
 function boot(fromLogin){
-  renderAll(-1);greet();
+  renderAll(-1);greet();if(USER)CLOUD.changed(USER);
   if(fromLogin&&!firstVisit)say(`${USER}, 다시 왔구나!`,S.motive?`${q(S.motive)} 계속 같이 하자`:null,true);
   if(firstVisit&&!storySeen()) openStory();
   else if(!S.sample&&!S.motive) openStart('new');
   else if(clusterInfo().pending) setTimeout(showHarvest,600);
+}
+if(CLOUD.on){
+  $('loginNote').innerHTML='같은 이름으로 들어오면 내 포도판이 그대로 있어요.<br>포도판과 일기는 한알한알 서버에도 저장되고, 운영자가 볼 수 있어요.';
+  let seen=false;try{seen=localStorage.getItem('hanal-cloud-ok')==='1';}catch(e){}
+  if(!seen&&USER)$('cloudNote').hidden=false;
+  $('cloudNoteOk').onclick=()=>{$('cloudNote').hidden=true;try{localStorage.setItem('hanal-cloud-ok','1');}catch(e){}};
 }
 if(USER) boot(false); else {renderAll(-1);showLogin();}
 })();
