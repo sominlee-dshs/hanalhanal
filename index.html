@@ -385,10 +385,15 @@ button{cursor:pointer}
 .deco-prog i{display:block;height:100%;background:var(--grape);border-radius:999px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:18px;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.podpop{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:flex-end;gap:2px;max-width:min(330px,calc(100vw - 20px));transform:translateY(130%);transition:transform .35s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
+.podpop.show{transform:translateY(0)}
+.podpop img{width:104px;height:auto;flex:0 0 auto;order:2;filter:drop-shadow(0 3px 0 rgba(44,44,58,.12))}
+.podpop .pb{order:1;margin-bottom:46px;background:var(--sheet);border:2px solid var(--ink);border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;box-shadow:3px 4px 0 rgba(62,91,169,.15)}
+.podpop .pb small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
 .confetti i.leaf{border-radius:0 80% 0 80%;background:var(--leaf);border-color:var(--leaf-deep)}
-@media (prefers-reduced-motion: reduce){.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
+@media (prefers-reduced-motion: reduce){.podpop{transition:none}.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
 /* ---------- 친구 ---------- */
 #codeErr:empty{display:none}
 .fr-card{padding:10px 14px 8px}
@@ -754,6 +759,7 @@ button{cursor:pointer}
   </div>
 </div>
 <div class="menu-scrim" id="menuScrim" hidden></div>
+<div class="podpop" id="podPop" aria-hidden="true"><img alt="" width="360" height="300"><span class="pb"></span></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
@@ -910,7 +916,17 @@ function say(text,sub,cheer,mood){
   const b=$('bubble');b.innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');
   b.classList.remove('say');void b.offsetWidth;if(!reduce)b.classList.add('say');
   const bud=$('buddy');bud.classList.remove('hop','cheer');void bud.offsetWidth;if(cheer&&!reduce)bud.classList.add('hop','cheer');
+  if(cheer||f==='hug'||f==='cheerup')podPop(f,text,sub);
 }
+let popT=null;
+function podPop(f,text,sub){
+  const r=$('buddy').getBoundingClientRect();if(r.bottom>60&&r.top<innerHeight-80)return; // 포동이가 이미 보이면 안 띄워요
+  if(document.querySelector('.overlay:not([hidden]),.login:not([hidden]),.gallery:not([hidden])'))return;
+  const p=$('podPop');p.querySelector('img').src=FACE[f==='smile'||f==='sleep'?'cheer':f];
+  p.querySelector('.pb').innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');
+  p.classList.add('show');clearTimeout(popT);popT=setTimeout(()=>p.classList.remove('show'),3200);
+}
+$('podPop').onclick=()=>{clearTimeout(popT);$('podPop').classList.remove('show');};
 const q=t=>'「'+t+'」';
 function motiveNudge(){return S.motive?pick([`${q(S.motive)} 하려고 시작했잖아. 한 알 더 가까워졌어.`,`${q(S.motive)}, 오늘도 지켰어!`]):'';}
 function praiseCheck(t,s){
