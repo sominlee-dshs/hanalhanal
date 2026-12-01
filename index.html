@@ -903,28 +903,22 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-function sample(){
-  const pool=['물 8잔 마시기','영어 단어 30개','30분 산책','책 20쪽 읽기','방 정리','일기 쓰기','스트레칭 10분','가계부 정리','문제집 2장','11시 전에 자기','운동 40분','이메일 답장'];
-  const lines=['비가 와서 산책 대신 스트레칭을 했다','단어 외우기가 오늘은 쉬웠다','책이 재밌어서 30쪽이나 읽었다','늦잠을 자서 좀 바빴다'];
-  const W=['sun','cloud','rain','sun','snow','sun','cloud'];
-  const fails=[4,11,17,23,26,31,36],days={};
-  for(let k=40;k>=1;k--){
-    const n=3+(k%3),goal=70,tasks=[];
-    for(let j=0;j<n;j++) tasks.push({id:uid(),t:pool[(k*5+j*3)%pool.length],d:false});
-    const need=fails.includes(k)?Math.max(0,Math.ceil(goal*n/100)-1-(k%2)):(k%4===0?n:Math.ceil(goal*n/100));
-    for(let j=0;j<need;j++) tasks[j].d=true;
-    days[addDays(TODAY,-k)]={goal,tasks,weather:W[k%7],line:k<5?lines[k-1]:''};
-  }
-  days[TODAY]={goal:70,weather:'sun',line:'',tasks:[
-    {id:uid(),t:'영어 단어 30개 외우기',d:true},{id:uid(),t:'30분 산책',d:true},
-    {id:uid(),t:'책 20쪽 읽기',d:false},{id:uid(),t:'11시 전에 잠들기',d:false}]};
-  days[addDays(TODAY,1)]={goal:70,weather:'',line:'',tasks:[{id:uid(),t:'치과 예약 3시',d:false},{id:uid(),t:'운동 40분',d:false}]};
-  const longs=[{id:uid(),t:'토익 교재 1권 끝내기',start:addDays(TODAY,-3),end:addDays(TODAY,10),done:{[addDays(TODAY,-3)]:true,[addDays(TODAY,-2)]:true,[addDays(TODAY,-1)]:true,[TODAY]:true},fin:null}];
-  return {v:2,size:15,goal:70,sound:true,sample:true,acked:2,motive:'매일 조금씩 나아지는 내가 되기',hist:[{m:'일찍 일어나는 사람 되기'},{m:'매일 조금씩 나아지는 내가 되기'}],days,longs};
-}
 function blank(sound){return {v:2,size:15,goal:70,sound:sound!==false,sample:false,acked:0,motive:'',days:{},longs:[]};}
 let firstVisit=true;
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)firstVisit=false;if(o&&o.days&&(o.v===1||o.v===2)){o.v=2;if(typeof o.motive!=='string')o.motive=o.sample?'매일 조금씩 나아지는 내가 되기':'';return o;}}catch(e){}return sample();}
+function load(){
+  firstVisit=true;
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o&&o.days&&(o.v===1||o.v===2)){
+      if(o.sample)return blank(o.sound);
+      firstVisit=false;
+      o.v=2;
+      if(typeof o.motive!=='string')o.motive='';
+      return o;
+    }
+  }catch(e){}
+  return blank();
+}
 function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(USER)CLOUD.changed(USER);if(typeof buddySoon==='function')buddySoon();}
 
 let S=load(); let view=TODAY;
