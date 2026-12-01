@@ -242,6 +242,17 @@ button{cursor:pointer}
 .login-pod{position:relative;width:min(100%,340px);height:190px}
 .login-pod img{position:relative;z-index:1;width:190px;height:auto;display:block;margin:6px auto 0}
 .login-pod .scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.login-pod img{transform-origin:50% 92%;animation:podIn .8s cubic-bezier(.3,1.5,.5,1) both,podRock 2.6s ease-in-out .9s infinite;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.login-pod img.tap{animation:podTap .55s cubic-bezier(.3,1.4,.5,1),podRock 2.6s ease-in-out .55s infinite}
+.login-pod .lb{animation:lbIn .45s cubic-bezier(.3,1.6,.5,1) .7s both,lbFloat 3s ease-in-out 1.2s infinite}
+.login-pod .scene .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flSway 3.2s ease-in-out infinite}
+.login-pod .scene .fl+.fl{animation-delay:-1.6s}
+@keyframes podIn{0%{transform:translateY(60px) scale(.4,.3);opacity:0}55%{transform:translateY(-14px) scale(.95,1.08);opacity:1}75%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+@keyframes podRock{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-3deg) translateY(-3px)}50%{transform:rotate(0) translateY(0)}75%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes podTap{0%{transform:none}35%{transform:translateY(-22px) scale(.94,1.06)}70%{transform:translateY(0) scale(1.1,.9)}100%{transform:none}}
+@keyframes lbIn{0%{transform:scale(0) rotate(3deg);opacity:0}100%{transform:scale(1) rotate(3deg);opacity:1}}
+@keyframes lbFloat{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(1deg) translateY(-4px)}}
+@keyframes flSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .login-pod .lb{position:absolute;z-index:2;right:2px;top:4px;background:#fff;border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:4px 10px;font-size:17px;font-weight:700;white-space:nowrap;transform:rotate(3deg)}
 .login-form{width:100%;background:var(--sheet);border:2px solid var(--pen);padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;box-shadow:6px 8px 0 rgba(62,91,169,.18)}
 .login-form label{font-size:19px;color:var(--pen)}
@@ -287,19 +298,29 @@ button{cursor:pointer}
 .menu-btn svg{width:20px;height:16px}
 .menu-btn[aria-expanded="true"]{background:var(--note)}
 .menu-btn .dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--paper)}
-.menu{position:absolute;right:0;top:calc(100% + 10px);z-index:45;width:300px;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:8px;box-shadow:4px 6px 0 rgba(44,44,58,.18);display:grid;gap:2px}
+.menu{position:absolute;right:0;top:calc(100% + 10px);z-index:45;width:320px;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:10px 12px 8px;box-shadow:4px 6px 0 rgba(44,44,58,.18);display:grid;gap:2px}
 .menu::before{content:"";position:absolute;right:28px;top:-9px;width:14px;height:14px;background:var(--sheet);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
 .menu-who{font-size:16px;color:var(--muted);padding:2px 10px 6px}
 .menu-who b{color:var(--pen);font-size:19px}
-.menu hr{border:0;border-top:2px dashed var(--rule-soft);margin:4px 6px}
-.mi{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;text-align:left;border:0;background:none;border-radius:12px;padding:7px 10px;width:100%}
-.mi:hover,.mi:focus-visible{background:var(--note)}
-.mi b{display:block;font-size:19px;line-height:1.2}
-.mi small{display:block;font-size:15px;color:var(--muted);line-height:1.25}
-.mi .new{display:inline-block;margin-left:6px;background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;vertical-align:2px;font-weight:400}
+.menu b,.menu-who b{font-weight:400}
+.menu-big{display:grid;margin:0 4px;border-top:2px solid var(--rule)}
+.menu-big .mi{position:relative;display:flex;align-items:center;gap:14px;border:0;border-bottom:2px solid var(--rule);border-radius:0;background:none;padding:8px 6px;text-align:left}
+.menu-big .mi:hover,.menu-big .mi:focus-visible{background:var(--note)}
+.menu .ic{background:none}
+.menu-big .ic{width:44px;height:44px;flex:none}
+.menu-big .ic svg{width:38px;height:38px}
+.menu-big b{font-size:23px;line-height:1.2}
+.mi .tag{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font-size:13px;font-style:normal;padding:1px 9px;line-height:1.4}
+.menu-small{display:flex;justify-content:space-between;gap:2px;margin-top:10px;padding-top:10px;border-top:2px dashed var(--rule-soft)}
+.menu-small .mi{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:3px;border:0;background:none;border-radius:12px;padding:5px 2px}
+.menu-small .mi:hover,.menu-small .mi:focus-visible{background:var(--note)}
+.menu-small .ic{width:34px;height:34px}
+.menu-small .ic svg{width:28px;height:28px}
+.menu-small b{font-size:15px;line-height:1.1;color:var(--muted);white-space:nowrap}
+.mi{text-align:center}
 .ic{width:40px;height:40px;border-radius:12px;background:#F1EAFB;display:grid;place-items:center;color:var(--grape-deep)}
 .ic svg{width:28px;height:28px;overflow:visible}
-.mi[aria-pressed="false"] .ic{background:#ECECF1;color:var(--muted)}
+.mi[aria-pressed="false"] .ic{opacity:.45}
 @media (max-width:640px){
   .menu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;border-radius:22px 22px 0 0;border-bottom:0;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(30,25,45,.25)}
   .menu::before{display:none}
@@ -404,7 +425,7 @@ button{cursor:pointer}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
 .confetti i.leaf{border-radius:0 80% 0 80%;background:var(--leaf);border-color:var(--leaf-deep)}
-@media (prefers-reduced-motion: reduce){.podpop{transition:none}.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
+@media (prefers-reduced-motion: reduce){.login-pod img,.login-pod img.tap,.login-pod .lb,.login-pod .scene .fl{animation:none}.podpop{transition:none}.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
 /* ---------- 친구 ---------- */
 #codeErr:empty{display:none}
 .fr-card{padding:10px 14px 8px}
@@ -479,16 +500,19 @@ button{cursor:pointer}
           <svg viewBox="0 0 22 18" aria-hidden="true"><g filter="url(#wobble)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 3h18M2 9h18M2 15h18"/></g></svg>메뉴<i class="dot" id="menuDot" hidden></i></button>
         <div class="menu" id="menuPanel" hidden>
           <div class="menu-who" id="menuWho"></div>
-          <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><span><b>포도판 전시관</b><small>다 채운 포도판 모아 보기</small></span></button>
-          <button class="mi" id="menuFriends" type="button" hidden><span class="ic" data-ic="friends"></span><span><b>친구 초대장</b><small>친구랑 같이 포도판 채우기</small></span></button>
-          <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><span><b>집중 타이머</b><small id="menuFocusSub">할 일 하나에 집중하기</small></span></button>
-          <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="sprout"></span><span><b>포동이 자라기</b><small id="menuDecoSub">포도알 모아서 키우기</small></span></button>
-          <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><span><b>포동이 이야기</b><small>처음 이야기 다시 보기</small></span></button>
-          <hr>
-          <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><span><b>홈 화면에 추가</b><small>앱처럼 바로 열기</small></span></button>
-          <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><span><b id="soundLabel">소리 켜짐</b><small>체크할 때 나는 소리</small></span></button>
-          <button class="mi" id="pushBtn" type="button"><span class="ic" data-ic="bell"></span><span><b>포동이 알림</b><small id="menuPushSub">저녁에 살짝 불러 줘요</small></span></button>
-          <button class="mi" id="userBtn" type="button"><span class="ic" data-ic="door"></span><span><b id="userLabel">로그아웃</b><small id="userSub"></small></span></button>
+          <div class="menu-big">
+            <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><b>전시관</b></button>
+            <button class="mi" id="menuFriends" type="button" hidden><span class="ic" data-ic="friends"></span><b>친구 초대</b></button>
+            <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><b>집중 타이머</b><i class="tag" id="menuFocusTag" hidden>집중 중</i></button>
+            <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="sprout"></span><b>포동이 자라기</b><i class="tag" id="menuDecoTag" hidden>자랐어요</i></button>
+          </div>
+          <div class="menu-small">
+            <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><b>이야기</b></button>
+            <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><b id="soundLabel">소리</b></button>
+            <button class="mi" id="pushBtn" type="button"><span class="ic" data-ic="bell"></span><b>알림</b></button>
+            <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><b>앱 설치</b></button>
+            <button class="mi" id="userBtn" type="button"><span class="ic" data-ic="door"></span><b id="userLabel">나가기</b></button>
+          </div>
         </div>
       </div>
     </div>
@@ -674,9 +698,9 @@ button{cursor:pointer}
     <div class="login-pod"><svg class="scene" viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g filter="url(#crayon)" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <path d="M58 172 C110 162 230 162 284 172" stroke="#7FA14A" stroke-width="3"/>
         <path d="M74 170 l3 -9 l3 8 M92 166 l2 -7 l3 6 M246 166 l3 -8 l2 7 M264 170 l2 -8 l3 8" stroke="#7FA14A" stroke-width="2"/>
-        <g transform="translate(40 150)"><path d="M0 22 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 14 q-8 -2 -9 -8 q7 0 9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#F4A3B4" stroke="#D86C86" stroke-width="1.3"><circle cy="-6" r="4.5"/><circle cx="6" cy="-1" r="4.5"/><circle cx="-6" cy="-1" r="4.5"/><circle cx="4" cy="5" r="4.5"/><circle cx="-4" cy="5" r="4.5"/></g><circle cy="0" r="3.2" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g>
-        <g transform="translate(302 152)"><path d="M0 20 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 12 q8 -2 9 -8 q-7 0 -9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#C9A6F2" stroke="#8A4FCF" stroke-width="1.3"><circle cy="-5" r="4"/><circle cx="5" cy="-1" r="4"/><circle cx="-5" cy="-1" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/></g><circle r="2.8" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g>
-      </g></svg><img src="podong_wave.webp" alt="손 흔드는 포동이"><span class="lb">어서 와!</span></div>
+        <g transform="translate(40 150)"><g class="fl"><path d="M0 22 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 14 q-8 -2 -9 -8 q7 0 9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#F4A3B4" stroke="#D86C86" stroke-width="1.3"><circle cy="-6" r="4.5"/><circle cx="6" cy="-1" r="4.5"/><circle cx="-6" cy="-1" r="4.5"/><circle cx="4" cy="5" r="4.5"/><circle cx="-4" cy="5" r="4.5"/></g><circle cy="0" r="3.2" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g></g>
+        <g transform="translate(302 152)"><g class="fl"><path d="M0 20 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 12 q8 -2 9 -8 q-7 0 -9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#C9A6F2" stroke="#8A4FCF" stroke-width="1.3"><circle cy="-5" r="4"/><circle cx="5" cy="-1" r="4"/><circle cx="-5" cy="-1" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/></g><circle r="2.8" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g></g>
+      </g></svg><img src="podong_wave.webp" alt="손 흔드는 포동이" id="loginPod"><span class="lb" id="loginLb">어서 와!</span></div>
     <div class="login-form">
       <p class="login-lead" id="loginLead" hidden></p>
       <label for="loginName">이름(별명)을 적어 주세요</label>
@@ -1033,16 +1057,16 @@ function renderShelf(){
 function renderChrome(){
   $('banner').hidden=!S.sample;
   $('motiveText').textContent=S.motive||'아직 안 적었어요';
-  $('userBtn').hidden=!USER;$('userLabel').textContent=CLOUD.on?'로그아웃':'다른 이름으로 들어가기';$('userSub').textContent=USER?USER+' 님으로 들어와 있어요':'';
+  $('userBtn').hidden=!USER;$('userLabel').textContent='나가기';$('userBtn').setAttribute('aria-label',CLOUD.on?'로그아웃':'다른 이름으로 들어가기');
   $('menuWho').innerHTML=USER?`<b>${esc(USER)}</b> 님의 일기장`:'한알한알 메뉴';
-  const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);$('soundLabel').textContent=S.sound?'소리 켜짐':'소리 꺼짐';
+  const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);$('soundLabel').textContent=S.sound?'소리 켬':'소리 끔';
   applyEvo();
-  const ev=evoIdx(),fresh=evoFresh();$('decoBtn').innerHTML='포동이 자라기 <small>'+EVO[ev].n+'</small>'+(fresh?'<span class="new">'+(S.evo&&S.evo.seen>=0?'자랐어요':'NEW')+'</span>':'');
+  const ev=evoIdx(),fresh=evoFresh(),tag=S.evo&&S.evo.seen>=0?'자랐어요':'NEW';$('decoBtn').innerHTML='포동이 자라기 <small>'+EVO[ev].n+'</small>'+(fresh?'<span class="new">'+tag+'</span>':'');
   $('menuDot').hidden=!fresh;
-  {const sub=$('menuDecoSub'),nx=EVO[ev+1];if(sub)sub.textContent=fresh&&S.evo&&S.evo.seen>=0?'포동이가 자랐어요!':nx?`지금 ${EVO[ev].n} · 포도알 ${nx.need-evoCount()}개 더`:'다 자랐어요!';}
-  $('menuFocusSub').textContent=FT&&!FT.done?'「'+FT.t+'」 집중하는 중':'할 일 하나에 집중하기';
+  $('menuDecoTag').hidden=!fresh;$('menuDecoTag').textContent=tag;
+  $('menuFocusTag').hidden=!(FT&&!FT.done);
   $('installBtn').hidden=standalone;
-  $('pushBtn').hidden=!CLOUD.on||!USER;$('menuPushSub').textContent=pushLabel();
+  $('pushBtn').hidden=!CLOUD.on||!USER;{const p=pushPref(),on=!!(p.on&&p.user===USER);$('pushBtn').setAttribute('aria-pressed',on);$('pushBtn').title=pushLabel();}
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
 
@@ -1188,6 +1212,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('storyO
   if(!$('harvOverlay').hidden)$('harvBtn').click();else if(!$('startOverlay').hidden&&!$('startCancel').hidden)$('startOverlay').hidden=true;});
 
 /* login */
+$('loginPod').onclick=()=>{const i=$('loginPod'),l=$('loginLb');i.classList.remove('tap');void i.offsetWidth;i.classList.add('tap');
+  l.textContent=pick(['반가워!','오늘도 한 알!','같이 채우자!','어서 와!','기다렸어!']);l.style.animation='none';void l.offsetWidth;l.style.animation='lbIn .35s cubic-bezier(.3,1.6,.5,1) both,lbFloat 3s ease-in-out .4s infinite';};
 function showLogin(prefill,lead){$('loginOverlay').hidden=false;$('loginErr').textContent='';$('loginName').value=prefill||'';$('loginPw').value='';
   $('loginLead').hidden=!lead;$('loginLead').textContent=lead||'';
   setTimeout(()=>(prefill&&CLOUD.on?$('loginPw'):$('loginName')).focus(),50);}
@@ -1235,7 +1261,7 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 let userArm=null;
 $('userBtn').onclick=()=>{
-  if(!userArm){$('userLabel').textContent=CLOUD.on?'한 번 더 누르면 로그아웃해요':'한 번 더 누르면 나가요';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
+  if(!userArm){$('userLabel').textContent='한 번 더!';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
   clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
   if(CLOUD.on){pushForget();CLOUD.signOut();}
   FR={me:null,list:[],at:0};
