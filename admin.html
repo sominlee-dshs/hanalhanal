@@ -90,6 +90,26 @@ h3{font-size:22px;color:var(--pen);border-bottom:2px solid var(--rule-soft);padd
 .day li.l::after{content:" (여러 날)";color:var(--muted);font-size:14px}
 .line{background:repeating-linear-gradient(90deg,transparent 0 27px,var(--rule-soft) 27px 29px);border:2px solid #F2A7A0;padding:2px 8px;font-size:19px}
 .more{justify-self:center}
+
+/* 오류 제보 */
+.bugs{padding:14px 16px;display:grid;gap:10px}
+.bugs .bh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bugs .bh h2{font-size:26px;color:var(--red)}
+.bugs .bh span{color:var(--muted);font-size:16px}
+.bug{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;border:2px solid #F2A7A0;border-radius:12px;padding:10px 12px;background:#FFFDF8}
+.bug.done{border-color:var(--rule-soft);background:transparent;opacity:.7}
+.bug.done .bt{text-decoration:line-through;text-decoration-color:var(--leaf)}
+.bug input[type=checkbox]{width:24px;height:24px;margin:3px 0 0;accent-color:var(--leaf);cursor:pointer}
+.bug .bm{font-size:15px;color:var(--muted)}
+.bug .bm b{color:var(--ink);font-size:17px;margin-right:6px}
+.bug .bt{font-size:19px;white-space:pre-wrap;margin:2px 0}
+.bug details{font-size:14px;color:var(--muted);font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.bug details summary{font-family:var(--hand);font-size:15px;cursor:pointer}
+.bug .shot{border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transform:rotate(2deg);padding:0;background:#fff}
+.bug .shot img{display:block;width:84px;height:84px;object-fit:cover}
+@media (max-width:520px){.bug .shot img{width:60px;height:60px}}
+.bigshot{position:fixed;inset:0;background:rgba(30,25,45,.75);display:grid;place-items:center;padding:16px;z-index:50;cursor:zoom-out}
+.bigshot img{max-width:100%;max-height:92vh;border:6px solid #fff}
 </style>
 </head>
 <body>
@@ -112,6 +132,7 @@ h3{font-size:22px;color:var(--pen);border-bottom:2px solid var(--rule-soft);padd
         <div class="r"><button class="chip" id="refresh" type="button">새로고침</button><button class="chip" id="logout" type="button">나가기</button></div>
       </div>
       <div class="stats" id="stats"></div>
+      <section class="bugs sheet" id="bugs" aria-live="polite"></section>
       <div class="main">
         <div class="list sheet">
           <input id="q" type="search" placeholder="이름으로 찾기" aria-label="이름으로 찾기">
@@ -149,8 +170,8 @@ async function auth(path,body){const r=await fetch(API+'/auth/v1/'+path,{method:
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||'');e.status=r.status;throw e;}return j;}
 async function token(){if(!sess)throw new Error('login');if(sess.expires_at-60>Date.now()/1000)return sess.access_token;
   keep(await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}));return sess.access_token;}
-async function rest(path){const t=await token();const r=await fetch(API+'/rest/v1/'+path,{headers:{apikey:C.anonKey,Authorization:'Bearer '+t}});
-  if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error('rest '+r.status+' '+t.slice(0,200));e.status=r.status;throw e;}return r.json();}
+async function rest(path,opt){const t=await token();const r=await fetch(API+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:C.anonKey,Authorization:'Bearer '+t,'Content-Type':'application/json'},(opt&&opt.headers)||{})}));
+  if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error('rest '+r.status+' '+t.slice(0,200));e.status=r.status;throw e;}return r.status===204?null:r.json();}
 
 /* 앱과 같은 규칙: 할 일(+그날 걸친 여러 날 할 일) 중 목표 % 이상 했으면 포도알 하나 */
 function longsOn(D,s){return (D.longs||[]).filter(l=>l.start<=s&&s<=l.end&&(!l.fin||s<=l.fin));}
@@ -175,6 +196,7 @@ async function loadAll(){
   if(!adm.length){$('users').innerHTML='';$('detail').innerHTML='<p class="empty">이 계정은 관리자로 등록되지 않았어요. setup.sql 의 마지막 줄을 실행해 주세요.</p>';$('stats').innerHTML='';return;}
   const seenN=new Set();
   rows=(await rest('records?select=user_id,name,data,updated_at&order=updated_at.desc')).filter(r=>{if(seenN.has(r.name))return false;seenN.add(r.name);return true;}).map(r=>({...r,data:r.data||{days:{}},sum:summary(r.data||{days:{}})}));
+  loadBugs();
   $('updated').textContent='불러온 시각 '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
   renderStats();renderList();
   if(sel&&!rows.some(r=>key(r)===sel))sel=null;
@@ -183,7 +205,7 @@ async function loadAll(){
 function renderStats(){
   const today=rows.filter(r=>r.updated_at.slice(0,10)===TODAY||new Date(r.updated_at)>new Date(Date.now()-864e5)).length;
   const g=rows.reduce((a,r)=>a+r.sum.grapes,0),d=rows.reduce((a,r)=>a+r.sum.diaries,0);
-  $('stats').innerHTML=[[rows.length,'포도판 쓰는 사람'],[today,'최근 하루 동안 기록'],[g,'채운 포도알 전부'],[d,'쓴 그림일기 전부']]
+  $('stats').innerHTML=[[rows.length,'포도판 쓰는 사람'],[today,'최근 하루 동안 기록'],[g,'채운 포도알 전부'],[d,'쓴 그림일기 전부'],[bugs.filter(b=>!b.done).length,'안 고친 오류 제보']]
     .map(([n,l])=>`<div class="stat sheet"><b>${n}</b><span>${l}</span></div>`).join('');
 }
 function renderList(){
@@ -217,11 +239,42 @@ function renderDetail(){
   $('detail').innerHTML=h;
   const m=$('more');if(m)m.onclick=()=>{shown+=30;renderDetail();};
 }
+/* ---------- 오류 제보 ---------- */
+let bugs=[],showDone=false;
+async function loadBugs(){
+  try{bugs=await rest('bug_reports?select=id,name,body,shot,screen,device,created_at,done&order=created_at.desc&limit=200');}
+  catch(e){$('bugs').innerHTML='<div class="bh"><h2>오류 제보</h2></div><p class="empty">제보를 불러오지 못했어요.</p>';return;}
+  renderBugs();renderStats();
+}
+function renderBugs(){
+  const open=bugs.filter(b=>!b.done),done=bugs.filter(b=>b.done);
+  const card=b=>`<article class="bug${b.done?' done':''}">
+    <input type="checkbox" data-bug="${b.id}" ${b.done?'checked':''} aria-label="해결함">
+    <div><p class="bm"><b>${esc(b.name||'(이름 없음)')}</b>${esc(ago(b.created_at))} · ${esc(new Date(b.created_at).toLocaleString('ko-KR'))}</p>
+      <p class="bt">${esc(b.body)}</p>
+      <details><summary>어디서 · 어떤 기기</summary>${esc(b.screen||'')}<br>${esc(b.device||'')}</details></div>
+    ${b.shot&&/^data:image\//.test(b.shot)?`<button class="shot" type="button" data-shot="${b.id}" aria-label="사진 크게 보기"><img src="${esc(b.shot)}" alt=""></button>`:'<span></span>'}
+  </article>`;
+  let h=`<div class="bh"><h2>오류 제보</h2><span>${open.length?'안 고친 것 '+open.length+'개':'모두 해결했어요 🍇'}</span></div>`;
+  h+=open.length?open.map(card).join(''):(bugs.length?'':'<p class="empty">아직 들어온 제보가 없어요.</p>');
+  if(done.length)h+=`<button class="chip more" type="button" id="bugMore">${showDone?'해결한 것 접기':'해결한 것 '+done.length+'개 보기'}</button>`+(showDone?done.map(card).join(''):'');
+  $('bugs').innerHTML=h;
+}
+$('bugs').addEventListener('change',async e=>{const c=e.target.closest('[data-bug]');if(!c)return;
+  const b=bugs.find(x=>String(x.id)===c.dataset.bug);if(!b)return;const v=c.checked;c.disabled=true;
+  try{await rest('bug_reports?id=eq.'+b.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({done:v,done_at:v?new Date().toISOString():null})});b.done=v;renderBugs();renderStats();}
+  catch(err){c.checked=!v;c.disabled=false;alert('저장하지 못했어요. 다시 눌러 주세요.');}});
+$('bugs').addEventListener('click',e=>{
+  if(e.target.closest('#bugMore')){showDone=!showDone;renderBugs();return;}
+  const s=e.target.closest('[data-shot]');if(!s)return;const b=bugs.find(x=>String(x.id)===s.dataset.shot);if(!b)return;
+  const o=document.createElement('div');o.className='bigshot';o.innerHTML='<img alt="제보 사진">';o.firstChild.src=b.shot;o.onclick=()=>o.remove();document.body.appendChild(o);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.bigshot').forEach(o=>o.remove());});
+
 $('users').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sel=b.dataset.k;shown=30;renderList();renderDetail();
   if(matchMedia('(max-width:820px)').matches)$('detail').scrollIntoView({behavior:'smooth',block:'start'});});
 $('q').addEventListener('input',renderList);
 $('refresh').onclick=()=>loadAll().catch(fail);
-$('logout').onclick=()=>{keep(null);rows=[];sel=null;showLogin();};
+$('logout').onclick=()=>{keep(null);rows=[];bugs=[];sel=null;showLogin();};
 
 function fail(e){const isRest=e&&/^rest /.test(e.message);if(e&&(e.status===401||e.message==='login'||(!isRest&&e.status===400))){keep(null);showLogin('다시 로그인해 주세요.');}
   else{$('users').innerHTML='';$('detail').innerHTML='<p class="empty">불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.</p><p class="empty" style="font-family:monospace;font-size:13px"></p>';$('detail').lastChild.textContent=String(e&&e.message||e);}}

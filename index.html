@@ -402,6 +402,22 @@ button{cursor:pointer}
 .push-modal .opts button{min-height:42px;min-width:60px;font-size:19px;padding:0 10px;white-space:nowrap}
 .push-modal .pmsg{min-height:1.4em;font-size:17px;color:var(--muted)}
 .push-modal .pmsg.warn{color:var(--red)}
+.bug-modal .btop{display:flex;align-items:center;gap:10px}
+.bug-modal .btop img{width:84px;height:auto;flex:none;margin:-10px -6px -8px -8px}
+.bug-modal .btop p{font-size:17px}
+.bug-modal textarea{width:100%;min-height:120px;border:2px solid var(--rule);border-radius:10px;background:repeating-linear-gradient(transparent 0 29px,var(--rule-soft) 29px 31px);line-height:31px;padding:0 10px;font-size:19px}
+.bug-modal textarea:focus{outline:none;border-color:var(--pen)}
+.bug-shot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bug-shot label{display:inline-flex;align-items:center;gap:6px;border:2px dashed var(--pen);border-radius:12px;padding:4px 14px;color:var(--pen);font-size:17px;cursor:pointer;background:#fff}
+.bug-shot label:hover{background:var(--note)}
+.bug-shot input{position:absolute;width:1px;height:1px;opacity:0}
+.bug-shot input:focus-visible+label{outline:3px dashed var(--pen);outline-offset:3px}
+.bug-thumb{position:relative;display:inline-block;transform:rotate(-2deg);border:5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.bug-thumb::before{content:"";position:absolute;top:-10px;left:50%;width:44px;height:16px;margin-left:-22px;background:rgba(255,226,122,.85);transform:rotate(4deg)}
+.bug-thumb img{display:block;max-width:110px;max-height:110px}
+.bug-thumb button{position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:17px;line-height:1;padding:0}
+.bug-done{text-align:center;display:grid;justify-items:center;gap:8px}
+.bug-done img{width:150px;height:auto}
 .push-modal .ptest{border:0;background:none;color:var(--pen);text-decoration:underline;text-underline-offset:3px;font-size:16px;padding:2px 6px}
 .evo-card{position:relative;max-width:380px;width:100%;display:grid;justify-items:center;text-align:center;gap:6px;padding:22px 18px 18px 30px;border:2px solid var(--ink);transform:rotate(-1deg);box-shadow:4px 6px 0 rgba(58,46,37,.18);
   background:linear-gradient(90deg,transparent 18px,rgba(210,64,47,.35) 18px,rgba(210,64,47,.35) 20px,transparent 20px),repeating-linear-gradient(180deg,#FFFDF6 0 31px,#D9E1F0 31px 32px)}
@@ -570,6 +586,7 @@ button{cursor:pointer}
             <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><b id="soundLabel">소리</b></button>
             <button class="mi" id="pushBtn" type="button"><span class="ic" data-ic="bell"></span><b>알림</b></button>
             <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><b>앱 설치</b></button>
+            <button class="mi" id="bugBtn" type="button" aria-label="오류 제보"><span class="ic" data-ic="bug"></span><b>제보</b></button>
             <button class="mi" id="userBtn" type="button"><span class="ic" data-ic="door"></span><b id="userLabel">나가기</b></button>
           </div>
         </div>
@@ -809,6 +826,24 @@ button{cursor:pointer}
     <div class="fbtns" style="display:flex;gap:10px;width:100%"><button class="btn ghost" id="pushClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="pushToggle" type="button" style="flex:1">알림 켜기</button></div>
     <button class="ptest" id="pushTest" type="button" hidden>시험으로 하나 받아 보기</button>
   </div>
+</div>
+<div class="overlay" id="bugOverlay" hidden>
+  <form class="modal bug-modal" id="bugForm" role="dialog" aria-modal="true" aria-labelledby="bugTitle" autocomplete="off" novalidate>
+    <div class="btop"><img src="podong_letter.webp" width="360" height="300" alt=""><div><h2 id="bugTitle">오류 제보</h2><p>이상한 점을 알려 주면 고칠게요.</p></div></div>
+    <div id="bugWrite" style="display:grid;gap:12px">
+      <textarea id="bugText" maxlength="2000" placeholder="어디서 무엇을 했더니 어떻게 됐는지 적어 주세요" aria-label="무엇이 잘못됐는지"></textarea>
+      <div class="bug-shot">
+        <input type="file" id="bugFile" accept="image/*"><label for="bugFile" id="bugFileLabel">📷 사진 붙이기</label>
+        <span id="bugThumb"></span>
+      </div>
+      <span class="err" id="bugErr" role="alert"></span>
+      <div style="display:flex;gap:10px"><button class="btn ghost" id="bugClose" type="button" style="flex:0 0 96px;min-height:46px">닫기</button><button class="btn" id="bugSend" type="submit" style="flex:1;min-height:46px">보내기</button></div>
+    </div>
+    <div class="bug-done" id="bugDone" hidden>
+      <p style="font-size:20px;color:var(--ink)">잘 받았어요! 고마워요 🍇</p>
+      <button class="btn" id="bugOk" type="button" style="min-width:140px;min-height:46px">확인</button>
+    </div>
+  </form>
 </div>
 <div class="overlay" id="focusOverlay" hidden>
   <div class="modal focus-modal" role="dialog" aria-modal="true" aria-labelledby="focusTitle">
@@ -1162,6 +1197,7 @@ function renderChrome(){
   $('menuDecoTag').hidden=!fresh;$('menuDecoTag').textContent=tag;
   $('menuFocusTag').hidden=!(FT&&!FT.done);
   $('installBtn').hidden=standalone;
+  $('bugBtn').hidden=!CLOUD.on||!USER||!CLOUD.rest;
   $('pushBtn').hidden=!CLOUD.on||!USER;{const p=pushPref(),on=!!(p.on&&p.user===USER);$('pushBtn').setAttribute('aria-pressed',on);$('pushBtn').title=pushLabel();}
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
@@ -1633,8 +1669,65 @@ const ICONS={
   sound:'<path d="M4 11 h5 l6-5 v16 l-6-5 h-5 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 10 q3 4 0 8 M22 7 q5 7 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
   bell:'<path d="M14 3 q-7 0-7 9 v5 l-3 4 h20 l-3-4 v-5 q0-9-7-9 z" fill="#FFE27A" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 23 q3 4 6 0" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="21" cy="6" r="3" fill="#8A4FCF"/>',
   cal:'<rect x="3" y="6" width="22" height="19" rx="3" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M3 12 h22" stroke="currentColor" stroke-width="2"/><path d="M4.2 7 h19.6 v4 h-19.6 z" fill="#C9362B"/><path d="M9 3 v6 M19 3 v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><text x="14" y="22.5" text-anchor="middle" font-size="9" font-weight="700" fill="#C9362B" font-family="sans-serif">D</text>',
+  bug:'<ellipse cx="14" cy="16" rx="8" ry="9" fill="#C9362B" stroke="currentColor" stroke-width="2.2"/><path d="M14 7 v18" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="7" r="3.6" fill="currentColor"/><path d="M12 4 q-2-3-5-2 M16 4 q2-3 5-2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="10.5" cy="14" r="1.6" fill="#2C2C3A"/><circle cx="17.5" cy="14" r="1.6" fill="#2C2C3A"/><circle cx="10.5" cy="20" r="1.4" fill="#2C2C3A"/><circle cx="17.5" cy="20" r="1.4" fill="#2C2C3A"/><path d="M6 13 l-3-1 M6 19 l-3 1 M22 13 l3-1 M22 19 l3 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   door:'<path d="M6 3 h12 v22 h-12 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/><path d="M20 14 h6 m-3 -3 l3 3 l-3 3" stroke="#C9362B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 document.querySelectorAll('.mi .ic').forEach(e=>{e.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true"><g filter="url(#wobble)">${ICONS[e.dataset.ic]}</g></svg>`;});
+/* ---------- 오류 제보 ----------
+   적은 글 + (있으면) 작게 줄인 사진 + 기기 정보 + 보던 화면을 서버에 보내요. 관리자 페이지에서만 볼 수 있어요. */
+let bugShot='',bugBusy=false,bugFrom='';
+function bugWhere(){
+  const open=[...document.querySelectorAll('.overlay:not([hidden]),.gallery:not([hidden])')].map(o=>o.id).filter(x=>x!=='bugOverlay');
+  return (view===TODAY?'오늘':'보던 날짜 '+view)+(open.length?' · 열린 창 '+open.join(','):'')+' · '+location.pathname+location.hash;
+}
+function bugDevice(){
+  const n=navigator,sc=window.screen||{};
+  return [n.userAgent,'화면 '+innerWidth+'x'+innerHeight+(sc.width?' ('+sc.width+'x'+sc.height+' @'+(devicePixelRatio||1)+')':''),standalone?'앱으로 설치함':'브라우저',n.onLine===false?'오프라인':'',n.language||''].filter(Boolean).join(' · ').slice(0,600);
+}
+function renderBugShot(){
+  $('bugThumb').innerHTML=bugShot?'<span class="bug-thumb"><img alt="붙인 사진"><button type="button" id="bugShotX" aria-label="사진 빼기">×</button></span>':'';
+  if(bugShot){$('bugThumb').querySelector('img').src=bugShot;$('bugShotX').onclick=()=>{bugShot='';renderBugShot();};}
+  $('bugFileLabel').textContent=bugShot?'📷 다른 사진':'📷 사진 붙이기';
+}
+function openBug(){
+  bugFrom=bugWhere();bugShot='';bugBusy=false;
+  $('bugText').value='';$('bugErr').textContent='';$('bugFile').value='';renderBugShot();
+  $('bugWrite').hidden=false;$('bugDone').hidden=true;$('bugSend').disabled=false;$('bugSend').textContent='보내기';
+  $('bugOverlay').hidden=false;setTimeout(()=>$('bugText').focus(),30);
+}
+function closeBug(){$('bugOverlay').hidden=true;$('menuBtn').focus({focusVisible:false});}
+function shrinkImage(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);
+      let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,1100/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+      const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+      let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>1400000&&q>.3){q-=.15;d=c.toDataURL('image/jpeg',q);}
+      d.length>1400000?rej(new Error('big')):res(d);};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'));};
+    img.src=url;});
+}
+$('bugBtn').onclick=openBug;
+$('bugClose').onclick=closeBug;$('bugOk').onclick=closeBug;
+$('bugOverlay').addEventListener('click',e=>{if(e.target===$('bugOverlay'))closeBug();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bugOverlay').hidden)closeBug();});
+$('bugFile').onchange=async()=>{const f=$('bugFile').files[0];$('bugFile').value='';if(!f)return;
+  $('bugErr').textContent='';
+  try{bugShot=await shrinkImage(f);renderBugShot();}catch(e){$('bugErr').textContent='이 사진은 붙일 수 없어요. 다른 사진으로 해 볼래요?';}};
+$('bugForm').addEventListener('submit',async e=>{e.preventDefault();if(bugBusy)return;
+  const body=$('bugText').value.trim();
+  if(!body){$('bugErr').textContent='무엇이 이상했는지 한 줄만 적어 주세요';$('bugText').focus();return;}
+  bugBusy=true;$('bugSend').disabled=true;$('bugSend').textContent='보내는 중…';$('bugErr').textContent='';
+  try{
+    await CLOUD.rest('bug_reports',{method:'POST',headers:{Prefer:'return=minimal'},
+      body:JSON.stringify({name:USER.slice(0,40),body:body.slice(0,2000),shot:bugShot||null,screen:bugFrom.slice(0,300),device:bugDevice()})});
+    $('bugWrite').hidden=true;$('bugDone').hidden=false;$('bugOk').focus();
+  }catch(err){
+    $('bugErr').textContent=/too_many/.test(err&&err.message)?'오늘은 제보를 많이 보냈어요. 내일 다시 보내 주세요':'못 보냈어요. 인터넷을 확인하고 다시 눌러 주세요';
+    try{console.warn('[한알한알] 오류 제보',err&&err.message);}catch(_){}
+  }
+  bugBusy=false;$('bugSend').disabled=false;$('bugSend').textContent='보내기';
+});
+
 function openMenu(){renderChrome();$('menuPanel').hidden=false;$('menuScrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');}
 function closeMenu(){$('menuPanel').hidden=true;$('menuScrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false');if(userArm){clearTimeout(userArm);userArm=null;renderChrome();}}
 $('menuBtn').onclick=()=>{$('menuPanel').hidden?openMenu():closeMenu();};
