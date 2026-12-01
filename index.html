@@ -546,6 +546,15 @@ button{cursor:pointer}
 .podong-menu summary{cursor:pointer;padding:10px 8px;font-size:23px;font-weight:700;border-bottom:2px solid var(--rule)}
 .podong-menu summary:hover,.podong-menu summary:focus-visible{background:var(--note)}
 .podong-menu .mi{width:100%;padding-inline-start:18px}
+
+#setupPrompt{width:min(92vw,420px);padding:22px}
+#setupPrompt h2{font-size:28px;line-height:1.25;margin:0}
+#setupPrompt .setupChoices{display:grid;gap:10px;margin:16px 0}
+#setupPrompt .setupChoice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px;border:1px solid #d9cde0;border-radius:10px}
+#setupPrompt .setupChoice b{display:block}
+#setupPrompt .setupChoice p,#setupInstallHelp{font-size:16px;line-height:1.35;color:#615669;text-wrap:pretty}
+#setupPrompt button{min-height:44px;padding:6px 11px;font-size:17px;line-height:1.25}
+#setupPrompt form{display:flex;justify-content:flex-end;margin-top:10px}
 </style>
 <link rel="stylesheet" href="podex.css">
 
@@ -907,6 +916,21 @@ button{cursor:pointer}
     <form method="dialog"><button autofocus>확인</button></form>
   </div>
 </dialog>
+<dialog class="podex" id="setupPrompt" aria-labelledby="setupTitle">
+  <h2 id="setupTitle">한알한알을 더 편하게</h2>
+  <div class="setupChoices">
+    <div class="setupChoice">
+      <div><b>앱 설치</b><p id="setupInstallDescription">홈 화면에서 바로 열어요.</p></div>
+      <button type="button" id="setupInstall">앱 설치</button>
+    </div>
+    <div class="setupChoice">
+      <div><b>알림 설정</b><p id="setupPushDescription">저녁에 포도알을 채울 시간을 알려줘요.</p></div>
+      <button type="button" id="setupPush">알림 설정</button>
+    </div>
+  </div>
+  <p id="setupInstallHelp" role="status" hidden></p>
+  <form method="dialog"><button>닫기</button></form>
+</dialog>
 <script src="podex.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
@@ -1183,7 +1207,7 @@ function renderChrome(){
   $('menuDot').hidden=!fresh;
   $('menuDecoTag').hidden=!fresh;$('menuDecoTag').textContent=tag;
   $('menuFocusTag').hidden=!(FT&&!FT.done);
-  $('installBtn').hidden=standalone;
+  $('installBtn').hidden=appInstalled;
   $('pushBtn').hidden=!CLOUD.on||!USER;{const p=pushPref(),on=!!(p.on&&p.user===USER);$('pushBtn').setAttribute('aria-pressed',on);$('pushBtn').title=pushLabel();}
 }
 const podex=window.createPodex({getState:()=>S,save,returnFocus:()=>$('menuBtn').focus()});
@@ -1428,7 +1452,7 @@ $('userBtn').onclick=()=>{
   clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
   if(CLOUD.on){pushForget();CLOUD.signOut();}
   FR={me:null,list:[],at:0};
-  closeMenu();USER='';podex.reset();showLogin();};
+  closeMenu();USER='';podex.reset();closeSetupPrompt();showLogin();};
 /* gallery */
 function renderGallery(){
   const ci=clusterInfo(),n=S.size,L=ci.L,cnt=S.acked,hist=S.hist||[],rots=[-2.4,1.8,-1.2,2.6,-1.8,1.1];
@@ -1594,12 +1618,27 @@ function resumeFocus(){
 }
 
 /* ---------- 홈 화면에 추가 ---------- */
-let installEvt=null;
+let installEvt=null,appInstalled=standalone;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;});
-addEventListener('appinstalled',()=>{installEvt=null;toast('홈 화면에 한알한알을 추가했어요');});
-$('installBtn').onclick=async()=>{closeMenu();
-  if(!installEvt){toast(/iPhone|iPad/.test(navigator.userAgent)?'사파리 공유 버튼 → 「홈 화면에 추가」를 눌러 주세요':'크롬 메뉴(⋮) → 「홈 화면에 추가」를 눌러 주세요');return;}
-  installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;};
+addEventListener('appinstalled',()=>{
+  appInstalled=true;installEvt=null;
+  renderChrome();renderSetupChoices();toast('홈 화면에 한알한알을 추가했어요');
+});
+function installHelp(){
+  return isIOS?'Safari 공유 메뉴에서 ‘홈 화면에 추가’를 눌러 주세요.'
+    :'브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 찾아 주세요.';
+}
+async function requestInstall(showHelp){
+  if(appInstalled)return;
+  if(!installEvt){showHelp(installHelp());return;}
+  const prompt=installEvt;installEvt=null;
+  try{
+    await prompt.prompt();
+    const choice=await prompt.userChoice;
+    if(choice.outcome==='accepted'){appInstalled=true;renderChrome();renderSetupChoices();}
+  }catch(e){showHelp(installHelp());}
+}
+$('installBtn').onclick=()=>{closeMenu();requestInstall(toast);};
 
 /* ---------- 포동이 알림 (웹 푸시) ---------- */
 var PUSH_K='hanal-push',PUSH_H=[19,20,21,22];
@@ -1675,6 +1714,43 @@ $('pushTest').onclick=async()=>{
     pushMsg(res.ok?'보냈어요! 몇 초 안에 알림이 와요':'못 보냈어요. 알림을 껐다가 다시 켜 주세요',!res.ok);}
   catch(e){pushMsg('못 보냈어요. 인터넷을 확인해 주세요',true);}
 };
+
+/* ---------- 앱 설치와 알림 안내 ---------- */
+const setupPrompt=$('setupPrompt'),setupSeen=new Set();
+let setupTimer=0;
+function renderSetupChoices(){
+  const install=$('setupInstall'),push=$('setupPush'),pref=pushPref();
+  install.hidden=appInstalled;
+  $('setupInstallDescription').textContent=appInstalled?'이미 앱으로 사용할 수 있어요.':'홈 화면에서 바로 열어요.';
+  $('setupPushDescription').textContent=!CLOUD.on?'서버에 연결되면 알림을 설정할 수 있어요.'
+    :isIOS&&!standalone?'iPhone과 iPad에서는 앱을 설치해 홈 화면에서 연 뒤 알림을 켤 수 있어요.'
+    :pref.on&&pref.user===USER?'이미 알림을 사용하고 있어요.':'저녁에 포도알을 채울 시간을 알려줘요.';
+  push.hidden=!CLOUD.on;
+}
+function closeSetupPrompt(){
+  clearTimeout(setupTimer);
+  if(setupPrompt.open)setupPrompt.close();
+}
+function scheduleSetupPrompt(){
+  clearTimeout(setupTimer);
+  const account=USER;
+  if(!account)return;
+  const seenKey='hanal-device-setup-v1:'+account;
+  const tryOpen=()=>{
+    if(USER!==account||setupSeen.has(account)||lsGet(seenKey))return;
+    if(document.hidden||document.querySelector('.overlay:not([hidden]),.login:not([hidden]),.gallery:not([hidden]),dialog[open]')){
+      setupTimer=setTimeout(tryOpen,600);return;
+    }
+    renderSetupChoices();setupPrompt.showModal();
+    setupSeen.add(account);lsSet(seenKey,'1');
+  };
+  setupTimer=setTimeout(tryOpen,4200);
+}
+$('setupInstall').onclick=()=>requestInstall(message=>{
+  const help=$('setupInstallHelp');help.textContent=message;help.hidden=false;
+});
+$('setupPush').onclick=()=>{setupPrompt.close();openPush();};
+setupPrompt.addEventListener('close',()=>{$('setupInstallHelp').hidden=true;});
 
 /* ---------- 메뉴 ---------- */
 const ICONS={
@@ -1937,6 +2013,7 @@ function boot(fromLogin,deferPodex){
   else if(clusterInfo().pending) setTimeout(showHarvest,600);
   if(!(firstVisit&&!storySeen())&&(S.sample||S.motive)) setTimeout(autoWeather,1200);
   if(!deferPodex)refreshPodex();
+  scheduleSetupPrompt();
 }
 if(CLOUD.on){
   $('pwRow').hidden=false;
