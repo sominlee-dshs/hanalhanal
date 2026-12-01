@@ -372,6 +372,13 @@ button{cursor:pointer}
 .dots i{width:8px;height:8px;border-radius:4px;background:var(--rule-soft)}
 .dots i.on{width:22px;background:var(--grape)}
 .linkbtn{border:0;background:none;color:var(--muted);font-size:18px;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+/* ad: one small slot under the shelf, styled like a sticker note on the notebook. Hidden until config.js has an AdSense id, and again if Google sends nothing. */
+.ad-card{position:relative;background:var(--sheet);border:2px dashed var(--rule);padding:22px 12px 10px;min-height:110px}
+.ad-card .ad-tag{position:absolute;left:10px;top:-13px;background:var(--note);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:14px;color:var(--muted);transform:rotate(-2deg)}
+.ad-card ins{display:block;min-height:90px}
+.ad-card:has(ins[data-ad-status="unfilled"]){display:none}
+.foot{text-align:center;font-size:15px;color:var(--muted)}
+.foot a{color:inherit;text-underline-offset:3px}
 .story-nav{display:flex;gap:10px}
 .story-nav .btn{flex:1;min-height:50px}
 .story-nav .btn.ghost{flex:0 0 96px}
@@ -745,6 +752,12 @@ button{cursor:pointer}
       <div class="shelf" id="shelf"></div>
     </div>
   </section>
+
+  <aside class="ad-card" id="adCard" aria-label="광고" hidden>
+    <span class="ad-tag">광고</span>
+  </aside>
+
+  <p class="foot"><a href="/privacy">개인정보처리방침</a></p>
 </div>
 
 <div class="overlay" id="storyOverlay" hidden>
@@ -824,6 +837,7 @@ button{cursor:pointer}
       <button class="btn" type="submit" id="loginSubmit">들어가기</button>
     </div>
     <p class="login-note" id="loginNote">같은 이름으로 들어오면 내 포도판이 그대로 있어요.<br>지금은 베타라서 이 기기에만 저장돼요.</p>
+    <p class="login-note"><a href="/privacy" style="color:inherit">개인정보처리방침</a></p>
   </form>
 </div>
 
@@ -990,6 +1004,24 @@ button{cursor:pointer}
 <script src="podex.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
+<script>
+/* 광고: config.js 의 HANAL_ADS 에 애드센스 번호가 있을 때만 켜져요. 어린 사용자가 많아서 맞춤형(개인 맞춤) 광고는 끄고 보여 줘요. */
+(function(){
+  const A=window.HANAL_ADS||{};
+  if(!/^ca-pub-\d{10,}$/.test(A.client||'')||!/^\d{6,}$/.test(String(A.slot||'')))return;
+  const card=document.getElementById('adCard');if(!card)return;
+  const q=window.adsbygoogle=window.adsbygoogle||[];
+  q.requestNonPersonalizedAds=1;
+  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';
+  sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+A.client;
+  document.head.appendChild(sc);
+  const ins=document.createElement('ins');ins.className='adsbygoogle';
+  ins.setAttribute('data-ad-client',A.client);ins.setAttribute('data-ad-slot',String(A.slot));
+  ins.setAttribute('data-ad-format','horizontal');ins.setAttribute('data-full-width-responsive','true');
+  card.appendChild(ins);card.hidden=false;
+  try{q.push({});}catch(e){}
+})();
+</script>
 <script>
 (function(){
 const CLOUD=window.HanalCloud||{on:false,changed(){}};
