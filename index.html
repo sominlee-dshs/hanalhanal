@@ -239,6 +239,17 @@ button{cursor:pointer}
 .login-pod{position:relative;width:min(100%,340px);height:190px}
 .login-pod img{position:relative;z-index:1;width:190px;height:auto;display:block;margin:6px auto 0}
 .login-pod .scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.login-pod img{transform-origin:50% 92%;animation:podIn .8s cubic-bezier(.3,1.5,.5,1) both,podRock 2.6s ease-in-out .9s infinite;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.login-pod img.tap{animation:podTap .55s cubic-bezier(.3,1.4,.5,1),podRock 2.6s ease-in-out .55s infinite}
+.login-pod .lb{animation:lbIn .45s cubic-bezier(.3,1.6,.5,1) .7s both,lbFloat 3s ease-in-out 1.2s infinite}
+.login-pod .scene .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flSway 3.2s ease-in-out infinite}
+.login-pod .scene .fl+.fl{animation-delay:-1.6s}
+@keyframes podIn{0%{transform:translateY(60px) scale(.4,.3);opacity:0}55%{transform:translateY(-14px) scale(.95,1.08);opacity:1}75%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+@keyframes podRock{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-3deg) translateY(-3px)}50%{transform:rotate(0) translateY(0)}75%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes podTap{0%{transform:none}35%{transform:translateY(-22px) scale(.94,1.06)}70%{transform:translateY(0) scale(1.1,.9)}100%{transform:none}}
+@keyframes lbIn{0%{transform:scale(0) rotate(3deg);opacity:0}100%{transform:scale(1) rotate(3deg);opacity:1}}
+@keyframes lbFloat{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(1deg) translateY(-4px)}}
+@keyframes flSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .login-pod .lb{position:absolute;z-index:2;right:2px;top:4px;background:#fff;border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:4px 10px;font-size:17px;font-weight:700;white-space:nowrap;transform:rotate(3deg)}
 .login-form{width:100%;background:var(--sheet);border:2px solid var(--pen);padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;box-shadow:6px 8px 0 rgba(62,91,169,.18)}
 .login-form label{font-size:19px;color:var(--pen)}
@@ -393,7 +404,7 @@ button{cursor:pointer}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
 .confetti i.leaf{border-radius:0 80% 0 80%;background:var(--leaf);border-color:var(--leaf-deep)}
-@media (prefers-reduced-motion: reduce){.podpop{transition:none}.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
+@media (prefers-reduced-motion: reduce){.login-pod img,.login-pod img.tap,.login-pod .lb,.login-pod .scene .fl{animation:none}.podpop{transition:none}.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
 /* ---------- 친구 ---------- */
 #codeErr:empty{display:none}
 .fr-card{padding:10px 14px 8px}
@@ -663,9 +674,9 @@ button{cursor:pointer}
     <div class="login-pod"><svg class="scene" viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g filter="url(#crayon)" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <path d="M58 172 C110 162 230 162 284 172" stroke="#7FA14A" stroke-width="3"/>
         <path d="M74 170 l3 -9 l3 8 M92 166 l2 -7 l3 6 M246 166 l3 -8 l2 7 M264 170 l2 -8 l3 8" stroke="#7FA14A" stroke-width="2"/>
-        <g transform="translate(40 150)"><path d="M0 22 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 14 q-8 -2 -9 -8 q7 0 9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#F4A3B4" stroke="#D86C86" stroke-width="1.3"><circle cy="-6" r="4.5"/><circle cx="6" cy="-1" r="4.5"/><circle cx="-6" cy="-1" r="4.5"/><circle cx="4" cy="5" r="4.5"/><circle cx="-4" cy="5" r="4.5"/></g><circle cy="0" r="3.2" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g>
-        <g transform="translate(302 152)"><path d="M0 20 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 12 q8 -2 9 -8 q-7 0 -9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#C9A6F2" stroke="#8A4FCF" stroke-width="1.3"><circle cy="-5" r="4"/><circle cx="5" cy="-1" r="4"/><circle cx="-5" cy="-1" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/></g><circle r="2.8" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g>
-      </g></svg><img src="podong_wave.webp" alt="손 흔드는 포동이"><span class="lb">어서 와!</span></div>
+        <g transform="translate(40 150)"><g class="fl"><path d="M0 22 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 14 q-8 -2 -9 -8 q7 0 9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#F4A3B4" stroke="#D86C86" stroke-width="1.3"><circle cy="-6" r="4.5"/><circle cx="6" cy="-1" r="4.5"/><circle cx="-6" cy="-1" r="4.5"/><circle cx="4" cy="5" r="4.5"/><circle cx="-4" cy="5" r="4.5"/></g><circle cy="0" r="3.2" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g></g>
+        <g transform="translate(302 152)"><g class="fl"><path d="M0 20 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 12 q8 -2 9 -8 q-7 0 -9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#C9A6F2" stroke="#8A4FCF" stroke-width="1.3"><circle cy="-5" r="4"/><circle cx="5" cy="-1" r="4"/><circle cx="-5" cy="-1" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/></g><circle r="2.8" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g></g>
+      </g></svg><img src="podong_wave.webp" alt="손 흔드는 포동이" id="loginPod"><span class="lb" id="loginLb">어서 와!</span></div>
     <div class="login-form">
       <p class="login-lead" id="loginLead" hidden></p>
       <label for="loginName">이름(별명)을 적어 주세요</label>
@@ -1173,6 +1184,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('storyO
   if(!$('harvOverlay').hidden)$('harvBtn').click();else if(!$('startOverlay').hidden&&!$('startCancel').hidden)$('startOverlay').hidden=true;});
 
 /* login */
+$('loginPod').onclick=()=>{const i=$('loginPod'),l=$('loginLb');i.classList.remove('tap');void i.offsetWidth;i.classList.add('tap');
+  l.textContent=pick(['반가워!','오늘도 한 알!','같이 채우자!','어서 와!','기다렸어!']);l.style.animation='none';void l.offsetWidth;l.style.animation='lbIn .35s cubic-bezier(.3,1.6,.5,1) both,lbFloat 3s ease-in-out .4s infinite';};
 function showLogin(prefill,lead){$('loginOverlay').hidden=false;$('loginErr').textContent='';$('loginName').value=prefill||'';$('loginPw').value='';
   $('loginLead').hidden=!lead;$('loginLead').textContent=lead||'';
   setTimeout(()=>(prefill&&CLOUD.on?$('loginPw'):$('loginName')).focus(),50);}
