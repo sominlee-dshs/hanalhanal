@@ -268,6 +268,13 @@ button{cursor:pointer}
 .pw-row input{width:100%;min-width:0}
 .login-lead{background:var(--note);border-radius:10px;padding:8px 12px;font-size:17px;line-height:1.4}
 .login-grapes{position:absolute;pointer-events:none;opacity:.9}
+.login.invited{background:#f8f5f0;padding:24px 18px}
+.login.invited::before,.login.invited .login-grapes,.login.invited .login-pod{display:none}
+.login.invited .login-card{gap:10px;max-width:370px}
+.login.invited .lbrand svg{width:32px;height:35px}
+.login.invited h1{font-size:36px}
+.login.invited .login-form{margin-top:8px;border:1px solid #cfc3d4;border-radius:14px;box-shadow:none;padding:16px}
+.login.invited .login-lead{background:#eee5f1}
 /* gallery */
 .gallery{position:fixed;inset:0;z-index:45;overflow-y:auto;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,#F6E7C8 0 26px,#F1DFBC 26px 52px)}
 .gallery:not([hidden]){display:flex}
@@ -1357,9 +1364,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('storyO
 /* login */
 $('loginPod').onclick=()=>{const i=$('loginPod'),l=$('loginLb');i.classList.remove('tap');void i.offsetWidth;i.classList.add('tap');
   l.textContent=pick(['반가워!','오늘도 한 알!','같이 채우자!','어서 와!','기다렸어!']);l.style.animation='none';void l.offsetWidth;l.style.animation='lbIn .35s cubic-bezier(.3,1.6,.5,1) both,lbFloat 3s ease-in-out .4s infinite';};
-function showLogin(prefill,lead){$('loginOverlay').hidden=false;$('loginErr').textContent='';$('loginName').value=prefill||'';$('loginPw').value='';
+function showLogin(prefill,lead){const invited=!!lsGet(INV_KEY);$('loginOverlay').classList.toggle('invited',invited);$('loginOverlay').hidden=false;$('loginErr').textContent='';$('loginName').value=prefill||'';$('loginPw').value='';
   $('loginLead').hidden=!lead;$('loginLead').textContent=lead||'';
-  setTimeout(()=>(prefill&&CLOUD.on?$('loginPw'):$('loginName')).focus(),50);}
+  if(!invited)setTimeout(()=>(prefill&&CLOUD.on?$('loginPw'):$('loginName')).focus(),50);}
 function enterAs(n){
   USER=n;KEY=BASE+':'+n;
   try{localStorage.setItem(UKEY,n);
@@ -1394,7 +1401,10 @@ $('loginForm').addEventListener('submit',async e=>{
         if(r.reason==='wrong'||r.reason==='weak')$('loginPw').select();return;}
       const nn=CLOUD.currentName();enterAs(nn);
       try{await syncDown(nn);}catch(err){try{console.warn('[한알한알] 서버 기록을 불러오지 못했어요',err&&err.message);}catch(_){}}
-      firstVisit=true;S=load();view=TODAY;$('loginOverlay').hidden=true;boot(true);
+      const joinedByInvite=r.created&&!!lsGet(INV_KEY);
+      firstVisit=true;S=load();view=TODAY;$('loginOverlay').hidden=true;
+      if(joinedByInvite)markSeen();
+      boot(true);
       if(r.created)toast('계정을 만들었어요. 다른 기기에서도 이 이름과 비밀번호로 들어오면 돼요');
     }finally{loggingIn=false;btn.disabled=false;btn.textContent='들어가기';}
     return;
@@ -1930,7 +1940,10 @@ if(CLOUD.on){
     const old=USER;USER='';renderAll(-1);
     showLogin(old,old&&localOf(old)?`${old} 님, 이제 비밀번호로 로그인해요. 비밀번호를 정하면 지금까지의 포도판이 그대로 옮겨지고, 다른 기기에서도 볼 수 있어요.`:'');
     const ic=lsGet(INV_KEY);
-    if(ic&&!(old&&localOf(old)))CLOUD.inviteName(ic).then(n=>{if(n&&!$('loginOverlay').hidden){$('loginLead').hidden=false;$('loginLead').textContent=`${n} 님이 초대했어요! 들어오면 바로 친구가 돼요.`;}});
+    if(ic&&!(old&&localOf(old))){
+      $('loginLead').hidden=false;$('loginLead').textContent='초대 링크로 들어왔어요. 이름과 비밀번호로 시작해요.';
+      CLOUD.inviteName(ic).then(n=>{if(n&&!$('loginOverlay').hidden&&lsGet(INV_KEY)===ic){$('loginLead').textContent=`${n} 님이 초대했어요! 들어오면 바로 친구가 돼요.`;}});
+    }
   }
 }else if(USER) boot(false); else {renderAll(-1);showLogin();}
 })();
