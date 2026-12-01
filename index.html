@@ -66,7 +66,6 @@ button{cursor:pointer}
 .new-banner .btn{font-size:17px;padding:3px 12px;flex:none}
 .fb-x{position:absolute;top:2px;right:4px;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);padding:4px 8px}
 
-.left-col{display:grid;gap:22px;align-content:start;min-width:0}
 .main{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start}
 @media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 
@@ -720,7 +719,6 @@ button{cursor:pointer}
   </section>
 
   <section class="main">
-    <div class="left-col">
     <div class="field" aria-labelledby="clusterTitle">
       <div class="field-head">
         <div><h2 id="clusterTitle">첫 번째 포도송이</h2><p id="clusterSub"></p></div>
@@ -732,10 +730,6 @@ button{cursor:pointer}
         <span id="buddy" class="bud podwrap"><img src="podong.webp" width="360" height="300" alt="칭찬해 주는 포도 캐릭터 포동이"></span>
       </div>
       <div class="sizes"><span>한 송이 포도알 수</span><strong id="boardSize"></strong></div>
-    </div>
-      <aside class="ad-card" id="adCard" aria-label="광고" hidden>
-        <span class="ad-tag">광고</span>
-      </aside>
     </div>
 
     <div class="diary" aria-label="그림일기">
@@ -794,6 +788,10 @@ button{cursor:pointer}
     </div>
   </section>
 
+  <aside class="ad-card" id="adCard" aria-label="광고" hidden>
+    <span class="ad-tag">광고</span>
+  </aside>
+
   <section class="card" aria-labelledby="histTitle">
     <div class="sect-h"><h3 id="histTitle">최근 2주</h3><span id="streak"></span></div>
     <div class="strip-scroll"><div class="strip" id="strip"></div></div>
@@ -806,7 +804,6 @@ button{cursor:pointer}
       <div class="shelf" id="shelf"></div>
     </div>
   </section>
-
 </div>
 
 <div class="overlay" id="storyOverlay" hidden>
