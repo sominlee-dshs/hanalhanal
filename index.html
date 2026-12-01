@@ -129,7 +129,7 @@ button{cursor:pointer}
 .weather svg{width:32px;height:32px}
 .goalrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goalrow input[type=range]{flex:1;min-width:120px;accent-color:var(--grape)}
-.goalrow output{font:800 24px/1.1 system-ui;color:var(--ink);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.goalrow output{font-size:24px;font-weight:700;color:var(--grape);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
 
 .sect{padding:12px 14px;border-bottom:1.5px solid var(--pen);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .sect:last-child{border-bottom:0}
@@ -138,8 +138,9 @@ button{cursor:pointer}
 .sect-h span{font-size:16px;color:var(--muted)}
 
 .meter{display:flex;align-items:center;gap:12px}
-.meter-value{display:grid;gap:4px;flex:none;color:var(--ink);font:700 13px/1.2 system-ui}
-.meter .pct{font:800 clamp(28px,6vw,36px)/1 system-ui;font-variant-numeric:tabular-nums}
+.meter-value{display:grid;gap:2px;flex:none;color:var(--muted);font-size:15px;line-height:1.2}
+.meter .pct{font-size:40px;font-weight:700;color:var(--grape);line-height:1;font-variant-numeric:tabular-nums;min-width:96px}
+.meter .pct small{font-size:22px}
 .track{position:relative;flex:1;height:22px}
 .track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .goalflag{position:absolute;top:-8px;bottom:-8px;width:0;border-left:3px solid var(--red);transition:left .3s}
@@ -650,7 +651,7 @@ button{cursor:pointer}
 
       <div class="sect">
         <div class="meter">
-          <div class="meter-value"><span>완료율</span><strong class="pct" id="rateBig">0%</strong></div>
+          <div class="meter-value"><span>완료율</span><strong class="pct" id="rateBig">0<small>%</small></strong></div>
           <div class="track" aria-hidden="true">
             <svg viewBox="0 0 300 22" preserveAspectRatio="none"><g filter="url(#wobble)">
               <rect x="1" y="3" width="298" height="16" rx="8" fill="none" stroke="#2C2C3A" stroke-width="2"/>
@@ -1142,7 +1143,7 @@ function renderDay(){
   const its=items(view),goal=goalOf(view),r=rate(view),n=its.length,done=its.filter(t=>t.d).length;
   $('goalRow').querySelector('input').disabled=past;
   $('goalRange').value=goal;$('goalOut').textContent=goal+'%';
-  $('rateBig').textContent=r+'%';
+  $('rateBig').innerHTML=r+'<small>%</small>';
   $('barFill').setAttribute('width',Math.max(0,r/100*294).toFixed(1));
   $('barMark').style.left=goal+'%';
   $('doneCount').textContent=n?done+' / '+n+'개 완료':'';
