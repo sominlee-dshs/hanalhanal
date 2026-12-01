@@ -148,10 +148,11 @@ button{cursor:pointer}
 .status.win{color:var(--red);font-weight:700}
 
 .tasks{list-style:none;margin:0;padding:0;background:repeating-linear-gradient(var(--sheet) 0 41px,var(--rule-soft) 41px 43px)}
-.task{display:flex;align-items:center;gap:10px;min-height:43px;padding:0 4px}
-.task .txt{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere;line-height:1.2;padding-block:4px}
+.task{display:flex;align-items:flex-start;gap:10px;min-height:43px;padding:0 4px}
+.task>.chk{margin-top:6px}.task>.tmr,.task>.del{margin-top:4px}
+.task .txt{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere;line-height:43px;position:relative;top:2px}
 .task .txt.can-edit{cursor:text}
-.task .edit-in{width:100%;border:0;border-bottom:2px dashed var(--grape);background:transparent;font:inherit;font-size:20px;color:var(--ink);padding:2px 2px;border-radius:0}
+.task .edit-in{width:100%;height:39px;border:0;border-bottom:2px dashed var(--grape);background:transparent;font:inherit;font-size:20px;color:var(--ink);padding:0 2px;border-radius:0;vertical-align:top}
 .task .edit-in:focus{outline:none}
 .task.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
 .chk{flex:none;width:30px;height:30px;padding:0;border:0;background:transparent;display:grid;place-items:center}
@@ -162,7 +163,9 @@ button{cursor:pointer}
 .tmr{flex:none;border:0;background:none;width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;color:var(--muted)}
 .tmr svg{width:26px;height:26px;overflow:visible}
 .tmr:hover{background:var(--note);color:var(--ink)}
-.focus-min{display:inline-block;margin-left:6px;font-size:14px;color:var(--grape-deep);background:#EFE4FB;border-radius:999px;padding:0 8px;vertical-align:2px}
+.study{flex:none;font-size:19px;line-height:43px;position:relative;top:2px;color:var(--grape-deep);white-space:nowrap;letter-spacing:.5px;-webkit-text-stroke:.7px currentColor;padding:0 2px}
+.task.done .study{opacity:.7}
+.tmr-gap{flex:none;width:34px}
 .del{border:0;background:none;color:var(--muted);font-size:24px;line-height:1;width:34px;height:34px;border-radius:50%;flex:none}
 .del:hover{background:var(--note);color:var(--ink)}
 .empty-tasks{min-height:86px;display:grid;place-items:center;color:var(--muted);font-size:18px;text-align:center;padding:0 10px}
@@ -205,7 +208,7 @@ button{cursor:pointer}
 .soon{font-size:15px;border:1.5px solid var(--red);color:var(--red);border-radius:999px;padding:0 8px;margin-left:6px;font-weight:400;vertical-align:3px}
 
 /* long tasks */
-.ltag{display:inline-block;margin-left:8px;font-size:15px;color:var(--pen);border:1.5px solid var(--rule);border-radius:999px;padding:0 8px;text-decoration:none;vertical-align:2px}
+.ltag{display:inline-block;margin-left:8px;font-size:15px;color:var(--pen);border:1.5px solid var(--rule);border-radius:999px;padding:0 8px;text-decoration:none;vertical-align:2px;line-height:1.5}
 .task.done .ltag{text-decoration:none}
 .multi{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:17px;color:var(--muted)}
 .multi input[type=checkbox]{accent-color:var(--grape);width:18px;height:18px;vertical-align:-3px}
@@ -1053,7 +1056,7 @@ function renderDay(){
     <button class="chk" type="button" role="checkbox" aria-checked="${t.d}" aria-label="${esc(t.t)} 완료" ${isToday?'':'disabled'}>
       <svg viewBox="0 0 30 30"><g filter="url(#wobble)"><rect x="4" y="5" width="21" height="21" rx="3" fill="#fff" stroke="#2C2C3A" stroke-width="2.2"/>
       <path class="tick" d="M7 15 L13 22 L28 3" stroke="#C9362B" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
-    <span class="txt${past?'':' can-edit'}">${esc(t.t)}${t.long?`<span class="ltag">여러 날 · ${dday(t.long)}</span>`:''}${focusOf(t,view)?`<span class="focus-min">집중 ${focusOf(t,view)}분</span>`:''}</span>${isToday&&!t.d?`<button class="tmr" type="button" aria-label="${esc(t.t)} 집중 타이머">${CLOCK}</button>`:''}${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
+    <span class="txt${past?'':' can-edit'}">${esc(t.t)}${t.long?`<span class="ltag">${dday(t.long)}</span>`:''}</span>${focusOf(t,view)?`<span class="study" aria-label="공부한 시간 ${hm(focusOf(t,view))}">${hm(focusOf(t,view))}</span>`:''}${isToday&&!t.d?`<button class="tmr" type="button" aria-label="${esc(t.t)} 집중 타이머">${CLOCK}</button>`:focusOf(t,view)?'<span class="tmr-gap"></span>':''}${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
   renderLongs();
   $('addForm').hidden=past;$('lockNote').hidden=!past;
   const line=d&&d.line||'';
@@ -1403,6 +1406,7 @@ const CLOCK=`<svg viewBox="0 0 26 26" aria-hidden="true"><g filter="url(#wobble)
 const FKEY='hanal-focus',RING=628.3,FMINS=[10,25,50];
 let FT=null,fTick=null,fMin=25;const baseTitle=document.title;
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(t/60))+':'+pad(t%60);};
+const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}H ${r}M`:`${h}H`):`${r}M`;};
 function focusOf(t,s){if(t.long)return (t.long.fm&&t.long.fm[s])||0;const d=S.days[s],r=d&&d.tasks.find(x=>x.id===t.id);return r&&r.f||0;}
 function addFocus(id,min){
   const d=ensureDay(TODAY);d.focus=(d.focus||0)+min;
