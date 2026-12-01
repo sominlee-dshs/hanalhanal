@@ -385,7 +385,7 @@ button{cursor:pointer}
 .fa .cta{position:absolute;right:8px;bottom:8px;font-family:var(--hand);font-size:15px;font-weight:700;background:#fff;color:#111;border:2px solid #111;border-radius:999px;padding:0 10px}
 /* 1) 어두운 방 + 빨간 눈빛 */
 .fa.dark{background:radial-gradient(circle at 50% 45%,#3a0f12 0,#0b0b0e 70%);padding:12px 12px 34px}
-.fa.dark img{width:150px;height:auto;filter:drop-shadow(0 0 14px #ff2a2a) drop-shadow(0 0 30px #a00) contrast(1.15) saturate(1.2);animation:faShake 2.4s infinite}
+.fa.dark img{width:auto;height:160px;filter:drop-shadow(0 0 14px #ff2a2a) drop-shadow(0 0 30px #a00) contrast(1.15) saturate(1.2);animation:faShake 2.4s infinite}
 .fa.dark .meme{font-size:30px;color:#fff}
 .fa.dark .meme em{font-style:normal;color:#ff3b3b}
 .fa.dark .time{position:absolute;left:10px;top:8px;font-family:"Black Han Sans",sans-serif;color:#ff3b3b;font-size:18px;letter-spacing:1px}
@@ -396,10 +396,10 @@ button{cursor:pointer}
 .fa.split small{font-family:var(--hand);font-size:15px;font-weight:700;opacity:.75}
 .fa.split b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:19px;line-height:1.2}
 .fa.split img{width:110px;height:auto}
-.fa.split>div+div img{filter:grayscale(.6) brightness(.8)}
+.fa.split>div+div img{width:100px}
 /* 3) 초밀착 째려보기 */
-.fa.stare{background:#7A3FA0;height:170px}
-.fa.stare img{position:absolute;left:50%;top:50%;width:520px;max-width:none;transform:translate(-50%,-38%)}
+.fa.stare{background:#7A3FA0;height:190px}
+.fa.stare img{position:absolute;left:50%;top:0;width:440px;height:auto;max-width:none;transform:translate(-50%,-150px)}
 .fa.stare .meme{position:absolute;left:0;right:0;bottom:30px;font-size:28px;color:#fff;padding:0 10px}
 .fa.stare .meme.top{top:10px;bottom:auto;font-size:20px;color:#F7E7A6}
 /* 5) 근육 포동이: 위아래 큰 글씨 밈 */
@@ -1364,18 +1364,20 @@ function renderAd(){
   const cta={add:'할 일 적기 ›',focus:'지금 하기 ›',line:'한 줄 일기 ›'};
   const T={
     dark:(img,line,go)=>[`<div class="fa dark"><span class="time">${hh}</span><img src="${img}" width="360" height="300" alt=""><div class="meme">${line}</div><span class="cta">${cta[go]}</span></div>`,go],
-    split:(a1,a2,go)=>[`<div class="fa split"><div><small>공부 한 날</small><img src="podong_proud.webp" width="360" height="300" alt=""><b>${a1}</b></div><div><small>공부 안 한 날</small><img src="podong_wilt.webp" width="324" height="270" alt=""><b>${a2}</b></div><span class="cta">${cta[go]}</span></div>`,go],
-    stare:(top,line,go)=>[`<div class="fa stare"><img src="podong_focus.webp" width="360" height="300" alt=""><div class="meme top">${top}</div><div class="meme">${line}</div><span class="cta">${cta[go]}</span></div>`,go],
-    buff:(top,bot,go)=>[`<div class="fa buff"><div class="meme">${top}</div><img src="podong_buff.webp" width="318" height="360" alt=""><div class="meme">${bot}</div><span class="cta">${cta[go]}</span></div>`,go],
+    split:(a1,a2,go)=>[`<div class="fa split"><div><small>공부 한 날</small><img src="podong_proud.webp" width="360" height="300" alt=""><b>${a1}</b></div><div><small>공부 안 한 날</small><img src="podong_raisin.webp" width="325" height="360" alt=""><b>${a2}</b></div><span class="cta">${cta[go]}</span></div>`,go],
+    stare:(top,line,go)=>[`<div class="fa stare"><img src="podong_stare.webp" width="677" height="720" alt=""><div class="meme top">${top}</div><div class="meme">${line}</div><span class="cta">${cta[go]}</span></div>`,go],
+    big:(img,top,bot,go)=>[`<div class="fa buff"><div class="meme">${top}</div><img src="${img}" width="320" height="360" alt=""><div class="meme">${bot}</div><span class="cta">${cta[go]}</span></div>`,go],
     notif:(img,line,go)=>[`<div class="fa notif"><div class="n"><small>🔔 포동이 · 방금</small><b>${line}</b></div><img src="${img}" width="360" height="300" alt=""><span class="cta">${cta[go]}</span></div>`,go]
   };
+  const dn=Math.floor(Date.now()/864e5),none=a.length&&!a.some(t=>t.d);
   let k;
-  if(!a.length)k=h>=21?T.dark('podong_wilt.webp','할 일 <em>0개</em>.<br>포동이는 오늘도 기다렸다.','add')
-    :T.notif('podong_phone.webp','오늘 할 일 안 적었지?<br>다 보고 있어.','add');
+  if(!a.length)k=h>=21?T.dark('podong_lurk.webp','할 일 <em>0개</em>.<br>포동이는 다 보고 있었다.','add')
+    :dn%2?T.notif('podong_phone.webp','오늘 할 일 안 적었지?<br>다 보고 있어.','add'):T.big('podong_side.webp','오늘 할 일 <em>0개</em>?','설마 그냥 놀 거야?','add');
   else if(done)k=T.notif(st>=3?'podong_proud.webp':'podong_cheer.webp',st>=2?`연속 ${st}일. 포동이가 너를 인정함.`:'포도알 확보. 오늘은 봐줄게.','line');
-  else if(h>=21||st>=2)k=T.dark('podong_bell.webp',st>=2?`연속 ${st}일 기록,<br>여기서 <em>끊을 거야?</em>`:`아직 <em>${left}개</em> 남았는데<br>자려고?`,'focus');
+  else if(st>=2)k=T.dark('podong_beg.webp',`연속 ${st}일 기록…<br><em>제발</em> 끊지 마`,'focus');
+  else if(h>=21)k=T.dark('podong_lurk.webp',`아직 <em>${left}개</em> 남았는데<br>자려고?`,'focus');
   else if(need<=1)k=T.stare('완료율 '+r+'% … 목표 '+g+'%','딱 하나 남았는데?','focus');
-  else k=Math.floor(Date.now()/864e5)%2?T.buff(`할 일 <em>${left}개</em> 남음`,'핑계 대지 마.','focus'):T.split('포도알 +1','건포도 됨','focus');
+  else k=[()=>T.split('포도알 +1','건포도 됨','focus'),()=>T.big('podong_buff.webp',`할 일 <em>${left}개</em> 남음`,'핑계 대지 마.','focus'),()=>T.big('podong_side.webp',none?'적어만 두고':`<em>${left}개</em> 남은 거`,none?'안 할 거지?':'다 알고 있어.','focus')][dn%3]();
   const sig=k[0];if(card.dataset.sig===sig)return;card.dataset.sig=sig;
   card.querySelector('.fake-ad')?.remove();
   card.insertAdjacentHTML('beforeend',`<button class="fake-ad" type="button">${k[0]}</button>`);
