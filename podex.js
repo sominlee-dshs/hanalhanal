@@ -37,22 +37,22 @@ async function draw(canvas,sheet,index,locked,placeholder){
 }
 
 const cards=[
-  {id:"basic",name:"기본 포동이",sheet:0,sprite:0},
-  {id:"umbrella",name:"우산 포동이",sheet:0,sprite:1,earned:m=>m.diaries>=3},
-  {id:"star",name:"별빛 포동이",sheet:0,sprite:2,earned:m=>m.run>=7},
-  {id:"shine",name:"샤인머스캣",sheet:0,sprite:3,earned:m=>m.boards>=1},
-  {id:"snow",name:"눈사람 포동이",sheet:2,sprite:0,earned:m=>m.winter>=5},
-  {id:"aurora",name:"오로라 포동이",sheet:1,sprite:1,earned:m=>m.run>=21},
-  {id:"rabbit",name:"달토끼 포동이",sheet:1,sprite:2,earned:m=>m.diaries>=15},
-  {id:"ghost",name:"유령 포동이",sheet:2,sprite:1,earned:m=>m.october>=5},
-  {id:"jelly",name:"해파리 포동이",sheet:1,sprite:4,earned:m=>m.grapes>=30},
-  {id:"pearl",name:"진주 포동이",sheet:1,sprite:5,earned:m=>m.grapes>=50},
-  {id:"hanbok",name:"한복 포동이",sheet:2,sprite:2,earned:m=>m.diaries>=30},
-  {id:"kyoho",name:"거봉이",sheet:2,sprite:3,earned:m=>m.boards>=3},
-  {id:"custom",name:"맞춤 포동이",placeholder:true},
-  {id:"wild",name:"머루 친구",sheet:1,sprite:10,earned:m=>m.grapes>=75},
-  {id:"pink",name:"분홍포도 친구",sheet:1,sprite:11,earned:m=>m.grapes>=100},
-  {id:"secret",name:"??",placeholder:true}
+  {id:"basic",name:"기본 포동이",sheet:0,sprite:0,condition:"처음부터 보유"},
+  {id:"umbrella",name:"우산 포동이",sheet:0,sprite:1,metric:"diaries",minimum:3,condition:"일기 3편 쓰기"},
+  {id:"star",name:"별빛 포동이",sheet:0,sprite:2,metric:"run",minimum:3,condition:"하루 목표 3일 연속 달성"},
+  {id:"shine",name:"샤인머스캣",sheet:0,sprite:3,metric:"boards",minimum:1,condition:"포도판 1장 완성"},
+  {id:"snow",name:"눈사람 포동이",sheet:2,sprite:0,metric:"winter",minimum:5,condition:"12~2월에 하루 목표 누적 5일 달성"},
+  {id:"aurora",name:"오로라 포동이",sheet:1,sprite:1,metric:"run",minimum:7,condition:"하루 목표 7일 연속 달성"},
+  {id:"rabbit",name:"달토끼 포동이",sheet:1,sprite:2,metric:"diaries",minimum:10,condition:"일기 10편 쓰기"},
+  {id:"ghost",name:"유령 포동이",sheet:2,sprite:1,metric:"perfectDays",minimum:1,condition:"하루 할 일 100% 완료"},
+  {id:"jelly",name:"해파리 포동이",sheet:1,sprite:4,metric:"grapes",minimum:15,condition:"포도알 누적 15개 모으기"},
+  {id:"pearl",name:"진주 포동이",sheet:1,sprite:5,metric:"grapes",minimum:25,condition:"포도알 누적 25개 모으기"},
+  {id:"hanbok",name:"한복 포동이",sheet:2,sprite:2,metric:"diaries",minimum:15,condition:"일기 15편 쓰기"},
+  {id:"kyoho",name:"거봉이",sheet:2,sprite:3,metric:"boards",minimum:3,condition:"포도판 3장 완성"},
+  {id:"custom",name:"맞춤 포동이",placeholder:true,condition:"조건 확정 후 공개"},
+  {id:"wild",name:"머루 친구",sheet:1,sprite:10,metric:"grapes",minimum:38,condition:"포도알 누적 38개 모으기"},
+  {id:"pink",name:"분홍포도 친구",sheet:1,sprite:11,metric:"grapes",minimum:50,condition:"포도알 누적 50개 모으기"},
+  {id:"secret",name:"??",placeholder:true,condition:"해금 조건은 비밀"}
 ];
 const pageSize=4;
 window.createPodex=function({getState,save,returnFocus}){
@@ -83,8 +83,9 @@ window.createPodex=function({getState,save,returnFocus}){
         const lock=document.createElement("img");lock.className="podex-lock";
         lock.src="collection-art/lock.svg";lock.alt="잠김";heading.append(lock);
       }
-      item.append(art(card,locked),heading);
-      if(!locked){const label=document.createElement("small");label.textContent="보유 중";item.append(label);}
+      const condition=document.createElement("small");condition.className="podex-condition";
+      condition.textContent=card.condition;
+      item.append(art(card,locked),heading,condition);
       grid.append(item);
     }
     $("podexCount").textContent=owned.size+" / "+cards.length+" 발견";
@@ -121,7 +122,7 @@ window.createPodex=function({getState,save,returnFocus}){
     if(!user)return;
     const state=getState(),stored=new Set(Array.isArray(state.podexCards)?state.podexCards:[]);
     for(const card of cards){
-      if(card.earned?.(metrics)&&!stored.has(card.id)){stored.add(card.id);queue.push(card);}
+      if(card.metric&&metrics[card.metric]>=card.minimum&&!stored.has(card.id)){stored.add(card.id);queue.push(card);}
     }
     owned=new Set(cards.filter(card=>card.id==="basic"||(!card.placeholder&&stored.has(card.id))).map(card=>card.id));
     if(stored.size!==(state.podexCards?.length||0)){state.podexCards=[...stored];save();}

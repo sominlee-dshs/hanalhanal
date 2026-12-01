@@ -1187,16 +1187,16 @@ const podex=window.createPodex({getState:()=>S,save,returnFocus:()=>$('menuBtn')
 function refreshPodex(){
   if(!USER||S.sample)return;
   const days=successList();
-  let run=0,current=0,last='',winter=0,october=0;
+  let run=0,current=0,last='',winter=0,perfectDays=0;
   for(const day of days){
     current=last&&addDays(last,1)===day?current+1:1;
     run=Math.max(run,current);last=day;
     const month=day.slice(5,7);
     if(['12','01','02'].includes(month))winter++;
-    if(month==='10')october++;
+    if(items(day).every(task=>task.d))perfectDays++;
   }
   const diaries=Object.values(S.days).filter(day=>typeof day.line==='string'&&day.line.trim()).length;
-  podex.refresh(USER,{run,winter,october,diaries,grapes:days.length,boards:Math.max(S.acked||0,Math.floor(days.length/S.size))});
+  podex.refresh(USER,{run,winter,perfectDays,diaries,grapes:days.length,boards:Math.max(S.acked||0,Math.floor(days.length/S.size))});
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
 
