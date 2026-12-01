@@ -150,6 +150,9 @@ button{cursor:pointer}
 .tasks{list-style:none;margin:0;padding:0;background:repeating-linear-gradient(var(--sheet) 0 41px,var(--rule-soft) 41px 43px)}
 .task{display:flex;align-items:center;gap:10px;min-height:43px;padding:0 4px}
 .task .txt{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere;line-height:1.2;padding-block:4px}
+.task .txt.can-edit{cursor:text}
+.task .edit-in{width:100%;border:0;border-bottom:2px dashed var(--grape);background:transparent;font:inherit;font-size:20px;color:var(--ink);padding:2px 2px;border-radius:0}
+.task .edit-in:focus{outline:none}
 .task.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
 .chk{flex:none;width:30px;height:30px;padding:0;border:0;background:transparent;display:grid;place-items:center}
 .chk svg{width:30px;height:30px;overflow:visible}
@@ -1051,7 +1054,7 @@ function renderDay(){
     <button class="chk" type="button" role="checkbox" aria-checked="${t.d}" aria-label="${esc(t.t)} 완료" ${isToday?'':'disabled'}>
       <svg viewBox="0 0 30 30"><g filter="url(#wobble)"><rect x="4" y="5" width="21" height="21" rx="3" fill="#fff" stroke="#2C2C3A" stroke-width="2.2"/>
       <path class="tick" d="M7 15 L13 22 L28 3" stroke="#C9362B" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
-    <span class="txt">${esc(t.t)}${t.long?`<span class="ltag">여러 날 · ${dday(t.long)}</span>`:''}${focusOf(t,view)?`<span class="focus-min">집중 ${focusOf(t,view)}분</span>`:''}</span>${isToday&&!t.d?`<button class="tmr" type="button" aria-label="${esc(t.t)} 집중 타이머">${CLOCK}</button>`:''}${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
+    <span class="txt${past?'':' can-edit'}">${esc(t.t)}${t.long?`<span class="ltag">여러 날 · ${dday(t.long)}</span>`:''}${focusOf(t,view)?`<span class="focus-min">집중 ${focusOf(t,view)}분</span>`:''}</span>${isToday&&!t.d?`<button class="tmr" type="button" aria-label="${esc(t.t)} 집중 타이머">${CLOCK}</button>`:''}${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
   renderLongs();
   $('addForm').hidden=past;$('lockNote').hidden=!past;
   const line=d&&d.line||'';
@@ -1138,11 +1141,24 @@ $('harvBtn').onclick=()=>{S.acked=clusterInfo().full;S.hist=S.hist||[];while(S.h
 $('taskList').addEventListener('click',e=>{
   const li=e.target.closest('.task');if(!li)return;const d=S.days[view];const t=items(view).find(x=>x.id===li.dataset.id);if(!t)return;
   if(e.target.closest('.tmr')&&view===TODAY){openFocus(t);return;}
+  if(e.target.closest('.txt')&&view>=TODAY&&!li.querySelector('.edit-in')){editTask(li,t);return;}
   if(e.target.closest('.chk')&&view===TODAY){
     const was=t.d;
     commit(()=>{ensureDay(view);if(t.long){t.long.done=t.long.done||{};if(was)delete t.long.done[view];else t.long.done[view]=true;}else{const r=S.days[view].tasks.find(x=>x.id===t.id);r.d=!r.d;}},()=>{if(!was){sound('tick');praiseCheck(t,view);}else say('괜찮아, 천천히 해도 돼.',`${q(t.t)} 다시 남겨 뒀어`,false,'sleep');});
   }else if(e.target.closest('.del')&&view>=TODAY&&!t.long&&d){commit(()=>{d.tasks=d.tasks.filter(x=>x.id!==t.id);});}
 });
+function editTask(li,t){
+  const sp=li.querySelector('.txt');const inp=document.createElement('input');
+  inp.className='edit-in';inp.value=t.t;inp.maxLength=80;inp.setAttribute('aria-label','할 일 고치기');
+  sp.replaceChildren(inp);inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
+  let done=false;
+  const fin=keep=>{if(done)return;done=true;const v=inp.value.trim();
+    if(keep&&v&&v!==t.t){if(t.long)t.long.t=v;else{const r=S.days[view]&&S.days[view].tasks.find(x=>x.id===t.id);if(r)r.t=v;}save();}
+    renderDay();};
+  inp.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}});
+  inp.addEventListener('blur',()=>fin(true));
+  inp.addEventListener('click',e=>e.stopPropagation());
+}
 $('addForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('taskInput').value.trim();if(!v||view<TODAY)return;
   if($('multiChk').checked){
