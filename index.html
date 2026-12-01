@@ -530,6 +530,19 @@ button{cursor:pointer}
 .dform #ddayName{grid-column:1/-1}
 .dform .btn{min-height:44px}
 @media (prefers-reduced-motion: reduce){.dday.on .dn{animation:none}}
+.welcome{width:min(420px,100%);padding:28px;gap:16px;background:#fbf7ee;border:1px solid #d3c8de;border-radius:14px;box-shadow:0 12px 36px #241a3526}
+.welcome img{object-fit:contain;display:block}
+.welcome h2{font-size:38px;color:#2c203a}
+.welcome p{font-size:20px;line-height:1.45;color:#514761}
+.welcome .btn{margin-top:8px;min-height:44px}
+.welcome-step{display:grid;gap:14px}
+.welcome-step[hidden],.welcome-actions [hidden]{display:none}
+.welcome-actions{display:flex;gap:8px}
+.welcome-actions .btn:last-child{flex:1}
+.welcome-features{display:grid;gap:10px;list-style:none;padding:0;margin:0}
+.welcome-features li{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid #d3c8de}
+.welcome-features b{font-size:21px}
+.welcome-features span{font-size:17px;color:#514761}
 </style>
 <link rel="stylesheet" href="podex.css">
 
@@ -575,7 +588,7 @@ button{cursor:pointer}
             <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="sprout"></span><b>포동이 자라기</b><i class="tag" id="menuDecoTag" hidden>자랐어요</i></button>
           </div>
           <div class="menu-small">
-            <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><b>이야기</b></button>
+            <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><b>사용 안내</b></button>
             <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><b id="soundLabel">소리</b></button>
             <button class="mi" id="pushBtn" type="button"><span class="ic" data-ic="bell"></span><b>알림</b></button>
             <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><b>앱 설치</b></button>
@@ -681,46 +694,23 @@ button{cursor:pointer}
 </div>
 
 <div class="overlay" id="storyOverlay" hidden>
-  <div class="modal story" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
-    <div class="story-top"><div class="dots" id="storyDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button class="linkbtn" id="storySkip" type="button">건너뛰기</button></div>
-
-    <div class="slide" data-s="0">
-      <div class="art pb" role="img" aria-label="덜 익은 초록 포동이"><img class="pb-pod" src="podong_green.webp" width="324" height="270" alt=""></div>
-      <h2>안녕, 나는 포동이야.</h2>
-      <p>보다시피 아직 덜 익은 초록 포도알이야. 내가 왜 아직 초록색인지, 이야기 하나 들어 줄래?</p>
+  <div class="modal welcome" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <div id="welcomeIntro" class="welcome-step">
+    <img src="podong_green.webp" width="108" height="90" alt="">
+    <h2 id="storyTitle">한알한알</h2>
+    <p>할 일을 적고, 하루 목표를 달성하면 포도알 하나가 채워져요. 포도알이 쌓이면 포동이도 조금씩 자라요.</p>
     </div>
-
-    <div class="slide" data-s="1" hidden>
-      <div class="art pb" id="storyBoard" role="img" aria-label="어린이집 포도알 스티커판. 열네 알이 붙어 있고 마지막 한 칸에 초록 포동이가 있어요"></div>
-      <h2>나는 원래 어린이집 포도알 스티커판의 마지막 한 칸이었어.</h2>
-      <p>한 아이가 잘한 날마다 한 알씩 붙여서, 열네 알이 차곡차곡 찼지. 이제 딱 한 알, 나만 남았었어.</p>
+    <div id="welcomeFeatures" class="welcome-step" hidden>
+      <h2 id="featureTitle" tabindex="-1">이렇게 써요</h2>
+      <ul class="welcome-features">
+        <li><b>할 일과 포도판</b><span>할 일을 체크하고 목표를 달성한 날에 포도알을 모아요.</span></li>
+        <li><b>집중 타이머</b><span>할 일 하나를 골라 시간을 재며 집중해요.</span></li>
+        <li><b>한 줄 일기</b><span>오늘 기억하고 싶은 일을 짧게 남겨요.</span></li>
+        <li><b>포동이 도감</b><span>조건을 달성해 다양한 포동이 카드를 모아요.</span></li>
+      </ul>
     </div>
-
-    <div class="slide" data-s="2" hidden>
-      <div class="art pb dusk" role="img" aria-label="빈 교실에 혼자 남아 꾸벅꾸벅 조는 초록 포동이"><span class="pb-slot" aria-hidden="true"></span><img class="pb-pod" src="podong_green_sleep.webp" width="324" height="270" alt=""></div>
-      <h2>그런데 그 아이는 마지막 한 알을 붙이기 전에 졸업했어.</h2>
-      <p>스티커판은 돌돌 말려 상자에 들어갔고, 나는 덜 익은 채로 오래오래 기다렸어.</p>
-    </div>
-
-    <div class="slide" data-s="3" hidden>
-      <div class="art pb pb-row" role="img" aria-label="초록 포동이가 하루하루 보라색 캠벨로 익어요"><figure><img src="podong_green.webp" width="324" height="270" alt=""><figcaption>지금 나</figcaption></figure><svg class="pb-arrow" viewBox="0 0 60 30" aria-hidden="true"><g filter="url(#wobble)"><path d="M4 15 H50 M38 5 L52 15 L38 25" stroke="#2F4A7A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg><figure><img src="podong.webp" width="324" height="270" alt=""><figcaption>다 익은 포도!</figcaption></figure></div>
-      <h2>그래서 이번엔 너랑 끝까지 채워 보고 싶어.</h2>
-      <p>네가 정한 목표를 지킨 날마다 내가 조금씩 익어. 캠벨 한 송이를 다 채우면 새 친구들도 만날 수 있어.</p>
-    </div>
-
-    <div class="slide" data-s="4" hidden>
-      <h2>한알한알은 이렇게 써요</h2>
-      <ol class="howto">
-        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#3E5BA9" stroke-width="3"/><circle cx="14" cy="14" r="4" fill="#C9362B"/></svg></span><div><b>1. 하루 목표를 정해요</b><span>몇 %를 하면 성공인지 골라요. 예: 70%</span></div></li>
-        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M6 22 L8 16 L19 5 L23 9 L12 20Z" fill="#F6C343" stroke="#2C2C3A" stroke-width="2" stroke-linejoin="round"/><path d="M6 22 L8 16 L12 20Z" fill="#2C2C3A"/></svg></span><div><b>2. 오늘 할 일을 적어요</b><span>며칠 걸리는 일은 '여러 날 할 일'로 적어요</span></div></li>
-        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="4" y="6" width="16" height="16" fill="#FFFFFF" stroke="#2C2C3A" stroke-width="2.5"/><path d="M8 13 L13 19 L24 4" fill="none" stroke="#C9362B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>3. 한 일은 체크해요</b><span>체크할 때마다 포동이가 칭찬해 줘요</span></div></li>
-        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M14 7 C13 4 15 3 14 1" stroke="#7A4A28" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="16" r="9" fill="#8A4FCF" stroke="#4E2390" stroke-width="2"/><path d="M9 13 q2 -3 5 -3" stroke="#C9A6F2" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span><div><b>4. 목표 달성하면 포도알 꾹!</b><span>15알을 다 채우면 캠벨 한 송이 수확이에요</span></div></li>
-      </ol>
-      <p class="howto-note">지나간 날은 고칠 수 없어요. 오늘의 한 알은 오늘만 붙일 수 있거든요.</p>
-    </div>
-
-    <div class="story-nav">
-      <button class="btn ghost" id="storyPrev" type="button">이전</button>
+    <div class="welcome-actions">
+      <button class="btn ghost" id="storyBack" type="button" hidden>이전</button>
       <button class="btn" id="storyNext" type="button">다음</button>
     </div>
   </div>
@@ -1310,30 +1300,46 @@ $('longList').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
 $('multiChk').addEventListener('change',e=>{$('multiEnd').hidden=!e.target.checked;if(e.target.checked&&!$('endInput').value){$('endInput').value=addDays(view,6);}$('endInput').min=addDays(view,1);});
 
 /* 포동이 story */
-const SEEN='hanal-story-seen';let slide=0;
+const SEEN='hanal-story-seen';
 const seenKey=()=>SEEN+(USER?':'+USER:'');
 function storySeen(){try{return localStorage.getItem(seenKey())==='1';}catch(e){return false;}}
-function markSeen(){try{localStorage.setItem(seenKey(),'1');}catch(e){}}
-$('storyBoard').innerHTML=`<div class="pb-board"><i class="tape" style="left:8%;transform:rotate(-8deg)"></i><i class="tape" style="right:8%;transform:rotate(6deg)"></i><b>우리 반 포도알</b>${grapeSVG(15,14,{nums:false})}<img class="gpod" src="podong_green.webp" alt=""><span class="stamp">참 잘<br>했어요</span></div>`;
-function showSlide(i){
-  slide=i;document.querySelectorAll('#storyOverlay .slide').forEach(el=>{el.hidden=+el.dataset.s!==i;});
-  document.querySelectorAll('#storyDots i').forEach((d,k)=>d.classList.toggle('on',k===i));
-  $('storyPrev').hidden=i===0;$('storyNext').textContent=i===4?'좋아, 같이 하자':'다음';
-  const h=document.querySelector(`#storyOverlay .slide[data-s="${i}"] h2`);if(h)h.id='storyTitle';
-  document.querySelectorAll('#storyOverlay .slide h2').forEach(x=>{if(x!==h)x.removeAttribute('id');});
+let storyReview=false,showingFeatures=false;
+function showWelcomeFeatures(show){
+  showingFeatures=show;
+  $('welcomeIntro').hidden=show;
+  $('welcomeFeatures').hidden=!show;
+  $('storyBack').hidden=!show;
+  $('storyNext').textContent=show?(storyReview?'닫기':'내 포도판 만들기'):'다음';
+  $('storyOverlay').querySelector('[role="dialog"]').setAttribute('aria-labelledby',show?'featureTitle':'storyTitle');
 }
-function openStory(){showSlide(0);$('storyOverlay').hidden=false;$('storyNext').focus({focusVisible:false});}
-function endStory(){markSeen();$('storyOverlay').hidden=true;openStart('new',true);}
-$('storyNext').onclick=()=>{if(slide<4)showSlide(slide+1);else endStory();};
-$('storyPrev').onclick=()=>{if(slide>0)showSlide(slide-1);};
-$('storySkip').onclick=endStory;
-$('storyBtn').onclick=()=>{openStory();};
+function openStory(review=false){
+  storyReview=review;
+  showWelcomeFeatures(false);
+  $('storyOverlay').hidden=false;
+  $('storyNext').focus();
+}
+function endStory(){
+  $('storyOverlay').hidden=true;
+  if(storyReview){$('menuBtn').focus();return;}
+  try{localStorage.setItem(seenKey(),'1');}catch(e){}
+  openStart('new',true);
+}
+$('storyNext').onclick=()=>{
+  if(showingFeatures){endStory();return;}
+  showWelcomeFeatures(true);
+  $('featureTitle').focus();
+};
+$('storyBack').onclick=()=>{
+  showWelcomeFeatures(false);
+  $('storyNext').focus();
+};
+$('storyBtn').onclick=()=>openStory(true);
 /* start / motive modal */
 let draft={goal:70,size:15},startMode='new';
 function openStart(mode,fromStory){
   startMode=mode;draft={goal:S.goal,size:S.size};
   $('startTitle').textContent=mode==='new'?'새 일기장을 펴요':'내 다짐 고치기';
-  $('startLead').textContent=fromStory?'우리 이번엔 끝까지 가 보자! 왜 시작하는지 한 줄 적어 줄래? 힘 빠지는 날 내가 꺼내서 보여 줄게.':mode==='new'?'시작하기 전에, 왜 열심히 해 보려는지 적어 두세요. 힘 빠지는 날 포동이가 꺼내서 보여 줄게요.':'다짐은 언제든 고칠 수 있어요.';
+  $('startLead').textContent=fromStory?'기억하고 싶은 다짐을 한 줄로 적고, 하루 목표를 정해요.':mode==='new'?'시작하기 전에, 왜 열심히 해 보려는지 적어 두세요. 힘 빠지는 날 포동이가 꺼내서 보여 줄게요.':'다짐은 언제든 고칠 수 있어요.';
   $('startTitle').textContent=fromStory?'내 다짐':$('startTitle').textContent;
   $('startOpts').hidden=mode!=='new';
   $('startSubmit').textContent=mode==='new'?'포도판 만들기':'저장';
