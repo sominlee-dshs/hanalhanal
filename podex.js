@@ -80,8 +80,8 @@ window.createPodex=function({getState,save,returnFocus}){
       const item=document.createElement("article"),heading=document.createElement("h3");
       heading.textContent=card.name;
       if(locked){
-        const lock=document.createElement("span");lock.className="lock";
-        lock.setAttribute("role","img");lock.setAttribute("aria-label","잠김");heading.append(lock);
+        const lock=document.createElement("img");lock.className="podex-lock";
+        lock.src="collection-art/lock.svg";lock.alt="잠김";heading.append(lock);
       }
       item.append(art(card,locked),heading);
       if(!locked){const label=document.createElement("small");label.textContent="보유 중";item.append(label);}
