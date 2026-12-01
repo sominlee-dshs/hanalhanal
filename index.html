@@ -86,7 +86,14 @@ button{cursor:pointer}
 .deco-btn{display:inline-flex;align-items:center;gap:6px}
 .deco-btn small{color:var(--muted);font-size:15px;text-decoration:none}
 .deco-btn .new{background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;text-decoration:none}
-.bubble{position:relative;flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:20px 20px 20px 4px;padding:8px 14px;font-size:20px;font-weight:700;line-height:1.35;margin-bottom:46px;overflow-wrap:anywhere}
+.bubble{position:relative;flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:20px;padding:8px 14px;font-size:20px;font-weight:700;line-height:1.35;margin-bottom:46px;margin-right:22px;overflow-wrap:anywhere}
+.bubble:empty{visibility:hidden}
+/* 말풍선 꼬리: 포동이 쪽으로 길게 뻗어요 (::before 테두리, ::after 속) */
+.bubble::before,.bubble::after,.podpop .pb::before,.podpop .pb::after,.gfoot .lb::before,.gfoot .lb::after,.login-pod .lb::before,.login-pod .lb::after{content:"";position:absolute;pointer-events:none}
+.bubble::before,.podpop .pb::before,.gfoot .lb::before{right:-34px;bottom:4px;width:36px;height:26px;background:var(--ink);clip-path:polygon(0 0,100% 100%,0 64%)}
+.bubble::after,.podpop .pb::after,.gfoot .lb::after{right:-27px;bottom:9px;width:30px;height:18px;background:inherit;clip-path:polygon(0 0,100% 100%,0 58%)}
+.login-pod .lb::before{left:10px;bottom:-30px;width:26px;height:32px;background:var(--ink);clip-path:polygon(36% 0,100% 0,0 100%)}
+.login-pod .lb::after{left:15px;bottom:-24px;width:19px;height:26px;background:inherit;clip-path:polygon(34% 0,100% 0,0 100%)}
 .bubble small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
 .bubble.say{animation:say .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes say{0%{transform:scale(.85)}100%{transform:scale(1)}}
@@ -256,7 +263,7 @@ button{cursor:pointer}
 @keyframes lbIn{0%{transform:scale(0) rotate(3deg);opacity:0}100%{transform:scale(1) rotate(3deg);opacity:1}}
 @keyframes lbFloat{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(1deg) translateY(-4px)}}
 @keyframes flSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-.login-pod .lb{position:absolute;z-index:2;right:2px;top:4px;background:#fff;border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:4px 10px;font-size:17px;font-weight:700;white-space:nowrap;transform:rotate(3deg)}
+.login-pod .lb{position:absolute;z-index:2;right:2px;top:4px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:4px 10px;font-size:17px;font-weight:700;white-space:nowrap;transform:rotate(3deg)}
 .login-form{width:100%;background:var(--sheet);border:2px solid var(--pen);padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;box-shadow:6px 8px 0 rgba(62,91,169,.18)}
 .login-form label{font-size:19px;color:var(--pen)}
 .login-form input{font-family:var(--hand);font-size:24px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:4px 2px;outline:none;color:var(--ink)}
@@ -294,7 +301,7 @@ button{cursor:pointer}
 .gslot{border:3px dashed rgba(255,255,255,.75);display:grid;place-items:center;text-align:center;min-height:240px;color:#FFF8EA;font-size:19px;padding:12px}
 .gfoot{justify-self:end;align-self:end;display:flex;align-items:flex-end;gap:6px;margin:8px 0 -14px;position:relative;z-index:1}
 .gfoot img{width:110px;height:auto}
-.gfoot .lb{background:#fff;border:2px solid var(--ink);border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:18px;margin-bottom:56px;max-width:220px}
+.gfoot .lb{position:relative;background:#fff;border:2px solid var(--ink);border-radius:16px;margin-right:24px;padding:6px 12px;font-size:18px;margin-bottom:56px;max-width:220px}
 /* menu */
 .menu-wrap{position:relative}
 .menu-btn{display:inline-flex;align-items:center;gap:7px;position:relative;padding:3px 16px}
@@ -447,7 +454,7 @@ button{cursor:pointer}
 .podpop{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:flex-end;gap:2px;max-width:min(330px,calc(100vw - 20px));transform:translateY(130%);transition:transform .35s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
 .podpop.show{transform:translateY(0)}
 .podpop img{width:104px;height:auto;flex:0 0 auto;order:2;filter:drop-shadow(0 3px 0 rgba(44,44,58,.12))}
-.podpop .pb{order:1;margin-bottom:46px;background:var(--sheet);border:2px solid var(--ink);border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;box-shadow:3px 4px 0 rgba(62,91,169,.15)}
+.podpop .pb{order:1;margin-bottom:46px;background:var(--sheet);border:2px solid var(--ink);position:relative;margin-right:26px;border-radius:16px;padding:6px 12px;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;box-shadow:3px 4px 0 rgba(62,91,169,.15)}
 .podpop .pb small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
@@ -1035,7 +1042,7 @@ function sound(kind){
 }
 
 /* ---------- 포동이 praise ---------- */
-const FACE={smile:'podong.webp',cheer:'podong_cheer.webp',hug:'podong_hug.webp',sleep:'podong_rest.webp',cheerup:'podong_cheerup.webp'};
+const FACE={smile:'podong.webp',cheer:'podong_cheer.webp',hug:'podong_hug.webp',sleep:'podong_rest.webp',cheerup:'podong_cheerup.webp',diary:'podong_diary.webp'};
 Object.values(FACE).forEach(src=>{const i=new Image();i.src=src;});
 let faceT=null;
 let curFace='smile';
@@ -1044,7 +1051,7 @@ const sleepyHour=()=>{const h=new Date().getHours();return h>=23||h<6;};
 function say(text,sub,cheer,mood){
   clearTimeout(faceT);
   const f=mood||(cheer?'cheer':(sleepyHour()?'sleep':'smile'));face(f);
-  if(f==='cheer'||f==='hug')faceT=setTimeout(()=>face(sleepyHour()?'sleep':'smile'),2600);
+  if(f==='cheer'||f==='hug'||f==='diary')faceT=setTimeout(()=>face(sleepyHour()?'sleep':'smile'),2600);
   const b=$('bubble');b.innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');
   b.classList.remove('say');void b.offsetWidth;if(!reduce)b.classList.add('say');
   const bud=$('buddy');bud.classList.remove('hop','cheer');void bud.offsetWidth;if(cheer&&!reduce)bud.classList.add('hop','cheer');
@@ -1241,7 +1248,7 @@ $('goalRange').addEventListener('change',e=>{const v=+e.target.value;if(view<TOD
     ()=>say(`목표를 ${v}%로 정했구나.`,v>=90?'높은 목표! 멋지다':v<=40?'작게 시작하는 것도 좋아':'딱 좋아',false));});
 $('lineInput').addEventListener('input',e=>renderWongo(e.target.value));
 $('lineForm').addEventListener('submit',e=>{e.preventDefault();if(view<TODAY)return;const v=$('lineInput').value.trim();
-  ensureDay(view).line=v;save();renderWongo(v);if(v){say('일기 잘 썼어!','나중에 다시 읽으면 재밌을 거야',true);toast('오늘의 한 줄을 저장했어요');}});
+  ensureDay(view).line=v;save();renderWongo(v);if(v){say('일기 잘 썼어!','나중에 다시 읽으면 재밌을 거야',true,'diary');toast('오늘의 한 줄을 저장했어요');}});
 $('prevDay').onclick=()=>{view=addDays(view,-1);renderDay();renderStrip();};
 $('nextDay').onclick=()=>{view=addDays(view,1);renderDay();renderStrip();};
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.dayb');if(!b)return;view=b.dataset.day;renderDay();renderStrip();});
