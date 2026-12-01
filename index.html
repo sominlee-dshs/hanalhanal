@@ -284,16 +284,26 @@ button{cursor:pointer}
 .menu-btn svg{width:20px;height:16px}
 .menu-btn[aria-expanded="true"]{background:var(--note)}
 .menu-btn .dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--paper)}
-.menu{position:absolute;right:0;top:calc(100% + 10px);z-index:45;width:300px;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:8px;box-shadow:4px 6px 0 rgba(44,44,58,.18);display:grid;gap:2px}
+.menu{position:absolute;right:0;top:calc(100% + 10px);z-index:45;width:320px;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:10px 12px 8px;box-shadow:4px 6px 0 rgba(44,44,58,.18);display:grid;gap:2px}
 .menu::before{content:"";position:absolute;right:28px;top:-9px;width:14px;height:14px;background:var(--sheet);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
 .menu-who{font-size:16px;color:var(--muted);padding:2px 10px 6px}
 .menu-who b{color:var(--pen);font-size:19px}
-.menu hr{border:0;border-top:2px dashed var(--rule-soft);margin:4px 6px}
-.mi{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;text-align:left;border:0;background:none;border-radius:12px;padding:7px 10px;width:100%}
-.mi:hover,.mi:focus-visible{background:var(--note)}
-.mi b{display:block;font-size:19px;line-height:1.2}
-.mi small{display:block;font-size:15px;color:var(--muted);line-height:1.25}
-.mi .new{display:inline-block;margin-left:6px;background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;vertical-align:2px;font-weight:400}
+.menu-big{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px}
+.menu-big .mi{position:relative;display:grid;justify-items:center;gap:6px;border:2px solid var(--ink);background:#fff;border-radius:16px;padding:12px 6px 10px;box-shadow:2px 3px 0 rgba(58,46,37,.15)}
+.menu-big .mi:nth-child(even){transform:rotate(.8deg)}
+.menu-big .mi:nth-child(odd){transform:rotate(-.8deg)}
+.menu-big .mi:hover,.menu-big .mi:focus-visible{background:var(--note)}
+.menu-big .ic{width:58px;height:58px;border-radius:16px}
+.menu-big .ic svg{width:42px;height:42px}
+.menu-big b{font-size:20px;line-height:1.1}
+.mi .tag{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;border-radius:999px;font-size:13px;font-style:normal;padding:1px 8px;transform:rotate(4deg)}
+.menu-small{display:flex;justify-content:space-between;gap:2px;margin-top:10px;padding-top:10px;border-top:2px dashed var(--rule-soft)}
+.menu-small .mi{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:3px;border:0;background:none;border-radius:12px;padding:5px 2px}
+.menu-small .mi:hover,.menu-small .mi:focus-visible{background:var(--note)}
+.menu-small .ic{width:34px;height:34px;border-radius:10px}
+.menu-small .ic svg{width:24px;height:24px}
+.menu-small b{font-size:14px;line-height:1.1;color:var(--muted);font-weight:400;white-space:nowrap}
+.mi{text-align:center}
 .ic{width:40px;height:40px;border-radius:12px;background:#F1EAFB;display:grid;place-items:center;color:var(--grape-deep)}
 .ic svg{width:28px;height:28px;overflow:visible}
 .mi[aria-pressed="false"] .ic{background:#ECECF1;color:var(--muted)}
@@ -463,16 +473,19 @@ button{cursor:pointer}
           <svg viewBox="0 0 22 18" aria-hidden="true"><g filter="url(#wobble)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 3h18M2 9h18M2 15h18"/></g></svg>메뉴<i class="dot" id="menuDot" hidden></i></button>
         <div class="menu" id="menuPanel" hidden>
           <div class="menu-who" id="menuWho"></div>
-          <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><span><b>포도판 전시관</b><small>다 채운 포도판 모아 보기</small></span></button>
-          <button class="mi" id="menuFriends" type="button" hidden><span class="ic" data-ic="friends"></span><span><b>친구 초대장</b><small>친구랑 같이 포도판 채우기</small></span></button>
-          <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><span><b>집중 타이머</b><small id="menuFocusSub">할 일 하나에 집중하기</small></span></button>
-          <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="hat"></span><span><b>포동이 꾸미기</b><small id="menuDecoSub">모자 씌워 주기</small></span></button>
-          <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><span><b>포동이 이야기</b><small>처음 이야기 다시 보기</small></span></button>
-          <hr>
-          <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><span><b>홈 화면에 추가</b><small>앱처럼 바로 열기</small></span></button>
-          <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><span><b id="soundLabel">소리 켜짐</b><small>체크할 때 나는 소리</small></span></button>
-          <button class="mi" id="pushBtn" type="button"><span class="ic" data-ic="bell"></span><span><b>포동이 알림</b><small id="menuPushSub">저녁에 살짝 불러 줘요</small></span></button>
-          <button class="mi" id="userBtn" type="button"><span class="ic" data-ic="door"></span><span><b id="userLabel">로그아웃</b><small id="userSub"></small></span></button>
+          <div class="menu-big">
+            <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><b>전시관</b></button>
+            <button class="mi" id="menuFriends" type="button" hidden><span class="ic" data-ic="friends"></span><b>친구 초대</b></button>
+            <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><b>집중 타이머</b><i class="tag" id="menuFocusTag" hidden>집중 중</i></button>
+            <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="hat"></span><b>꾸미기</b><i class="tag" id="menuDecoTag" hidden>새 모자</i></button>
+          </div>
+          <div class="menu-small">
+            <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><b>이야기</b></button>
+            <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><b id="soundLabel">소리</b></button>
+            <button class="mi" id="pushBtn" type="button"><span class="ic" data-ic="bell"></span><b>알림</b></button>
+            <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><b>앱 설치</b></button>
+            <button class="mi" id="userBtn" type="button"><span class="ic" data-ic="door"></span><b id="userLabel">나가기</b></button>
+          </div>
         </div>
       </div>
     </div>
@@ -1003,16 +1016,16 @@ function renderShelf(){
 function renderChrome(){
   $('banner').hidden=!S.sample;
   $('motiveText').textContent=S.motive||'아직 안 적었어요';
-  $('userBtn').hidden=!USER;$('userLabel').textContent=CLOUD.on?'로그아웃':'다른 이름으로 들어가기';$('userSub').textContent=USER?USER+' 님으로 들어와 있어요':'';
+  $('userBtn').hidden=!USER;$('userLabel').textContent='나가기';$('userBtn').setAttribute('aria-label',CLOUD.on?'로그아웃':'다른 이름으로 들어가기');
   $('menuWho').innerHTML=USER?`<b>${esc(USER)}</b> 님의 일기장`:'한알한알 메뉴';
-  const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);$('soundLabel').textContent=S.sound?'소리 켜짐':'소리 꺼짐';
+  const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);$('soundLabel').textContent=S.sound?'소리 켬':'소리 끔';
   applyHats();
   const dg=S.deco||{},fresh=hatOpen()&&!dg.seen;$('decoBtn').innerHTML='포동이 꾸미기'+(fresh?'<span class="new">새 모자</span>':'');
   $('menuDot').hidden=!fresh;
-  $('menuDecoSub').innerHTML=fresh?'새 모자를 받았어요!':hatOpen()?(hatOn()?'모자 쓰는 중':'모자 씌워 주기'):`포도알 ${HAT_NEED}개 채우면 모자를 받아요`;
-  $('menuFocusSub').textContent=FT&&!FT.done?'「'+FT.t+'」 집중하는 중':'할 일 하나에 집중하기';
+  $('menuDecoTag').hidden=!fresh;
+  $('menuFocusTag').hidden=!(FT&&!FT.done);
   $('installBtn').hidden=standalone;
-  $('pushBtn').hidden=!CLOUD.on||!USER;$('menuPushSub').textContent=pushLabel();
+  $('pushBtn').hidden=!CLOUD.on||!USER;{const p=pushPref(),on=!!(p.on&&p.user===USER);$('pushBtn').setAttribute('aria-pressed',on);$('pushBtn').title=pushLabel();}
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
 
@@ -1204,7 +1217,7 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 let userArm=null;
 $('userBtn').onclick=()=>{
-  if(!userArm){$('userLabel').textContent=CLOUD.on?'한 번 더 누르면 로그아웃해요':'한 번 더 누르면 나가요';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
+  if(!userArm){$('userLabel').textContent='한 번 더!';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
   clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
   if(CLOUD.on){pushForget();CLOUD.signOut();}
   FR={me:null,list:[],at:0};
