@@ -85,6 +85,8 @@ grant select on public.buddies, public.friends, public.cheers to authenticated;
 grant insert (user_id, name, day, day_rate, day_ok, grapes, bunch, size, streak, ok_days, updated_at),
       update (name, day, day_rate, day_ok, grapes, bunch, size, streak, ok_days, updated_at)
   on public.buddies to authenticated;
+-- 사이트는 upsert(on_conflict=user_id)로 저장해서 user_id 고치기 권한도 필요해요 (RLS가 본인 것만 허락)
+grant update (user_id) on public.buddies to authenticated;
 
 -- 초대 링크를 연 사람에게 보여 줄 초대한 사람 이름 (로그인 전에도)
 create or replace function public.invite_name(p_code text) returns text

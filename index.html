@@ -1512,12 +1512,13 @@ function inviteMsg(){return `${USER} 님이 한알한알 초대장을 보냈어�
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
   let ok=false;try{ok=document.execCommand('copy');}catch(_){}a.remove();return ok;}}
+async function needCode(){if(FR.me)return true;await loadFriends(true);if(FR.me){$('invCode').textContent=FR.me.code;return true;}toast('초대 코드를 아직 못 받았어요. 잠시 뒤 다시 눌러 주세요');return false;}
 $('invShare').onclick=async()=>{
-  if(!FR.me)return;const url=inviteURL(FR.me.code);
+  if(!await needCode())return;const url=inviteURL(FR.me.code);
   if(navigator.share){try{await navigator.share({title:'한알한알 초대장',text:inviteMsg(),url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   if(await copyText(inviteMsg()+'\n'+url))toast('초대장을 복사했어요. 카톡에 붙여 넣어 보내 주세요');
 };
-$('invCopy').onclick=async()=>{if(!FR.me)return;toast(await copyText(inviteURL(FR.me.code))?'링크를 복사했어요':'복사하지 못했어요');};
+$('invCopy').onclick=async()=>{if(!await needCode())return;toast(await copyText(inviteURL(FR.me.code))?'링크를 복사했어요':'복사하지 못했어요');};
 $('invClose').onclick=()=>{$('inviteOverlay').hidden=true;};
 $('codeForm').addEventListener('submit',async e=>{
   e.preventDefault();const c=$('codeInput').value.trim().toUpperCase();
@@ -1594,6 +1595,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER){loa
     if(c&&/^[A-Z0-9]{4,8}$/.test(c)){lsSet(INV_KEY,c);u.searchParams.delete('invite');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}
   }catch(e){}
 })();
+addEventListener('hanal-expired',e=>{
+  const n=(e.detail&&e.detail.name)||USER;if(!$('loginOverlay').hidden)return;
+  FR={me:null,list:[],at:0};closeMenu();['inviteOverlay','friendOverlay'].forEach(id=>{$(id).hidden=true;});
+  showLogin(n,'로그인이 끝났어요. 비밀번호를 한 번 더 적어 주세요. 포도판은 그대로 있어요.');
+});
 function friendsBoot(){if(!FRIENDS_ON||!USER)return;renderFriends();if(S.sample)return;buddySoon(300);checkCheers();}
 
 function boot(fromLogin){
