@@ -82,6 +82,7 @@ button{cursor:pointer}
 .buddy .podwrap{width:128px}
 .podwrap img{width:100%;height:auto;display:block}
 .podwrap .hat{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.podwrap.alt .hat{display:none}
 .buddy-foot{display:flex;justify-content:flex-end;margin-top:-6px}
 .deco-btn{display:inline-flex;align-items:center;gap:6px}
 .deco-btn .new{background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;text-decoration:none}
@@ -657,7 +658,7 @@ button{cursor:pointer}
         <path d="M74 170 l3 -9 l3 8 M92 166 l2 -7 l3 6 M246 166 l3 -8 l2 7 M264 170 l2 -8 l3 8" stroke="#7FA14A" stroke-width="2"/>
         <g transform="translate(40 150)"><path d="M0 22 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 14 q-8 -2 -9 -8 q7 0 9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#F4A3B4" stroke="#D86C86" stroke-width="1.3"><circle cy="-6" r="4.5"/><circle cx="6" cy="-1" r="4.5"/><circle cx="-6" cy="-1" r="4.5"/><circle cx="4" cy="5" r="4.5"/><circle cx="-4" cy="5" r="4.5"/></g><circle cy="0" r="3.2" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g>
         <g transform="translate(302 152)"><path d="M0 20 V2" stroke="#6E9A3C" stroke-width="2.5"/><path d="M0 12 q8 -2 9 -8 q-7 0 -9 6" fill="#7FB54E" stroke="#5A8A2E" stroke-width="1.2"/><g fill="#C9A6F2" stroke="#8A4FCF" stroke-width="1.3"><circle cy="-5" r="4"/><circle cx="5" cy="-1" r="4"/><circle cx="-5" cy="-1" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/></g><circle r="2.8" fill="#F7CF4D" stroke="#E2A419" stroke-width="1"/></g>
-      </g></svg><img src="podong.webp" alt="포동이"><span class="lb">어서 와!</span></div>
+      </g></svg><img src="podong_wave.webp" alt="손 흔드는 포동이"><span class="lb">어서 와!</span></div>
     <div class="login-form">
       <p class="login-lead" id="loginLead" hidden></p>
       <label for="loginName">이름(별명)을 적어 주세요</label>
@@ -727,7 +728,7 @@ button{cursor:pointer}
     <div class="invite-card">
       <i class="tape" style="left:10%;transform:rotate(-8deg)"></i><i class="tape" style="right:10%;transform:rotate(6deg)"></i>
       <h3 id="invTitle">초대장</h3>
-      <img src="podong.webp" width="360" height="300" alt="포동이">
+      <img src="podong_letter.webp" width="360" height="300" alt="포동이">
       <p id="invText"></p>
       <span class="invite-code" id="invCode">······</span>
     </div>
@@ -895,15 +896,15 @@ function sound(kind){
 }
 
 /* ---------- 포동이 praise ---------- */
-const FACE={smile:'podong.webp',wow:'podong_wow.webp',sleep:'podong_sleep.webp'};
+const FACE={smile:'podong.webp',cheer:'podong_cheer.webp',hug:'podong_hug.webp',sleep:'podong_rest.webp'};
 Object.values(FACE).forEach(src=>{const i=new Image();i.src=src;});
 let faceT=null;
-function face(f){const img=$('buddy').querySelector('img');if(img&&!img.src.endsWith(FACE[f]))img.src=FACE[f];}
+function face(f){const w=$('buddy'),img=w.querySelector('img');w.classList.toggle('alt',f!=='smile');if(img&&!img.src.endsWith(FACE[f]))img.src=FACE[f];}
 const sleepyHour=()=>{const h=new Date().getHours();return h>=23||h<6;};
 function say(text,sub,cheer,mood){
   clearTimeout(faceT);
-  const f=mood||(cheer?'wow':(sleepyHour()?'sleep':'smile'));face(f);
-  if(f==='wow')faceT=setTimeout(()=>face(sleepyHour()?'sleep':'smile'),2600);
+  const f=mood||(cheer?'cheer':(sleepyHour()?'sleep':'smile'));face(f);
+  if(f==='cheer'||f==='hug')faceT=setTimeout(()=>face(sleepyHour()?'sleep':'smile'),2600);
   const b=$('bubble');b.innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');
   b.classList.remove('say');void b.offsetWidth;if(!reduce)b.classList.add('say');
   const bud=$('buddy');bud.classList.remove('hop','cheer');void bud.offsetWidth;if(cheer&&!reduce)bud.classList.add('hop','cheer');
@@ -1022,8 +1023,8 @@ function commit(fn,onNormal){
   if(!before&&after){
     const ci=clusterInfo(),idx=ci.list.indexOf(TODAY);renderAll(idx);sound('grape');
     const st=streak(),nudge=Math.random()<.5?motiveNudge():'';
-    if(ci.pending){say('마지막 포도알까지 채웠어! 한 송이 완성이야!',null,true);setTimeout(showHarvest,reduce?200:1400);}
-    else say(`포도알 꾹! ${ordK(idx+1)} 알이야`,nudge||(st>1?`${st}일 연속으로 지켰어!`:'오늘 목표 달성!'),true);
+    if(ci.pending){say('마지막 포도알까지 채웠어! 한 송이 완성이야!',null,true,'hug');setTimeout(showHarvest,reduce?200:1400);}
+    else say(`포도알 꾹! ${ordK(idx+1)} 알이야`,nudge||(st>1?`${st}일 연속으로 지켰어!`:'오늘 목표 달성!'),true,'hug');
   }else{
     renderAll(-1);
     if(before&&!after){say('어, 포도알이 다시 비었어.','괜찮아, 다시 체크하면 돼',false);}
@@ -1257,7 +1258,7 @@ function openDeco(){S.deco=S.deco||{};if(hatOpen()&&!S.deco.seen){S.deco.seen=tr
 $('decoBtn').onclick=openDeco;
 $('decoClose').onclick=()=>{$('decoOverlay').hidden=true;$('decoBtn').focus({focusVisible:false});};
 $('decoWear').onclick=()=>{if(!hatOpen())return;S.deco=S.deco||{};S.deco.hat=!S.deco.hat;save();renderDeco();renderChrome();sound('tick');
-  say(S.deco.hat?'모자 써 봤어! 어때, 잘 어울려?':'모자는 잠깐 벗어 둘게',null,S.deco.hat);};
+  say(S.deco.hat?'모자 써 봤어! 어때, 잘 어울려?':'모자는 잠깐 벗어 둘게',null,S.deco.hat,'smile');};
 $('decoOverlay').addEventListener('click',e=>{if(e.target===$('decoOverlay'))$('decoClose').click();});
 
 /* ---------- 집중 타이머 ---------- */
@@ -1483,7 +1484,7 @@ function renderFriends(){
   const L=FR.list;
   if(!L.length){
     $('frCount').textContent='';
-    $('frBody').innerHTML=`<div class="fr-empty"><img src="podong.webp" alt=""><p>친구랑 같이 채워요</p><button class="btn" type="button" data-inv="1">초대장 보내기</button></div>`;
+    $('frBody').innerHTML=`<div class="fr-empty"><img src="podong_wave.webp" alt=""><p>친구랑 같이 채워요</p><button class="btn" type="button" data-inv="1">초대장 보내기</button></div>`;
     return;
   }
   const done=L.filter(f=>frState(f)==='ok').length;
