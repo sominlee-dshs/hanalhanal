@@ -563,7 +563,6 @@ button{cursor:pointer}
         <div class="bubble" id="bubble" aria-live="polite"></div>
         <span id="buddy" class="bud podwrap"><img src="podong.webp" width="360" height="300" alt="칭찬해 주는 포도 캐릭터 포동이"></span>
       </div>
-      <div class="buddy-foot"><button class="linkbtn deco-btn" id="decoBtn" type="button">포동이 자라기</button></div>
       <div class="sizes"><span>한 송이 포도알 수</span><span id="sizeSeg" role="group" aria-label="한 송이 포도알 수" style="display:inline-flex;gap:6px"></span></div>
     </div>
 
@@ -1095,7 +1094,7 @@ function renderChrome(){
   $('menuWho').innerHTML=USER?`<b>${esc(USER)}</b> 님의 일기장`:'한알한알 메뉴';
   const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);$('soundLabel').textContent=S.sound?'소리 켬':'소리 끔';
   applyEvo();
-  const ev=evoIdx(),fresh=evoFresh(),tag=S.evo&&S.evo.seen>=0?'자랐어요':'NEW';$('decoBtn').innerHTML='포동이 자라기 <small>'+EVO[ev].n+'</small>'+(fresh?'<span class="new">'+tag+'</span>':'');
+  const fresh=evoFresh(),tag=S.evo&&S.evo.seen>=0?'자랐어요':'NEW';
   $('menuDot').hidden=!fresh;
   $('menuDecoTag').hidden=!fresh;$('menuDecoTag').textContent=tag;
   $('menuFocusTag').hidden=!(FT&&!FT.done);
@@ -1396,8 +1395,7 @@ function openDeco(grew){
   renderDeco(grew===true);$('decoOverlay').hidden=false;$('decoClose').focus({focusVisible:false});
   if(grew===true)sound('harvest');
 }
-$('decoBtn').onclick=()=>openDeco();
-$('decoClose').onclick=()=>{$('decoOverlay').hidden=true;if(evoUp){evoUp=false;say(EVO[evoIdx()].say,null,true);}$('decoBtn').focus({focusVisible:false});};
+$('decoClose').onclick=()=>{$('decoOverlay').hidden=true;if(evoUp){evoUp=false;say(EVO[evoIdx()].say,null,true);}};
 $('decoOverlay').addEventListener('click',e=>{if(e.target===$('decoOverlay'))$('decoClose').click();});
 
 /* ---------- 집중 타이머 ---------- */
