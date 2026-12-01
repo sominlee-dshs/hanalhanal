@@ -981,7 +981,7 @@ function sound(kind){
 }
 
 /* ---------- 포동이 praise ---------- */
-const FACE={smile:'podong.webp',cheer:'podong_cheer.webp',hug:'podong_hug.webp',sleep:'podong_rest.webp',cheerup:'podong_cheerup.webp'};
+const FACE={smile:'podong.webp',cheer:'podong_cheer.webp',hug:'podong_hug.webp',sleep:'podong_rest.webp',cheerup:'podong_cheerup.webp',diary:'podong_diary.webp'};
 Object.values(FACE).forEach(src=>{const i=new Image();i.src=src;});
 let faceT=null;
 let curFace='smile';
@@ -990,7 +990,7 @@ const sleepyHour=()=>{const h=new Date().getHours();return h>=23||h<6;};
 function say(text,sub,cheer,mood){
   clearTimeout(faceT);
   const f=mood||(cheer?'cheer':(sleepyHour()?'sleep':'smile'));face(f);
-  if(f==='cheer'||f==='hug')faceT=setTimeout(()=>face(sleepyHour()?'sleep':'smile'),2600);
+  if(f==='cheer'||f==='hug'||f==='diary')faceT=setTimeout(()=>face(sleepyHour()?'sleep':'smile'),2600);
   const b=$('bubble');b.innerHTML=esc(text)+(sub?`<small>${esc(sub)}</small>`:'');
   b.classList.remove('say');void b.offsetWidth;if(!reduce)b.classList.add('say');
   const bud=$('buddy');bud.classList.remove('hop','cheer');void bud.offsetWidth;if(cheer&&!reduce)bud.classList.add('hop','cheer');
@@ -1186,7 +1186,7 @@ $('goalRange').addEventListener('change',e=>{const v=+e.target.value;if(view<TOD
     ()=>say(`목표를 ${v}%로 정했구나.`,v>=90?'높은 목표! 멋지다':v<=40?'작게 시작하는 것도 좋아':'딱 좋아',false));});
 $('lineInput').addEventListener('input',e=>renderWongo(e.target.value));
 $('lineForm').addEventListener('submit',e=>{e.preventDefault();if(view<TODAY)return;const v=$('lineInput').value.trim();
-  ensureDay(view).line=v;save();renderWongo(v);if(v){say('일기 잘 썼어!','나중에 다시 읽으면 재밌을 거야',true);toast('오늘의 한 줄을 저장했어요');}});
+  ensureDay(view).line=v;save();renderWongo(v);if(v){say('일기 잘 썼어!','나중에 다시 읽으면 재밌을 거야',true,'diary');toast('오늘의 한 줄을 저장했어요');}});
 $('prevDay').onclick=()=>{view=addDays(view,-1);renderDay();renderStrip();};
 $('nextDay').onclick=()=>{view=addDays(view,1);renderDay();renderStrip();};
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.dayb');if(!b)return;view=b.dataset.day;renderDay();renderStrip();});
