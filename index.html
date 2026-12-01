@@ -86,7 +86,12 @@ button{cursor:pointer}
 .deco-btn{display:inline-flex;align-items:center;gap:6px}
 .deco-btn small{color:var(--muted);font-size:15px;text-decoration:none}
 .deco-btn .new{background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;text-decoration:none}
-.bubble{position:relative;flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:20px 20px 20px 4px;padding:8px 14px;font-size:20px;font-weight:700;line-height:1.35;margin-bottom:46px;overflow-wrap:anywhere}
+.bubble{position:relative;flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:20px;padding:8px 14px;font-size:20px;font-weight:700;line-height:1.35;margin-bottom:46px;margin-right:6px;overflow-wrap:anywhere}
+.bubble:empty{visibility:hidden}
+/* 말풍선 꼬리: 포동이 쪽을 가리켜요 */
+.bubble::after,.podpop .pb::after,.gfoot .lb::after,.login-pod .lb::after{content:"";position:absolute;width:14px;height:14px;background:inherit;border:2px solid var(--ink);border-left:0;border-bottom:0}
+.bubble::after,.podpop .pb::after,.gfoot .lb::after{right:-9px;bottom:16px;transform:rotate(45deg) skew(12deg,12deg);border-radius:0 3px 0 0}
+.login-pod .lb::after{left:14px;bottom:-9px;transform:rotate(135deg) skew(12deg,12deg);border-radius:0 3px 0 0}
 .bubble small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
 .bubble.say{animation:say .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes say{0%{transform:scale(.85)}100%{transform:scale(1)}}
@@ -253,7 +258,7 @@ button{cursor:pointer}
 @keyframes lbIn{0%{transform:scale(0) rotate(3deg);opacity:0}100%{transform:scale(1) rotate(3deg);opacity:1}}
 @keyframes lbFloat{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(1deg) translateY(-4px)}}
 @keyframes flSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-.login-pod .lb{position:absolute;z-index:2;right:2px;top:4px;background:#fff;border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:4px 10px;font-size:17px;font-weight:700;white-space:nowrap;transform:rotate(3deg)}
+.login-pod .lb{position:absolute;z-index:2;right:2px;top:4px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:4px 10px;font-size:17px;font-weight:700;white-space:nowrap;transform:rotate(3deg)}
 .login-form{width:100%;background:var(--sheet);border:2px solid var(--pen);padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;box-shadow:6px 8px 0 rgba(62,91,169,.18)}
 .login-form label{font-size:19px;color:var(--pen)}
 .login-form input{font-family:var(--hand);font-size:24px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:4px 2px;outline:none;color:var(--ink)}
@@ -291,7 +296,7 @@ button{cursor:pointer}
 .gslot{border:3px dashed rgba(255,255,255,.75);display:grid;place-items:center;text-align:center;min-height:240px;color:#FFF8EA;font-size:19px;padding:12px}
 .gfoot{justify-self:end;align-self:end;display:flex;align-items:flex-end;gap:6px;margin:8px 0 -14px;position:relative;z-index:1}
 .gfoot img{width:110px;height:auto}
-.gfoot .lb{background:#fff;border:2px solid var(--ink);border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:18px;margin-bottom:56px;max-width:220px}
+.gfoot .lb{position:relative;background:#fff;border:2px solid var(--ink);border-radius:16px;margin-right:6px;padding:6px 12px;font-size:18px;margin-bottom:56px;max-width:220px}
 /* menu */
 .menu-wrap{position:relative}
 .menu-btn{display:inline-flex;align-items:center;gap:7px;position:relative;padding:3px 16px}
@@ -444,7 +449,7 @@ button{cursor:pointer}
 .podpop{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:flex-end;gap:2px;max-width:min(330px,calc(100vw - 20px));transform:translateY(130%);transition:transform .35s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
 .podpop.show{transform:translateY(0)}
 .podpop img{width:104px;height:auto;flex:0 0 auto;order:2;filter:drop-shadow(0 3px 0 rgba(44,44,58,.12))}
-.podpop .pb{order:1;margin-bottom:46px;background:var(--sheet);border:2px solid var(--ink);border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;box-shadow:3px 4px 0 rgba(62,91,169,.15)}
+.podpop .pb{order:1;margin-bottom:46px;background:var(--sheet);border:2px solid var(--ink);position:relative;margin-right:8px;border-radius:16px;padding:6px 12px;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;box-shadow:3px 4px 0 rgba(62,91,169,.15)}
 .podpop .pb small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
