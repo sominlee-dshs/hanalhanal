@@ -358,7 +358,7 @@ button{cursor:pointer}
 .push-modal .pq{font-size:19px;font-weight:700;color:var(--pen);margin-top:2px}
 .push-modal .opts{justify-content:center}
 .push-modal .opts{flex-wrap:nowrap;gap:5px}
-.push-modal .opts button{min-height:40px;font-size:17px;padding:0 9px}
+.push-modal .opts button{min-height:42px;min-width:60px;font-size:19px;padding:0 10px;white-space:nowrap}
 .push-modal .pmsg{min-height:1.4em;font-size:17px;color:var(--muted)}
 .push-modal .pmsg.warn{color:var(--red)}
 .push-modal .ptest{border:0;background:none;color:var(--pen);text-decoration:underline;text-underline-offset:3px;font-size:16px;padding:2px 6px}
@@ -629,7 +629,7 @@ button{cursor:pointer}
     <h2 id="pushTitle">포동이 알림</h2>
     <span class="podwrap"><img src="podong.webp" width="360" height="300" alt="포동이"></span>
     <p>저녁까지 오늘 포도알이 비어 있으면<br>포동이가 살짝 불러 줄게.</p>
-    <div class="pq" id="pushQ">몇 시에 불러 줄까?</div>
+    <div class="pq" id="pushQ">저녁 몇 시에 불러 줄까?</div>
     <div class="opts" id="pushHours" role="group" aria-label="알림 시간"></div>
     <p class="pmsg" id="pushMsg" aria-live="polite"></p>
     <div class="fbtns" style="display:flex;gap:10px;width:100%"><button class="btn ghost" id="pushClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="pushToggle" type="button" style="flex:1">알림 켜기</button></div>
@@ -1288,7 +1288,7 @@ let pushHour=21,pushBusy=false;
 function pushMsg(t,warn){const m=$('pushMsg');m.textContent=t||'';m.classList.toggle('warn',!!warn);}
 function renderPush(){
   const p=pushPref(),on=!!(p.on&&p.user===USER);pushHour=p.hour||pushHour;
-  $('pushHours').innerHTML=PUSH_H.map(h=>`<button type="button" data-h="${h}" aria-pressed="${h===pushHour}">${hourTxt(h)}</button>`).join('');
+  $('pushHours').innerHTML=PUSH_H.map(h=>`<button type="button" data-h="${h}" aria-pressed="${h===pushHour}">${h-12}시</button>`).join('');
   $('pushToggle').textContent=on?'알림 끄기':'알림 켜기';$('pushToggle').classList.toggle('ghost',on);
   $('pushTest').hidden=!on;
   if(!pushOK()||(isIOS&&!standalone)){
