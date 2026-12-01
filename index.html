@@ -369,6 +369,7 @@ button{cursor:pointer}
 .modal label{font-size:19px;font-weight:700}
 .modal .err{color:var(--red);font-size:16px;min-height:1.2em}
 .harvest-card{text-align:center;justify-items:center}
+.harvest-card .stamp{top:auto;right:10px;bottom:10px;width:66px;height:66px;font-size:16px}
 .harvest-card svg.mini{width:130px;height:auto}
 .harv-row{display:flex;align-items:center;justify-content:center;gap:2px}
 .harv-pod{width:150px;height:auto}
@@ -1123,7 +1124,7 @@ function showHarvest(){
   $('harvArt').innerHTML=grapeSVG(S.size,S.size,{cls:'mini',wiggle:!reduce,nums:false});
   $('harvTitle').textContent=ordK(ci.number)+' 송이 수확!';
   $('harvText').textContent='목표를 지킨 하루 '+S.size+'일이 모여 한 송이가 됐어요.'+(S.motive?' '+q(S.motive)+'에 그만큼 가까워졌어요.':'');
-  $('harvOverlay').hidden=false;$('harvBtn').focus();sound('harvest');confetti();
+  $('harvOverlay').hidden=false;$('harvBtn').focus({focusVisible:false});sound('harvest');confetti();
 }
 function confetti(){
   if(reduce)return;const box=$('confetti');
