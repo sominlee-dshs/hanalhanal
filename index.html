@@ -40,7 +40,7 @@ h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:700;text-wrap:balance}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px dashed var(--pen);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:6px}
 .story .btn:focus:not(:focus-visible),#storyNext:focus:not(.kbd){outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -263,7 +263,7 @@ button{cursor:pointer}
 .login-form input:focus{border-bottom-color:var(--grape)}
 .login-form .btn{min-height:52px;font-size:22px}
 .login-form .err{color:var(--red);font-size:17px;min-height:1em}
-.login-note{font-size:16px;color:var(--muted);line-height:1.45}
+.login-note{font-size:16px;color:var(--muted);line-height:1.45;text-wrap:balance}
 .pw-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .pw-row input{width:100%;min-width:0}
 .login-lead{background:var(--note);border-radius:10px;padding:8px 12px;font-size:17px;line-height:1.4}
@@ -890,7 +890,7 @@ button{cursor:pointer}
   <div class="podex-story">
     <img src="podong.webp" width="110" height="92" alt="">
     <h2 id="podexIntroTitle">포동이 도감이 열렸어요!</h2>
-    <p>하루 목표를 지키고 일기를 쓰면 새로운 포동이와 포도 친구들을 만날 수 있어요.</p>
+    <p class="podex-intro-copy"><span>하루 목표를 지키고 일기를 써요.</span><span>포동이와 새 친구들이 도감에 찾아와요.</span></p>
     <div class="podex-actions"><button type="button" id="podexIntroOpen">도감 열기</button><form method="dialog"><button>나중에</button></form></div>
   </div>
 </dialog>
