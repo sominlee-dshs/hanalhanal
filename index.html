@@ -957,22 +957,14 @@ const WEATHER={
   rain:['비','<path d="M10 22 a7 7 0 0 1 2-13 a9 9 0 0 1 17 2 a6 6 0 0 1 1 11Z" fill="#D9DDE8" stroke="#6C7390" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 27l-2 6M21 27l-2 6M29 27l-2 6" stroke="#3E5BA9" stroke-width="2.5" stroke-linecap="round"/>'],
   snow:['눈','<g stroke="#5B8BD0" stroke-width="2.6" stroke-linecap="round"><path d="M20 5v30M7 12l26 16M33 12L7 28"/></g><circle cx="20" cy="20" r="3" fill="#5B8BD0"/>']
 };
-/* auto weather: today's sky from Open-Meteo (no key). Location asked once; Seoul if refused. Never overrides a hand-picked value (d.wm). */
-const GEO_KEY='hanal-geo',SEOUL={lat:37.5665,lon:126.978};
+/* auto weather: today's sky in Daegu from Open-Meteo (no key). Never overrides a hand-picked value (d.wm). */
+const WX_AT={lat:35.87,lon:128.6};
 let wxBusy=false;
 function wxKind(c){if(c==null)return '';if(c<=1)return 'sun';if(c<=48)return 'cloud';if((c>=71&&c<=77)||c===85||c===86)return 'snow';return 'rain';}
-function wxPlace(){return new Promise(res=>{
-  let g=null;try{g=JSON.parse(localStorage.getItem(GEO_KEY)||'null');}catch(e){}
-  if(!('geolocation'in navigator))return res(SEOUL);
-  if(g&&g.no)return res(SEOUL);
-  navigator.geolocation.getCurrentPosition(p=>{const c={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};try{localStorage.setItem(GEO_KEY,JSON.stringify(c));}catch(e){}res(c);},
-    err=>{if(err&&err.code===1){try{localStorage.setItem(GEO_KEY,'{"no":1}');}catch(e){}}res(g&&g.lat!=null?g:SEOUL);},
-    {timeout:10000,maximumAge:3*3600*1000});
-});}
 async function autoWeather(){
   if(wxBusy||!USER)return;const d0=S.days[TODAY];if(d0&&(d0.weather||d0.wm))return;
   wxBusy=true;
-  try{const g=await wxPlace();
+  try{const g=WX_AT;
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=weather_code&timezone=auto`);
     const k=wxKind(((await r.json()).current||{}).weather_code);
     const d=S.days[TODAY];if(!k||(d&&(d.weather||d.wm)))return;
