@@ -399,20 +399,43 @@ button{cursor:pointer}
 .push-modal .pmsg{min-height:1.4em;font-size:17px;color:var(--muted)}
 .push-modal .pmsg.warn{color:var(--red)}
 .push-modal .ptest{border:0;background:none;color:var(--pen);text-decoration:underline;text-underline-offset:3px;font-size:16px;padding:2px 6px}
-.deco-modal .podwrap{width:170px}
-.deco-modal #decoSay{font-size:19px;font-weight:700;color:var(--pen);margin:0}
-.deco-modal .podwrap.grow{animation:grow 1.1s cubic-bezier(.3,1.5,.5,1)}
-@keyframes grow{0%{transform:scale(.4) rotate(-8deg);filter:brightness(2.2)}50%{transform:scale(1.12) rotate(4deg)}100%{transform:none}}
-.evo-row{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border:2px dashed var(--rule);border-radius:16px;padding:10px 6px 8px;background:#FFFDF3}
-.evo-row figure{margin:0;display:grid;justify-items:center;gap:2px;position:relative}
-.evo-row img{width:100%;max-width:58px;height:auto}
-.evo-row figcaption{font-size:13px;line-height:1.15;color:var(--muted);word-break:keep-all}
-.evo-row .now figcaption{color:var(--pen);font-weight:700}
-.evo-row .now::after{content:"";position:absolute;inset:-4px -2px;border:2.5px solid var(--grape);border-radius:12px;transform:rotate(-2deg)}
-.evo-row .lock img{filter:brightness(0);opacity:.13}
-.evo-row .lock figcaption{opacity:.6}
-.evo-next{width:100%;font-size:16px;color:var(--muted);text-align:left}
-.evo-next.wilt{color:var(--red)}
+.evo-card{position:relative;max-width:380px;width:100%;display:grid;justify-items:center;text-align:center;gap:6px;padding:22px 18px 18px 30px;border:2px solid var(--ink);transform:rotate(-1deg);box-shadow:4px 6px 0 rgba(58,46,37,.18);
+  background:linear-gradient(90deg,transparent 18px,rgba(210,64,47,.35) 18px,rgba(210,64,47,.35) 20px,transparent 20px),repeating-linear-gradient(180deg,#FFFDF6 0 31px,#D9E1F0 31px 32px)}
+.evo-card .tape{position:absolute;top:-10px;width:66px;height:20px;background:rgba(246,195,67,.7)}
+.evo-card h2{margin:0;font-size:28px;line-height:1.15;color:var(--pen);word-break:keep-all}
+.evo-top{margin:0;font-size:16px;color:var(--muted)}
+.evo-stage{position:relative;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px;min-height:150px}
+.evo-prev{width:74px;flex:none;opacity:.55;filter:saturate(.7)}
+.evo-prev img{width:100%;height:auto;display:block}
+.evo-arrow{width:40px;flex:none;align-self:center;margin-bottom:-10px}
+.evo-stage .podwrap{width:170px;flex:none}
+.evo-card:not(.grew) .evo-prev,.evo-card:not(.grew) .evo-arrow,.evo-card:not(.grew) .evo-stamp{display:none}
+.evo-spark{position:absolute;inset:-6px 0 0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.evo-card:not(.grew) .evo-spark{display:none}
+.evo-spark path{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+.evo-spark path:nth-child(2){animation-delay:.5s}.evo-spark path:nth-child(3){animation-delay:1s}.evo-spark path:nth-child(4){animation-delay:.25s}
+@keyframes twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.55}}
+.evo-stamp{position:absolute;right:-14px;bottom:-6px;width:62px;height:62px;border:3px solid #D2402F;border-radius:50%;color:#D2402F;font-size:14px;font-weight:700;line-height:1.1;display:grid;place-items:center;transform:rotate(-16deg);background:rgba(255,255,255,.45);opacity:.9}
+.evo-card.grew .evo-stamp{animation:stampin .45s cubic-bezier(.3,1.6,.5,1) 1s backwards}
+@keyframes stampin{0%{transform:scale(2.2) rotate(-16deg);opacity:0}100%{transform:rotate(-16deg);opacity:.9}}
+.evo-stage .podwrap.grow{animation:grow 1s cubic-bezier(.3,1.5,.5,1)}
+@keyframes grow{0%{transform:scale(.45) translateY(20px);opacity:0}60%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
+.evo-say{margin:2px 0 4px;background:var(--note);padding:6px 14px;font-size:18px;line-height:1.35;color:var(--ink);transform:rotate(1.2deg);box-shadow:0 2px 5px rgba(0,0,0,.1);word-break:keep-all}
+.evo-path{position:relative;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding-top:2px}
+.evo-path::before{content:"";position:absolute;left:10%;right:10%;top:24px;border-top:2.5px dashed #B9A88E}
+.evo-path figure{position:relative;margin:0;display:grid;justify-items:center;gap:1px}
+.evo-path .dot{width:48px;height:40px;display:grid;place-items:center}
+.evo-path img{width:48px;height:auto;display:block}
+.evo-path .later .dot::before{content:"?";width:30px;height:30px;border:2.5px dashed #B9A88E;border-radius:50%;background:#FFFDF6;display:grid;place-items:center;color:#B9A88E;font-size:17px;font-weight:700}
+.evo-path figcaption{font-size:13px;line-height:1.15;color:var(--muted);min-height:1.15em;word-break:keep-all}
+.evo-path .now .dot{position:relative;margin-bottom:6px}
+.evo-path .now .dot::after{content:"";position:absolute;left:50%;bottom:-6px;width:40px;height:9px;margin-left:-20px;border-bottom:3px solid var(--red);border-radius:0 0 50% 50%;transform:rotate(-3deg)}
+.evo-path .now figcaption{color:var(--pen);font-weight:700}
+.evo-path .next figcaption{color:var(--red)}
+.evo-next{margin:0;font-size:16px;color:var(--pen)}
+.evo-next:empty{display:none}
+.evo-ok{margin-top:4px;min-height:46px;padding:0 34px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:20px;font-weight:700;color:var(--ink);box-shadow:2px 3px 0 rgba(58,46,37,.18)}
+.evo-ok:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(58,46,37,.18)}
 .deco-prog{height:10px;border-radius:999px;background:var(--rule-soft);overflow:hidden;margin-top:6px}
 .deco-prog i{display:block;height:100%;background:var(--grape);border-radius:999px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:18px;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
@@ -757,13 +780,23 @@ button{cursor:pointer}
   </div>
 </div>
 <div class="overlay" id="decoOverlay" hidden>
-  <div class="modal deco-modal" role="dialog" aria-modal="true" aria-labelledby="decoTitle">
+  <div class="evo-card" id="evoCard" role="dialog" aria-modal="true" aria-labelledby="decoTitle">
+    <i class="tape" style="left:14%;transform:rotate(-7deg)"></i><i class="tape" style="right:14%;transform:rotate(5deg)"></i>
+    <p class="evo-top" id="evoTop"></p>
     <h2 id="decoTitle">포동이 자라기</h2>
-    <span class="podwrap" id="decoPod"><img src="podong.webp" width="360" height="300" alt="포동이"></span>
-    <p id="decoSay"></p>
-    <div class="evo-row" id="decoItem"></div>
+    <div class="evo-stage">
+      <span class="evo-prev"><img id="evoPrev" src="podong_seed.svg" width="360" height="300" alt=""></span>
+      <svg class="evo-arrow" viewBox="0 0 60 30" aria-hidden="true"><g filter="url(#wobble)"><path d="M4 16 q20 -8 44 -1 M36 6 L50 15 L37 24" stroke="#2F4A7A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <span class="podwrap" id="decoPod"><img src="podong.webp" width="360" height="300" alt="포동이"></span>
+      <svg class="evo-spark" viewBox="0 0 340 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g filter="url(#wobble)" fill="#FFD75E" stroke="#E8963A" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M118 30 q3 12 13 14 q-10 3 -13 14 q-3 -11 -13 -14 q10 -2 13 -14 z"/><path d="M262 20 q2 9 10 11 q-8 2 -10 11 q-2 -9 -10 -11 q8 -2 10 -11 z"/>
+        <path d="M280 96 q2 8 9 10 q-7 2 -9 10 q-2 -8 -9 -10 q7 -2 9 -10 z"/><path d="M98 92 q2 7 8 8 q-6 2 -8 8 q-2 -6 -8 -8 q6 -1 8 -8 z"/></g></svg>
+      <span class="evo-stamp">참 잘<br>했어요</span>
+    </div>
+    <p class="evo-say" id="decoSay"></p>
+    <div class="evo-path" id="decoItem"></div>
     <p class="evo-next" id="evoNext"></p>
-    <button class="btn" id="decoClose" type="button" style="width:100%">좋아!</button>
+    <button class="evo-ok" id="decoClose" type="button">고마워!</button>
   </div>
 </div>
 <div class="overlay" id="inviteOverlay" hidden>
@@ -1292,8 +1325,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('decoOv
    사흘 넘게 포도알을 못 채우면 시들시들해지고, 오늘 포도알을 채우면 다시 기운이 나요. (단계가 내려가지는 않아요) */
 const EVO=[
   {k:'seed',  n:'포도씨',     need:0, img:'podong_seed.svg',  say:'나 아직 포도씨야. 포도알 모아 주면 싹이 날 거야!'},
-  {k:'sprout',n:'새싹',       need:3, img:'podong_sprout.svg',say:'싹이 났어! 조금만 더 크면 포동이가 돼'},
-  {k:'green', n:'초록 포동이',need:7, img:'podong_green.webp',say:'아직 덜 익은 초록 포동이야. 햇볕 쬐는 중!'},
+  {k:'sprout',n:'새싹',       need:3, img:'podong_sprout.svg',say:'조금만 더 크면 포동이가 될 거야!'},
+  {k:'green', n:'초록 포동이',need:7, img:'podong_green.webp',say:'아직 덜 익었어. 햇볕 쬐는 중!'},
   {k:'purple',n:'보라 포동이',need:15,img:'podong.webp',      say:'보라색으로 잘 익었어! 다 네 덕분이야'},
   {k:'king',  n:'왕관 포동이',need:30,img:'podong.webp',      say:'포도송이 왕관을 받았어! 우리 진짜 대단하다'}];
 const WILT_DAYS=3;
@@ -1336,21 +1369,26 @@ function evoNote(){
   if(n>S.evo.stage){S.evo.stage=n;S.evo.at=TODAY;evoUp=true;}
 }
 const evoFresh=()=>!S.sample&&(!S.evo||S.evo.seen<S.evo.stage);
+const EVO_GREW=['','싹이 났어요!','초록 포동이가 됐어요!','보라색으로 익었어요!','왕관을 받았어요!'];
+const stageImg=i=>EVO[i].k==='green'?'podong_green.webp':EVO[i].img;
 function renderDeco(grew){
-  const i=evoIdx(),n=evoCount(),w=$('decoPod'),img=w.querySelector('img'),wl=wilted();
-  img.src=EVO[i].k==='green'?'podong_green.webp':EVO[i].img;img.alt=EVO[i].n;dressPod(w,i,wl);
+  const i=evoIdx(),n=evoCount(),w=$('decoPod'),img=w.querySelector('img'),wl=wilted(),nx=EVO[i+1];
+  grew=grew&&i>0;$('evoCard').classList.toggle('grew',!!grew);
+  img.src=stageImg(i);img.alt=EVO[i].n;dressPod(w,i,wl&&!grew);
+  if(grew)$('evoPrev').src=stageImg(i-1);
   w.classList.remove('grow');void w.offsetWidth;if(grew&&!reduce)w.classList.add('grow');
-  $('decoTitle').textContent=grew?'포동이가 자랐어요!':'포동이 자라기';
-  $('decoSay').textContent=wl?'며칠 쉬어서 시들었어... 오늘 포도알 하나만 채워 줘':EVO[i].say;
-  $('decoItem').innerHTML=EVO.map((e,j)=>`<figure class="${j===i?'now':j>i?'lock':''}"><img src="${e.img}" width="360" height="300" alt="">`+
-    `<figcaption>${j>i?'?':e.n}</figcaption></figure>`).join('');
-  const nx=EVO[i+1],ne=$('evoNext');ne.classList.toggle('wilt',wl);
-  ne.innerHTML=nx?`다음 단계까지 포도알 <b>${Math.max(1,nx.need-n)}개</b> 더! <span style="white-space:nowrap">(지금 ${n}개)</span>`:'끝까지 다 자랐어요. 정말 멋져요!';
+  const d=new Date();$('evoTop').textContent=grew?`${d.getMonth()+1}월 ${d.getDate()}일`:'포동이 자라기';
+  $('decoTitle').textContent=grew?EVO_GREW[i]:EVO[i].n;
+  $('decoSay').textContent=wl&&!grew?'며칠 쉬어서 시들었어... 오늘 포도알 하나만 채워 줘':EVO[i].say;
+  $('decoItem').innerHTML=EVO.map((e,j)=>`<figure class="${j===i?'now':j>i?'later':''}${j===i+1?' next':''}"><span class="dot">${j<=i?`<img src="${stageImg(j)}" width="360" height="300" alt="">`:''}</span>`+
+    `<figcaption>${j===i?e.n:j===i+1?Math.max(1,e.need-n)+'알 더':''}</figcaption></figure>`).join('');
+  $('evoNext').textContent=nx?'':'끝까지 다 자랐어요!';
+  $('decoClose').textContent=grew?'고마워!':'닫기';
 }
 function openDeco(grew){
   if(!S.sample){S.evo=S.evo||{stage:evoIdx(),seen:-1};if(S.evo.seen<S.evo.stage){S.evo.seen=S.evo.stage;save();renderChrome();}}
   renderDeco(grew===true);$('decoOverlay').hidden=false;$('decoClose').focus({focusVisible:false});
-  if(grew===true){sound('harvest');if(!reduce)confetti();}
+  if(grew===true)sound('harvest');
 }
 $('decoBtn').onclick=()=>openDeco();
 $('decoClose').onclick=()=>{$('decoOverlay').hidden=true;if(evoUp){evoUp=false;say(EVO[evoIdx()].say,null,true);}$('decoBtn').focus({focusVisible:false});};
