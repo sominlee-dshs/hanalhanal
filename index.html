@@ -8,6 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="한알한알">
+<meta name="description" content="하루를 지키면 포도알이 하나. 친구랑 같이 포도판을 채워요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="한알한알">
+<meta property="og:title" content="한알한알 초대장 · 같이 포도판 채우자!">
+<meta property="og:description" content="하루를 지키면 포도알이 하나. 친구랑 같이 채워요.">
+<meta property="og:image" content="https://hanalhanal.vercel.app/og-invite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -368,6 +377,46 @@ button{cursor:pointer}
 .confetti i{position:absolute;top:-20px;border-radius:50%;background:var(--grape);border:2px solid var(--grape-deep)}
 .confetti i.leaf{border-radius:0 80% 0 80%;background:var(--leaf);border-color:var(--leaf-deep)}
 @media (prefers-reduced-motion: reduce){.gi.pop,.cluster.sway,.cluster.wiggle .gi,.bud.hop,.bud.cheer,.bubble.say{animation:none}.chk .tick{transition:none}}
+/* ---------- 친구 ---------- */
+#codeErr:empty{display:none}
+.fr-card{padding:10px 14px 8px}
+.fr-card .sect-h{margin-bottom:6px}
+.fr-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.fr{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:2px solid var(--rule-soft);background:#FFFDF3;border-radius:999px;padding:3px 12px 3px 5px;text-align:left}
+.fr:hover{border-color:var(--grape-light)}
+.fr svg{width:32px;height:32px;overflow:visible;flex:none}
+.fr b{font-size:18px;font-weight:700;line-height:1.1;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr small{font-size:14px;color:var(--muted);line-height:1.1;white-space:nowrap}
+.fr.ok{border-color:var(--grape-light)}
+.fr.ok small{color:var(--grape);font-weight:700}
+.fr.add{border-style:dashed;border-color:var(--rule);color:var(--pen);background:none;padding:3px 14px}
+.fr.add .plus{font-size:22px;line-height:1}
+.fr-empty{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fr-empty img{width:48px;height:auto}
+.fr-empty p{flex:1 1 140px;font-size:18px;color:var(--muted)}
+.fr-empty .btn{font-size:18px}
+.invite-card{position:relative;background:#FFFDF6;border:3px solid var(--red);padding:16px 14px 14px;transform:rotate(-1.2deg);box-shadow:0 4px 10px rgba(58,46,37,.15);display:grid;justify-items:center;text-align:center;gap:4px}
+.invite-card .tape{position:absolute;top:-10px;width:62px;height:18px;background:rgba(246,195,67,.7)}
+.invite-card h3{font-size:30px;color:var(--red);line-height:1;letter-spacing:2px}
+.invite-card img{width:140px;height:auto}
+.invite-card p{font-size:19px;color:var(--ink);line-height:1.35}
+.invite-code{font-size:32px;font-weight:700;color:var(--pen);letter-spacing:6px;border:2px dashed var(--pen);border-radius:12px;padding:0 12px;font-variant-numeric:tabular-nums;background:var(--sheet)}
+.inv-btns{display:flex;gap:10px;flex-wrap:wrap}
+.inv-btns .btn{flex:1 1 140px;min-height:50px}
+.code-form{display:flex;gap:8px;align-items:center;border-top:2px dashed var(--rule-soft);padding-top:12px}
+.code-form label{font-size:17px!important;font-weight:400!important;color:var(--muted);white-space:nowrap}
+.code-form input{flex:1;min-width:0;font-family:var(--hand);font-size:22px;letter-spacing:3px;text-transform:uppercase;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:2px;outline:none}
+.code-form .btn{padding:2px 14px;font-size:18px}
+.fd-head{display:flex;align-items:center;gap:12px}
+.fd-head svg{width:56px;height:56px;flex:none}
+.fd-head h2{font-size:28px}
+.fd-head p{font-size:17px}
+.fd-stats{display:flex;gap:8px;flex-wrap:wrap}
+.fd-stats span{background:var(--note);padding:2px 10px;font-size:17px;transform:rotate(-1deg)}
+.fd-ours{border:2px dashed var(--grape-light);border-radius:16px;padding:10px 12px;display:grid;justify-items:center;gap:2px;text-align:center;background:#FFFDF3}
+.fd-ours b{font-size:20px;color:var(--grape-deep)}
+.fd-ours svg{width:150px;height:auto}
+.fd-ours small{font-size:16px;color:var(--muted)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -403,6 +452,7 @@ button{cursor:pointer}
         <div class="menu" id="menuPanel" hidden>
           <div class="menu-who" id="menuWho"></div>
           <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><span><b>포도판 전시관</b><small>다 채운 포도판 모아 보기</small></span></button>
+          <button class="mi" id="menuFriends" type="button" hidden><span class="ic" data-ic="friends"></span><span><b>친구 초대장</b><small>친구랑 같이 포도판 채우기</small></span></button>
           <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><span><b>집중 타이머</b><small id="menuFocusSub">할 일 하나에 집중하기</small></span></button>
           <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="hat"></span><span><b>포동이 꾸미기</b><small id="menuDecoSub">모자 씌워 주기</small></span></button>
           <button class="mi" id="storyBtn" type="button"><span class="ic" data-ic="book"></span><span><b>포동이 이야기</b><small>처음 이야기 다시 보기</small></span></button>
@@ -419,6 +469,11 @@ button{cursor:pointer}
     <span><b>예시 일기장이에요.</b> 오늘 할 일 하나만 더 체크해 보세요. 포도알이 채워져요.</span>
     <button class="btn ghost" id="clearSample" type="button">내 일기장 새로 만들기</button>
   </div>
+
+  <section class="card fr-card" id="friendCard" aria-labelledby="frTitle" hidden>
+    <div class="sect-h"><h3 id="frTitle">친구들</h3><span id="frCount"></span></div>
+    <div id="frBody"></div>
+  </section>
 
   <section class="main">
     <div class="field" aria-labelledby="clusterTitle">
@@ -641,6 +696,34 @@ button{cursor:pointer}
     <div class="fbtns" style="display:flex;gap:10px;width:100%"><button class="btn ghost" id="decoClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="decoWear" type="button" style="flex:1"></button></div>
   </div>
 </div>
+<div class="overlay" id="inviteOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+    <div class="invite-card">
+      <i class="tape" style="left:10%;transform:rotate(-8deg)"></i><i class="tape" style="right:10%;transform:rotate(6deg)"></i>
+      <h3 id="invTitle">초대장</h3>
+      <img src="podong.webp" width="360" height="300" alt="포동이">
+      <p id="invText"></p>
+      <span class="invite-code" id="invCode">······</span>
+    </div>
+    <div class="inv-btns"><button class="btn" id="invShare" type="button">초대장 보내기</button><button class="btn ghost" id="invCopy" type="button">링크 복사</button></div>
+    <form class="code-form" id="codeForm" autocomplete="off">
+      <label for="codeInput">친구 코드</label>
+      <input id="codeInput" maxlength="8" placeholder="ABC234" autocapitalize="characters" spellcheck="false">
+      <button class="btn ghost" type="submit">친구 맺기</button>
+    </form>
+    <span class="err" id="codeErr" role="alert"></span>
+    <button class="btn ghost" id="invClose" type="button">닫기</button>
+  </div>
+</div>
+<div class="overlay" id="friendOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fdName">
+    <div class="fd-head"><span id="fdIcon"></span><div><h2 id="fdName"></h2><p id="fdToday"></p></div></div>
+    <div class="fd-stats" id="fdStats"></div>
+    <div class="fd-ours" id="fdOurs"></div>
+    <div class="inv-btns"><button class="btn ghost" id="fdClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="fdCheer" type="button">응원 보내기</button></div>
+    <button class="linkbtn" id="fdRemove" type="button" style="justify-self:end;font-size:15px">친구 끊기</button>
+  </div>
+</div>
 <div class="menu-scrim" id="menuScrim" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
@@ -690,7 +773,7 @@ function sample(){
 function blank(sound){return {v:2,size:15,goal:70,sound:sound!==false,sample:false,acked:0,motive:'',days:{},longs:[]};}
 let firstVisit=true;
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)firstVisit=false;if(o&&o.days&&(o.v===1||o.v===2)){o.v=2;if(typeof o.motive!=='string')o.motive=o.sample?'매일 조금씩 나아지는 내가 되기':'';return o;}}catch(e){}return sample();}
-function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(USER)CLOUD.changed(USER);}
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(USER)CLOUD.changed(USER);if(typeof buddySoon==='function')buddySoon();}
 
 let S=load(); let view=TODAY;
 const standalone=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -901,7 +984,7 @@ function renderChrome(){
   $('menuFocusSub').textContent=FT&&!FT.done?'「'+FT.t+'」 집중하는 중':'할 일 하나에 집중하기';
   $('installBtn').hidden=standalone;
 }
-function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();}
+function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
 
 /* ---------- actions ---------- */
 let toastT;
@@ -1094,6 +1177,7 @@ $('userBtn').onclick=()=>{
   if(!userArm){$('userLabel').textContent=CLOUD.on?'한 번 더 누르면 로그아웃해요':'한 번 더 누르면 나가요';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
   clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
   if(CLOUD.on)CLOUD.signOut();
+  FR={me:null,list:[],at:0};
   closeMenu();USER='';showLogin();};
 /* gallery */
 function renderGallery(){
@@ -1235,6 +1319,7 @@ $('installBtn').onclick=async()=>{closeMenu();
 
 /* ---------- 메뉴 ---------- */
 const ICONS={
+  friends:'<circle cx="10" cy="15" r="6" fill="#8A4FCF" stroke="#4E2390" stroke-width="2"/><circle cx="19" cy="15" r="6" fill="#C9A6F2" stroke="#4E2390" stroke-width="2"/><path d="M12 6 q2-4 6-3" stroke="#5DAE48" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M8 23 q6 3 13 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
   gallery:'<rect x="4" y="6" width="20" height="17" rx="2" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M14 2 l-4 4 M14 2 l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="3" fill="#8A4FCF"/><circle cx="17" cy="15" r="3" fill="#8A4FCF"/><circle cx="14.5" cy="19" r="3" fill="#8A4FCF"/>',
   clock:'<circle cx="14" cy="15" r="10" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M14 9 v6 l4 3" stroke="#C9362B" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M10.5 2.5 h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   hat:'<path d="M8 17 q1-11 6-11 q6 0 7 11 z" fill="#F6C343" stroke="#8A5A12" stroke-width="2"/><path d="M8.5 14 q6-2 12 0 l.3 2.4 q-6-1.6-12.6 0 z" fill="#E5484D"/><path d="M3 19 q11-4.5 22 0 q.5 2-1 2.5 q-10-3.4-20 0 q-1.5-.5-1-2.5 z" fill="#FFD75E" stroke="#8A5A12" stroke-width="2"/>',
@@ -1259,8 +1344,161 @@ $('menuFocus').onclick=()=>{
   openFocus(t);};
 
 
+/* ---------- 친구 ---------- */
+var FRIENDS_ON=!!(CLOUD.on&&CLOUD.friends);
+var INV_KEY='hanal-invite';
+var FR={me:null,list:[],at:0};var frBusy=null,buddyT=null,frSel=null,frArm=null;
+const inviteURL=code=>location.origin+'/?invite='+encodeURIComponent(code);
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}
+/* 친구에게 보여 줄 요약: 포도 진행만 (할 일·일기 내용은 안 보내요) */
+function buddySum(){
+  const L=successList();
+  return {day:TODAY,day_rate:Math.min(100,rate(TODAY)),day_ok:ok(TODAY),grapes:L.length,bunch:S.acked||0,size:S.size,streak:streak(),ok_days:L.slice(-200)};
+}
+function buddySoon(ms){
+  if(!FRIENDS_ON||!USER||S.sample)return;
+  clearTimeout(buddyT);buddyT=setTimeout(()=>{CLOUD.pushBuddy(buddySum()).then(()=>{if(!FR.at||lsGet(INV_KEY)){const first=!FR.at;loadFriends(true).then(acceptInvite);if(first)checkCheers();}}).catch(()=>{});},ms||2000);
+}
+function miniGrape(state){
+  const fill=state==='ok'?'#8A4FCF':state==='half'?'#C9A6F2':'none',stroke=state==='none'?'#9D9DAE':'#4E2390';
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#crayon)"><path d="M20 7 C19 4 22 2 21 0" stroke="#7A4A28" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21 5 C25 0 32 1 34 5 C30 9 24 9 21 5Z" fill="#5DAE48"/>
+  <circle cx="20" cy="23" r="14" fill="${fill}" stroke="${stroke}" stroke-width="2.4"${state==='none'?' stroke-dasharray="5 4"':''}/>${state==='ok'?'<path d="M11 19 q4-6 10-4" stroke="#C9A6F2" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="15" cy="23" r="1.6" fill="#1E1530"/><circle cx="25" cy="23" r="1.6" fill="#1E1530"/><path d="M17 27 q3 3 6 0" stroke="#1E1530" stroke-width="1.6" fill="none" stroke-linecap="round"/>':''}</g></svg>`;
+}
+function frState(f){if(f.day!==TODAY)return 'none';return f.day_ok?'ok':f.day_rate>0?'half':'none';}
+const frLabel={ok:'채웠어요',half:'하는 중',none:'아직'};
+const yesterday=()=>addDays(TODAY,-1);
+const frStreak=f=>f.day===TODAY||(f.day===yesterday()&&!f.day_ok)||f.day===yesterday()?f.streak:0;
+function together(f){
+  const since=f.since?ymd(new Date(f.since)):TODAY,mine=new Set(successList());
+  return (f.ok_days||[]).filter(d=>d>=since&&mine.has(d)).length;
+}
+function renderFriends(){
+  const card=$('friendCard'),show=FRIENDS_ON&&!!USER&&!S.sample;
+  card.hidden=!show;$('menuFriends').hidden=!show;if(!show)return;
+  const L=FR.list;
+  if(!L.length){
+    $('frCount').textContent='';
+    $('frBody').innerHTML=`<div class="fr-empty"><img src="podong.webp" alt=""><p>친구랑 같이 채워요</p><button class="btn" type="button" data-inv="1">초대장 보내기</button></div>`;
+    return;
+  }
+  const done=L.filter(f=>frState(f)==='ok').length;
+  $('frCount').textContent=`오늘 ${L.length}명 중 ${done}명 채웠어요`;
+  $('frBody').innerHTML=`<div class="fr-row">${L.map((f,i)=>{const st=frState(f);return `<button class="fr ${st}" type="button" data-fr="${i}" aria-label="${esc(f.name)}, 오늘 ${frLabel[st]}">${miniGrape(st)}<span><b>${esc(f.name)}</b><br><small>${frLabel[st]}</small></span></button>`;}).join('')}<button class="fr add" type="button" data-inv="1"><span class="plus" aria-hidden="true">+</span><b>초대</b></button></div>`;
+}
+async function loadFriends(force){
+  if(!FRIENDS_ON||!USER||S.sample)return;
+  if(!force&&Date.now()-FR.at<60000)return;
+  if(frBusy)return frBusy;
+  frBusy=(async()=>{
+    try{
+      if(!FR.me)await CLOUD.pushBuddy(buddySum());
+      const r=await CLOUD.friends();FR={me:r.me,list:r.list,at:Date.now()};
+      if(!FR.me){await CLOUD.pushBuddy(buddySum());const r2=await CLOUD.friends();FR.me=r2.me;}
+      renderFriends();
+    }catch(e){try{console.warn('[한알한알] 친구 불러오기 실패',e&&e.message);}catch(_){}}
+    finally{frBusy=null;}
+  })();
+  return frBusy;
+}
+/* 초대장 */
+async function openInvite(){
+  closeMenu();$('codeErr').textContent='';$('codeInput').value='';
+  $('invText').innerHTML=`<b>${esc(USER)}</b> 님이 같이 포도판 채우재요!`;
+  $('invCode').textContent=FR.me?FR.me.code:'······';
+  $('inviteOverlay').hidden=false;$('invClose').focus({focusVisible:false});
+  if(!FR.me){await loadFriends(true);$('invCode').textContent=FR.me?FR.me.code:'다시 열어 주세요';}
+}
+function inviteMsg(){return `${USER} 님이 한알한알 초대장을 보냈어요! 하루를 지키면 포도알이 하나, 같이 포도판 채워요 🍇`;}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){
+  const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(_){}a.remove();return ok;}}
+$('invShare').onclick=async()=>{
+  if(!FR.me)return;const url=inviteURL(FR.me.code);
+  if(navigator.share){try{await navigator.share({title:'한알한알 초대장',text:inviteMsg(),url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  if(await copyText(inviteMsg()+'\n'+url))toast('초대장을 복사했어요. 카톡에 붙여 넣어 보내 주세요');
+};
+$('invCopy').onclick=async()=>{if(!FR.me)return;toast(await copyText(inviteURL(FR.me.code))?'링크를 복사했어요':'복사하지 못했어요');};
+$('invClose').onclick=()=>{$('inviteOverlay').hidden=true;};
+$('codeForm').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('codeInput').value.trim().toUpperCase();
+  if(c.length<4){$('codeErr').textContent='친구에게 받은 코드를 적어 주세요.';return;}
+  const r=await joinCode(c);
+  if(r===true){$('inviteOverlay').hidden=true;}
+  else $('codeErr').textContent=r;
+});
+/* 코드로 친구 맺기. 성공하면 true, 아니면 보여 줄 말 */
+async function joinCode(code){
+  try{
+    if(!FR.me)await CLOUD.pushBuddy(buddySum());
+    const r=await CLOUD.addFriend(code);
+    if(!r||!r.ok)return {not_found:'그런 코드가 없어요. 다시 확인해 주세요.',self:'내 코드예요! 친구에게 보내 주세요.',full:'친구는 50명까지 맺을 수 있어요.'}[r&&r.reason]||'잠시 뒤 다시 해 주세요.';
+    await loadFriends(true);
+    if(r.already)toast(`${r.name} 님과는 이미 친구예요`);
+    else{say(`${r.name}랑 친구가 됐어!`,'같이 포도판 채우자',true);toast(`${r.name} 님과 친구가 됐어요`);}
+    return true;
+  }catch(e){return '인터넷 연결을 확인하고 다시 해 주세요.';}
+}
+/* 초대 링크로 들어온 경우 */
+async function acceptInvite(){
+  const c=lsGet(INV_KEY);if(!c||!FRIENDS_ON||!USER||S.sample)return;
+  lsSet(INV_KEY,null);
+  const r=await joinCode(c);
+  if(r!==true&&!/내 코드/.test(r))toast(r);
+}
+/* 친구 자세히 */
+function openFriend(i){
+  const f=FR.list[i];if(!f)return;frSel=f;
+  const st=frState(f),n=together(f),sz=15;
+  $('fdIcon').innerHTML=miniGrape(st);$('fdName').textContent=f.name;
+  $('fdToday').textContent=st==='ok'?'오늘 포도알을 채웠어요!':st==='half'?`오늘 ${f.day_rate}% 하는 중이에요`:'오늘은 아직이에요';
+  const sk=frStreak(f);
+  $('fdStats').innerHTML=`<span>포도알 ${f.grapes}개</span>${f.bunch?`<span>${f.bunch}송이 수확</span>`:''}${sk>1?`<span>${sk}일 연속</span>`:''}`;
+  $('fdOurs').innerHTML=`<b>우리 포도송이</b>${grapeSVG(sz,n%sz||(n?sz:0),{faces:true,nums:false})}<small>${n?`둘 다 채운 날 ${n}일`:'둘 다 채운 날마다 한 알씩 차요'}${n>=sz?` · ${Math.floor(n/sz)}송이 완성!`:''}</small>`;
+  $('fdCheer').disabled=false;$('fdCheer').textContent='응원 보내기';
+  $('fdRemove').textContent='친구 끊기';clearTimeout(frArm);frArm=null;
+  $('friendOverlay').hidden=false;$('fdClose').focus({focusVisible:false});
+}
+$('fdClose').onclick=()=>{$('friendOverlay').hidden=true;};
+$('fdCheer').onclick=async()=>{
+  if(!frSel)return;const b=$('fdCheer');b.disabled=true;
+  try{const r=await CLOUD.cheer(frSel.user_id);
+    if(r&&r.ok){b.textContent='응원 보냈어요!';sound('grape');toast(`${frSel.name} 님에게 포동이 응원을 보냈어요`);}
+    else{b.textContent='오늘은 벌써 보냈어요';}
+  }catch(e){b.disabled=false;toast('인터넷 연결을 확인해 주세요');}
+};
+$('fdRemove').onclick=async()=>{
+  if(!frSel)return;
+  if(!frArm){$('fdRemove').textContent='한 번 더 누르면 친구를 끊어요';frArm=setTimeout(()=>{frArm=null;$('fdRemove').textContent='친구 끊기';},3000);return;}
+  clearTimeout(frArm);frArm=null;
+  try{await CLOUD.removeFriend(frSel.user_id);$('friendOverlay').hidden=true;await loadFriends(true);}catch(e){toast('인터넷 연결을 확인해 주세요');}
+};
+$('friendCard').addEventListener('click',e=>{
+  const a=e.target.closest('[data-fr]');if(a){openFriend(+a.dataset.fr);return;}
+  if(e.target.closest('[data-inv]'))openInvite();
+});
+$('menuFriends').onclick=openInvite;
+['inviteOverlay','friendOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).hidden=true;}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;['inviteOverlay','friendOverlay'].forEach(id=>{$(id).hidden=true;});});
+/* 친구가 보낸 응원 */
+async function checkCheers(){
+  if(!FRIENDS_ON||!USER||S.sample)return;
+  try{const names=await CLOUD.takeCheers();
+    if(names&&names.length){const who=names.length>2?`${names[0]} 님 외 ${names.length-1}명`:names.join(', ')+' 님';
+      setTimeout(()=>{say(`${who}이 응원을 보냈어!`,'오늘도 한 알 채워 보자',true);toast(`${who}이 응원을 보냈어요 🍇`);},1200);}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER){loadFriends(false);checkCheers();}});
+/* 주소에 ?invite=코드 가 있으면 기억해 두고 주소는 깨끗하게 */
+(function(){
+  try{const u=new URL(location.href),c=(u.searchParams.get('invite')||'').trim().toUpperCase();
+    if(c&&/^[A-Z0-9]{4,8}$/.test(c)){lsSet(INV_KEY,c);u.searchParams.delete('invite');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}
+  }catch(e){}
+})();
+function friendsBoot(){if(!FRIENDS_ON||!USER)return;renderFriends();if(S.sample)return;buddySoon(300);checkCheers();}
+
 function boot(fromLogin){
-  renderAll(-1);greet();if(USER)CLOUD.changed(USER);resumeFocus();
+  renderAll(-1);greet();if(USER)CLOUD.changed(USER);resumeFocus();friendsBoot();
   if(fromLogin&&!firstVisit)say(`${USER}, 다시 왔구나!`,S.motive?`${q(S.motive)} 계속 같이 하자`:null,true);
   if(firstVisit&&!storySeen()) openStory();
   else if(!S.sample&&!S.motive) openStart('new');
@@ -1277,6 +1515,8 @@ if(CLOUD.on){
   }else{
     const old=USER;USER='';renderAll(-1);
     showLogin(old,old&&localOf(old)?`${old} 님, 이제 비밀번호로 로그인해요. 비밀번호를 정하면 지금까지의 포도판이 그대로 옮겨지고, 다른 기기에서도 볼 수 있어요.`:'');
+    const ic=lsGet(INV_KEY);
+    if(ic&&!(old&&localOf(old)))CLOUD.inviteName(ic).then(n=>{if(n&&!$('loginOverlay').hidden){$('loginLead').hidden=false;$('loginLead').textContent=`${n} 님이 초대했어요! 들어오면 바로 친구가 돼요.`;}});
   }
 }else if(USER) boot(false); else {renderAll(-1);showLogin();}
 })();
