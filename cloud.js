@@ -201,10 +201,11 @@
   const removeFriend = id => rpc('remove_friend', { p_friend: id });
   const cheer = id => rpc('send_cheer', { p_to: id });
   const takeCheers = () => rpc('take_cheers');
+  const takeInvites = () => rpc('take_invites');
   const myId = () => (sess && sess.uid) || '';
 
   window.HanalCloud = { on: ON, signIn, signOut, currentName, pull, merge, changed, norm,
-    pushBuddy, friends, inviteName, addFriend, removeFriend, cheer, takeCheers, myId };
+    pushBuddy, friends, inviteName, addFriend, removeFriend, cheer, takeCheers, takeInvites, myId };
   /* 포동이 알림에서 써요: 로그인한 채로 서버 부르기, 엣지 함수 부르기 */
   window.HanalCloud.rest = rest;
   window.HanalCloud.callFn = async (fn, body) => {
