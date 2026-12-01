@@ -66,6 +66,7 @@ button{cursor:pointer}
 .new-banner .btn{font-size:17px;padding:3px 12px;flex:none}
 .fb-x{position:absolute;top:2px;right:4px;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);padding:4px 8px}
 
+.left-col{display:grid;gap:22px;align-content:start;min-width:0}
 .main{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start}
 @media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 
@@ -719,6 +720,7 @@ button{cursor:pointer}
   </section>
 
   <section class="main">
+    <div class="left-col">
     <div class="field" aria-labelledby="clusterTitle">
       <div class="field-head">
         <div><h2 id="clusterTitle">첫 번째 포도송이</h2><p id="clusterSub"></p></div>
@@ -730,6 +732,10 @@ button{cursor:pointer}
         <span id="buddy" class="bud podwrap"><img src="podong.webp" width="360" height="300" alt="칭찬해 주는 포도 캐릭터 포동이"></span>
       </div>
       <div class="sizes"><span>한 송이 포도알 수</span><strong id="boardSize"></strong></div>
+    </div>
+      <aside class="ad-card" id="adCard" aria-label="광고" hidden>
+        <span class="ad-tag">광고</span>
+      </aside>
     </div>
 
     <div class="diary" aria-label="그림일기">
@@ -801,9 +807,6 @@ button{cursor:pointer}
     </div>
   </section>
 
-  <aside class="ad-card" id="adCard" aria-label="광고" hidden>
-    <span class="ad-tag">광고</span>
-  </aside>
 </div>
 
 <div class="overlay" id="storyOverlay" hidden>
@@ -933,9 +936,8 @@ button{cursor:pointer}
       </g></svg>
       <span class="podwrap alt" id="focusPod"><img src="podong_focus_green.webp" width="360" height="300" alt=""><img class="ripe" id="focusRipe" src="podong_focus.webp" width="360" height="300" alt="" style="opacity:0"></span>
     </div>
-    <div class="ftime" id="focusTime" role="timer" aria-live="off">25:00</div>
+    <div class="ftime" id="focusTime" role="timer" aria-live="off">00:00</div>
     <p class="fmsg" id="focusMsg" aria-live="polite"></p>
-    <div class="opts" id="focusOpts" role="group" aria-label="집중할 시간"></div>
     <div class="fbtns" id="focusBtns"></div>
   </div>
 </div>
@@ -1723,9 +1725,10 @@ $('decoOverlay').addEventListener('click',e=>{if(e.target===$('decoOverlay'))$('
 
 /* ---------- 집중 타이머 ---------- */
 const CLOCK=`<svg viewBox="0 0 26 26" aria-hidden="true"><g filter="url(#wobble)"><circle cx="13" cy="14" r="9" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M13 9 v5 l3.5 2.5" stroke="#C9362B" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M10 3.5 h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></g></svg>`;
-const FKEY='hanal-focus',RING=628.3,FMINS=[10,25,50];
-let FT=null,fTick=null,fMin=25;const baseTitle=document.title;
-const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(t/60))+':'+pad(t%60);};
+const FKEY='hanal-focus',RING=628.3,RIPE=25*60000;
+let FT=null,fTick=null,fNoteAt=0;const baseTitle=document.title;
+const clockStr=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return (h?h+':'+pad(m):pad(m))+':'+pad(s);};
+const hmK=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}시간 ${r}분`:`${h}시간`):`${r}분`;};
 const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h}H ${r}M`:`${h}H`):`${r}M`;};
 function focusOf(t,s){if(t.long)return (t.long.fm&&t.long.fm[s])||0;const d=S.days[s],r=d&&d.tasks.find(x=>x.id===t.id);return r&&r.f||0;}
 function addFocus(id,min){
@@ -1734,54 +1737,64 @@ function addFocus(id,min){
   else{const r=d.tasks.find(x=>x.id===id);if(r)r.f=(r.f||0)+min;}
 }
 function fSave(){try{FT?localStorage.setItem(FKEY,JSON.stringify(FT)):localStorage.removeItem(FKEY);}catch(e){}}
-function fLeft(){return !FT?fMin*60000:FT.paused!=null?FT.paused:FT.end-Date.now();}
+/* 공부한 시간(ms): 멈추기 전까지 쌓인 시간 + 지금 달리고 있는 시간 */
+function fUsed(){return !FT?0:FT.done?FT.min*60000:(FT.acc||0)+(FT.paused?0:Date.now()-FT.start);}
 function fBtns(list){$('focusBtns').innerHTML=list.map(([id,label,ghost])=>`<button class="btn${ghost?' ghost':''}" type="button" data-f="${id}">${label}</button>`).join('');}
+/* 공부하는 동안 알림 칸에 시간을 띄워요 */
+async function fNote(force){
+  try{
+    if(!('Notification'in window)||Notification.permission!=='granted'||!FT)return;
+    const reg=await swReady();if(!reg||!reg.showNotification)return;
+    if(FT.done){(await reg.getNotifications({tag:'podong-focus'})).forEach(n=>n.close());return;}
+    const now=Date.now();if(!force&&now-fNoteAt<55000)return;fNoteAt=now;
+    const used=Math.floor(fUsed()/60000);
+    await reg.showNotification(FT.paused?`잠깐 쉬는 중 · ${hmK(used)}`:`공부 중 · ${hmK(used)}`,{
+      body:FT.paused?`${FT.t} · 이어 하려면 눌러요`:`${FT.t} · ${new Date(FT.first).toTimeString().slice(0,5)}부터`,
+      icon:'/icons/icon-192.png',badge:'/icons/badge-96.png',tag:'podong-focus',renotify:false,silent:true,
+      requireInteraction:true,lang:'ko',timestamp:FT.first,data:{url:'/'}});
+  }catch(e){}
+}
 function fDraw(){
-  const total=(FT?FT.min:fMin)*60000,left=fLeft(),p=FT?Math.min(1,Math.max(0,1-left/total)):0;
-  $('focusTime').textContent=mmss(left);
-  $('focusBar').style.strokeDashoffset=(RING*(1-p)).toFixed(1);
+  const used=fUsed(),p=Math.min(1,used/RIPE),loop=(used%RIPE)/RIPE;
+  $('focusTime').textContent=clockStr(used);
+  $('focusBar').style.strokeDashoffset=(RING*(1-(used>=RIPE?1:loop))).toFixed(1);
   $('focusRipe').style.opacity=p.toFixed(3);
-  if(FT&&FT.paused==null)document.title='⏱ '+mmss(left)+' · 한알한알';
+  if(FT&&!FT.done&&!FT.paused)document.title='⏱ '+clockStr(used)+' · 한알한알';
 }
 function fRender(){
-  const run=FT&&!FT.done;
-  $('focusOpts').hidden=!!FT;
-  $('focusOpts').innerHTML=FMINS.map(m=>`<button type="button" data-min="${m}" aria-pressed="${m===fMin}">${m}분</button>`).join('');
-  if(!FT){$('focusMsg').textContent='포동이가 다 익을 때까지 이것만 해 봐요.';fBtns([['close','닫기',1],['start','시작']]);}
-  else if(FT.done){$('focusMsg').textContent=`${FT.min}분 집중 끝! 할 일도 다 끝냈어요?`;fBtns([['later','아직 남았어요',1],['finish','다 끝냈어요']]);}
-  else if(FT.paused!=null){$('focusMsg').textContent='잠깐 쉬는 중이에요.';fBtns([['stop','그만하기',1],['resume','이어 하기']]);}
-  else{$('focusMsg').textContent=pick(['폰은 잠깐 내려놓고, 하나만 집중!','포동이가 조금씩 익고 있어요.','지금 이 할 일만 생각해요.']);fBtns([['stop','그만하기',1],['pause','잠깐 멈춤']]);}
+  const run=FT&&!FT.done&&!FT.paused;
+  if(!FT){$('focusMsg').textContent='시작하면 공부한 만큼 시간이 쌓여요.';fBtns([['close','닫기',1],['start','시작']]);}
+  else if(FT.done){$('focusMsg').textContent=FT.min?`${hmK(FT.min)} 공부했어요! 할 일도 다 끝냈어요?`:'1분은 넘어야 기록돼요.';fBtns(FT.min?[['later','아직 남았어요',1],['finish','다 끝냈어요']]:[['later','닫기',1]]);}
+  else if(FT.paused){$('focusMsg').textContent='잠깐 쉬는 중이에요.';fBtns([['stop','그만하기',1],['resume','이어 하기']]);}
+  else{$('focusMsg').textContent=pick(['폰은 잠깐 내려놓고, 하나만 집중!','포동이가 조금씩 익고 있어요.','지금 이 할 일만 생각해요.']);fBtns([['pause','잠깐 멈춤',1],['stop','그만하기']]);}
   fDraw();
-  clearInterval(fTick);if(run&&FT.paused==null)fTick=setInterval(()=>{if(fLeft()<=0)fDone();else fDraw();},500);
+  clearInterval(fTick);if(run)fTick=setInterval(()=>{fDraw();fNote();},500);
 }
 function openFocus(t){
-  if(FT&&!FT.done&&FT.id!==t.id){toast('먼저 하던 집중을 끝내거나 그만해 주세요');$('focusOverlay').hidden=false;fRender();return;}
+  if(FT&&!FT.done&&FT.id!==t.id){toast('먼저 하던 공부를 끝내거나 그만해 주세요');$('focusOverlay').hidden=false;fRender();return;}
   if(!FT){$('focusTask').textContent=t.t;$('focusOverlay').dataset.id=t.id;$('focusOverlay').dataset.t=t.t;}
   $('focusOverlay').hidden=false;fRender();
   const f=$('focusBtns').querySelector('.btn:not(.ghost)');if(f)f.focus({focusVisible:false});
 }
-function fDone(){
-  if(!FT||FT.done)return;clearInterval(fTick);FT.done=true;FT.paused=null;fSave();
+function fStop(){
+  if(!FT||FT.done)return;clearInterval(fTick);
+  const min=Math.floor(fUsed()/60000);FT.done=true;FT.paused=false;FT.min=min;fSave();fNote(true);
   document.title=baseTitle;
-  if(FT.day===TODAY){addFocus(FT.id,FT.min);save();}
+  if(min>=1&&FT.day===TODAY){addFocus(FT.id,min);save();}
   $('focusOverlay').hidden=false;$('focusTask').textContent=FT.t;fRender();renderDay();
-  sound('harvest');say(`${FT.min}분 동안 ${q(FT.t)}에 집중했어!`,'포동이가 다 익었어',true);
-  try{if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('한알한알',{body:`${FT.min}분 집중 끝! 포동이가 다 익었어요.`,icon:'/icons/icon-192.png'});}catch(e){}
+  if(min>=1){sound('harvest');say(`${hmK(min)} 동안 ${q(FT.t)}에 집중했어!`,min*60000>=RIPE?'포동이가 다 익었어':'조금씩 익고 있어',true);}
 }
 function fClose(){clearInterval(fTick);document.title=baseTitle;$('focusOverlay').hidden=true;}
-$('focusOpts').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(!b)return;fMin=+b.dataset.min;fRender();});
 $('focusBtns').addEventListener('click',e=>{
   const b=e.target.closest('[data-f]');if(!b)return;const k=b.dataset.f,ov=$('focusOverlay');
   if(k==='close'){fClose();return;}
-  if(k==='start'){FT={id:ov.dataset.id,t:ov.dataset.t,min:fMin,day:TODAY,end:Date.now()+fMin*60000,paused:null};fSave();sound('tick');
-    try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
-    say(`좋아, ${fMin}분 동안 ${q(FT.t)}만 하자!`,'다 하면 내가 완전히 익을 거야',true);}
-  else if(k==='pause'){FT.paused=fLeft();fSave();}
-  else if(k==='resume'){FT.end=Date.now()+FT.paused;FT.paused=null;fSave();}
-  else if(k==='stop'){const used=Math.floor((FT.min*60000-fLeft())/60000);
-    if(used>=1&&FT.day===TODAY){addFocus(FT.id,used);save();}
-    FT=null;fSave();fClose();renderDay();say(used>=1?`${used}분이라도 집중한 거 대단해!`:'괜찮아, 다음에 다시 해 보자',null,false);return;}
-  else if(k==='later'){const t=FT.t;FT=null;fSave();fClose();renderDay();say('좋아, 조금 쉬었다가 마저 하자',`${q(t)} 아직 남겨 뒀어`,false,'sleep');return;}
+  if(k==='start'){const now=Date.now();FT={id:ov.dataset.id,t:ov.dataset.t,day:TODAY,first:now,start:now,acc:0,paused:false};fSave();sound('tick');
+    try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().then(()=>fNote(true));}catch(e){}
+    fNote(true);say(`좋아, ${q(FT.t)} 시작!`,'한 만큼 시간이 쌓여',true);}
+  else if(k==='pause'){FT.acc=fUsed();FT.paused=true;fSave();fNote(true);document.title=baseTitle;}
+  else if(k==='resume'){FT.start=Date.now();FT.paused=false;fSave();fNote(true);}
+  else if(k==='stop'){fStop();return;}
+  else if(k==='later'){const t=FT.t,m=FT.min;FT=null;fSave();fClose();renderDay();if(m)say('좋아, 조금 쉬었다가 마저 하자',`${q(t)} 아직 남겨 뒀어`,false,'sleep');return;}
   else if(k==='finish'){const id=FT.id;FT=null;fSave();fClose();
     const t=items(TODAY).find(x=>x.id===id);
     if(view!==TODAY){view=TODAY;renderDay();renderStrip();}
@@ -1790,13 +1803,16 @@ $('focusBtns').addEventListener('click',e=>{
   fRender();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TODAY&&!(FT&&!FT.done)){location.reload();return;}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FT&&!FT.done&&FT.paused==null&&fLeft()<=0)fDone();});
+document.addEventListener('visibilitychange',()=>{if(FT&&!FT.done&&!FT.paused)fNote(true);});
 function resumeFocus(){
   try{FT=JSON.parse(localStorage.getItem(FKEY)||'null');}catch(e){FT=null;}
   if(!FT)return;
-  if(FT.day!==TODAY&&!FT.done&&FT.end<Date.now()){FT=null;fSave();return;}
+  if(FT.end&&FT.start==null){ /* 예전 거꾸로 가는 타이머 기록 */
+    const left=FT.paused!=null?FT.paused:Math.max(0,FT.end-Date.now());
+    FT={id:FT.id,t:FT.t,day:FT.day,first:FT.end-FT.min*60000,start:Date.now(),acc:FT.min*60000-left,paused:FT.paused!=null||left<=0,done:FT.done,min:FT.min};fSave();}
+  if(FT.day!==TODAY){FT=null;fSave();swReady().then(r=>r.getNotifications({tag:'podong-focus'})).then(l=>l.forEach(n=>n.close())).catch(()=>{});return;}
   $('focusTask').textContent=FT.t;$('focusOverlay').dataset.id=FT.id;$('focusOverlay').dataset.t=FT.t;$('focusOverlay').hidden=false;
-  if(!FT.done&&FT.paused==null&&fLeft()<=0)fDone();else fRender();
+  fRender();
 }
 
 /* ---------- 홈 화면에 추가 ---------- */
