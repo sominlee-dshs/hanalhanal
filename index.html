@@ -524,6 +524,7 @@ button{cursor:pointer}
 .dform .btn{min-height:44px}
 @media (prefers-reduced-motion: reduce){.dday.on .dn{animation:none}}
 </style>
+<link rel="stylesheet" href="podex.css">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -560,6 +561,7 @@ button{cursor:pointer}
           <div class="menu-who" id="menuWho"></div>
           <div class="menu-big">
             <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><b>전시관</b></button>
+            <button class="mi" id="menuPodex" type="button"><span class="ic" data-ic="book"></span><b>포동이 도감</b></button>
             <button class="mi" id="menuFriends" type="button" hidden><span class="ic" data-ic="friends"></span><b>친구 초대</b></button>
             <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><b>집중 타이머</b><i class="tag" id="menuFocusTag" hidden>집중 중</i></button>
             <button class="mi" id="menuDday" type="button"><span class="ic" data-ic="cal"></span><b>디데이</b></button>
@@ -880,6 +882,29 @@ button{cursor:pointer}
 <div class="toast" id="toast" role="status"></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
+<dialog class="podex" id="podexBook" aria-labelledby="podexTitle">
+  <header><h2 id="podexTitle">포동이 도감</h2><form method="dialog"><button>닫기</button></form></header>
+  <div class="progress"><span id="podexCount"></span><progress id="podexProgress" value="1" max="16" aria-label="발견한 카드"></progress></div>
+  <nav aria-label="도감 페이지"><button type="button" id="podexPrev">이전</button><div class="dots" id="podexPages"></div><button type="button" id="podexNext">다음</button></nav>
+  <div id="podexPageStatus" class="sr" role="status"></div>
+  <section class="grid" id="podexGrid" aria-label="도감 카드"></section>
+</dialog>
+<dialog class="podex" id="podexIntro" aria-labelledby="podexIntroTitle">
+  <div class="podex-story">
+    <img src="podong.webp" width="110" height="92" alt="">
+    <h2 id="podexIntroTitle">포동이 도감이 열렸어요!</h2>
+    <p>하루 목표를 지키고 일기를 쓰면 새로운 포동이와 포도 친구들을 만날 수 있어요.</p>
+    <div class="podex-actions"><button type="button" id="podexIntroOpen">도감 열기</button><form method="dialog"><button>나중에</button></form></div>
+  </div>
+</dialog>
+<dialog class="podex" id="podexReveal" aria-labelledby="podexRevealName">
+  <div class="podex-story">
+    <div>새 도감 카드 발견</div>
+    <div id="podexRevealArt"></div><h2 id="podexRevealName"></h2>
+    <form method="dialog"><button autofocus>확인</button></form>
+  </div>
+</dialog>
+<script src="podex.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script>
@@ -1158,13 +1183,28 @@ function renderChrome(){
   $('installBtn').hidden=standalone;
   $('pushBtn').hidden=!CLOUD.on||!USER;{const p=pushPref(),on=!!(p.on&&p.user===USER);$('pushBtn').setAttribute('aria-pressed',on);$('pushBtn').title=pushLabel();}
 }
+const podex=window.createPodex({getState:()=>S,save,returnFocus:()=>$('menuBtn').focus()});
+function refreshPodex(){
+  if(!USER||S.sample)return;
+  const days=successList();
+  let run=0,current=0,last='',winter=0,october=0;
+  for(const day of days){
+    current=last&&addDays(last,1)===day?current+1:1;
+    run=Math.max(run,current);last=day;
+    const month=day.slice(5,7);
+    if(['12','01','02'].includes(month))winter++;
+    if(month==='10')october++;
+  }
+  const diaries=Object.values(S.days).filter(day=>typeof day.line==='string'&&day.line.trim()).length;
+  podex.refresh(USER,{run,winter,october,diaries,grapes:days.length,boards:Math.max(S.acked||0,Math.floor(days.length/S.size))});
+}
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
 
 /* ---------- actions ---------- */
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
 function commit(fn,onNormal){
-  const before=ok(TODAY),wasWilt=wilted();fn();evoNote();save();const after=ok(TODAY);
+  const before=ok(TODAY),wasWilt=wilted();fn();evoNote();save();refreshPodex();const after=ok(TODAY);
   if(evoUp)setTimeout(()=>{if($('harvOverlay').hidden)openDeco(true);},reduce?400:1900);
   if(!before&&after){
     const ci=clusterInfo(),idx=ci.list.indexOf(TODAY);renderAll(idx);sound('grape');
@@ -1235,7 +1275,7 @@ $('goalRange').addEventListener('change',e=>{const v=+e.target.value;if(view<TOD
     ()=>say(`목표를 ${v}%로 정했구나.`,v>=90?'높은 목표! 멋지다':v<=40?'작게 시작하는 것도 좋아':'딱 좋아',false));});
 $('lineInput').addEventListener('input',e=>renderWongo(e.target.value));
 $('lineForm').addEventListener('submit',e=>{e.preventDefault();if(view<TODAY)return;const v=$('lineInput').value.trim();
-  ensureDay(view).line=v;save();renderWongo(v);if(v){say('일기 잘 썼어!','나중에 다시 읽으면 재밌을 거야',true);toast('오늘의 한 줄을 저장했어요');}});
+  ensureDay(view).line=v;save();refreshPodex();renderWongo(v);if(v){say('일기 잘 썼어!','나중에 다시 읽으면 재밌을 거야',true);toast('오늘의 한 줄을 저장했어요');}});
 $('prevDay').onclick=()=>{view=addDays(view,-1);renderDay();renderStrip();};
 $('nextDay').onclick=()=>{view=addDays(view,1);renderDay();renderStrip();};
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.dayb');if(!b)return;view=b.dataset.day;renderDay();renderStrip();});
@@ -1368,7 +1408,7 @@ $('userBtn').onclick=()=>{
   clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
   if(CLOUD.on){pushForget();CLOUD.signOut();}
   FR={me:null,list:[],at:0};
-  closeMenu();USER='';showLogin();};
+  closeMenu();USER='';podex.reset();showLogin();};
 /* gallery */
 function renderGallery(){
   const ci=clusterInfo(),n=S.size,L=ci.L,cnt=S.acked,hist=S.hist||[],rots=[-2.4,1.8,-1.2,2.6,-1.8,1.1];
@@ -1636,6 +1676,7 @@ $('menuScrim').onclick=closeMenu;
 document.addEventListener('click',e=>{if(!$('menuPanel').hidden&&!e.target.closest('.menu-wrap')&&e.target!==$('menuScrim'))closeMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuPanel').hidden){closeMenu();$('menuBtn').focus();}});
 $('menuPanel').addEventListener('click',e=>{const b=e.target.closest('.mi');if(!b)return;if(b.id!=='userBtn'&&b.id!=='soundBtn')closeMenu();});
+$('menuPodex').onclick=()=>{closeMenu();podex.open();};
 $('menuDeco').onclick=openDeco;
 $('menuFocus').onclick=()=>{
   if(FT){const t=items(TODAY).find(x=>x.id===FT.id)||{id:FT.id,t:FT.t};openFocus(t);return;}
@@ -1868,13 +1909,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER){loa
 })();
 function friendsBoot(){if(!FRIENDS_ON||!USER)return;renderFriends();if(S.sample)return;buddySoon(300);checkCheers();}
 
-function boot(fromLogin){
+function boot(fromLogin,deferPodex){
   evoNote();evoUp=false;renderAll(-1);greet();if(USER)CLOUD.changed(USER);resumeFocus();friendsBoot();ddayGreet();
   if(fromLogin&&!firstVisit)say(`${USER}, 다시 왔구나!`,S.motive?`${q(S.motive)} 계속 같이 하자`:null,true);
   if(firstVisit&&!storySeen()) openStory();
   else if(!S.sample&&!S.motive) openStart('new');
   else if(clusterInfo().pending) setTimeout(showHarvest,600);
   if(!(firstVisit&&!storySeen())&&(S.sample||S.motive)) setTimeout(autoWeather,1200);
+  if(!deferPodex)refreshPodex();
 }
 if(CLOUD.on){
   $('pwRow').hidden=false;
@@ -1882,8 +1924,8 @@ if(CLOUD.on){
   const acct=CLOUD.currentName();
   if(acct){
     if(USER!==acct){enterAs(acct);S=load();}
-    boot(false);
-    syncDown(acct).then(ch=>{if(ch&&USER===acct){S=load();renderAll(-1);setTimeout(autoWeather,300);}}).catch(()=>{});
+    boot(false,true);
+    syncDown(acct).then(ch=>{if(ch&&USER===acct){S=load();renderAll(-1);setTimeout(autoWeather,300);}}).catch(()=>{}).finally(()=>{if(USER===acct)refreshPodex();});
   }else{
     const old=USER;USER='';renderAll(-1);
     showLogin(old,old&&localOf(old)?`${old} 님, 이제 비밀번호로 로그인해요. 비밀번호를 정하면 지금까지의 포도판이 그대로 옮겨지고, 다른 기기에서도 볼 수 있어요.`:'');
