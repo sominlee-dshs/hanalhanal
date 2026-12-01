@@ -362,7 +362,15 @@ button{cursor:pointer}
 .focus-modal .fbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
 .focus-modal .fbtns .btn{min-height:48px;flex:1 1 120px}
 /* 포동이 꾸미기 */
-.deco-modal{justify-items:center;text-align:center}
+.deco-modal,.push-modal{justify-items:center;text-align:center}
+.push-modal .podwrap{width:150px}
+.push-modal .pq{font-size:19px;font-weight:700;color:var(--pen);margin-top:2px}
+.push-modal .opts{justify-content:center}
+.push-modal .opts{flex-wrap:nowrap;gap:5px}
+.push-modal .opts button{min-height:42px;min-width:60px;font-size:19px;padding:0 10px;white-space:nowrap}
+.push-modal .pmsg{min-height:1.4em;font-size:17px;color:var(--muted)}
+.push-modal .pmsg.warn{color:var(--red)}
+.push-modal .ptest{border:0;background:none;color:var(--pen);text-decoration:underline;text-underline-offset:3px;font-size:16px;padding:2px 6px}
 .deco-modal .podwrap{width:170px}
 .deco-item{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:2px dashed var(--rule);border-radius:16px;padding:10px 12px;background:#FFFDF3}
 .deco-item svg{width:64px;height:auto}
@@ -459,6 +467,7 @@ button{cursor:pointer}
           <hr>
           <button class="mi" id="installBtn" type="button"><span class="ic" data-ic="phone"></span><span><b>홈 화면에 추가</b><small>앱처럼 바로 열기</small></span></button>
           <button class="mi" id="soundBtn" type="button" aria-pressed="true"><span class="ic" data-ic="sound"></span><span><b id="soundLabel">소리 켜짐</b><small>체크할 때 나는 소리</small></span></button>
+          <button class="mi" id="pushBtn" type="button"><span class="ic" data-ic="bell"></span><span><b>포동이 알림</b><small id="menuPushSub">저녁에 살짝 불러 줘요</small></span></button>
           <button class="mi" id="userBtn" type="button"><span class="ic" data-ic="door"></span><span><b id="userLabel">로그아웃</b><small id="userSub"></small></span></button>
         </div>
       </div>
@@ -669,6 +678,18 @@ button{cursor:pointer}
     <div class="gfoot" aria-hidden="true"><span class="lb" id="galSay">우리가 같이 채운 포도판들이야!</span><img src="podong.webp" alt=""></div>
   </div>
   <div class="gfloor" aria-hidden="true"></div>
+</div>
+<div class="overlay" id="pushOverlay" hidden>
+  <div class="modal push-modal" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
+    <h2 id="pushTitle">포동이 알림</h2>
+    <span class="podwrap"><img src="podong.webp" width="360" height="300" alt="포동이"></span>
+    <p>저녁까지 오늘 포도알이 비어 있으면<br>포동이가 살짝 불러 줄게.</p>
+    <div class="pq" id="pushQ">저녁 몇 시에 불러 줄까?</div>
+    <div class="opts" id="pushHours" role="group" aria-label="알림 시간"></div>
+    <p class="pmsg" id="pushMsg" aria-live="polite"></p>
+    <div class="fbtns" style="display:flex;gap:10px;width:100%"><button class="btn ghost" id="pushClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="pushToggle" type="button" style="flex:1">알림 켜기</button></div>
+    <button class="ptest" id="pushTest" type="button" hidden>시험으로 하나 받아 보기</button>
+  </div>
 </div>
 <div class="overlay" id="focusOverlay" hidden>
   <div class="modal focus-modal" role="dialog" aria-modal="true" aria-labelledby="focusTitle">
@@ -983,6 +1004,7 @@ function renderChrome(){
   $('menuDecoSub').innerHTML=fresh?'새 모자를 받았어요!':hatOpen()?(hatOn()?'모자 쓰는 중':'모자 씌워 주기'):`포도알 ${HAT_NEED}개 채우면 모자를 받아요`;
   $('menuFocusSub').textContent=FT&&!FT.done?'「'+FT.t+'」 집중하는 중':'할 일 하나에 집중하기';
   $('installBtn').hidden=standalone;
+  $('pushBtn').hidden=!CLOUD.on||!USER;$('menuPushSub').textContent=pushLabel();
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
 
@@ -1176,7 +1198,7 @@ let userArm=null;
 $('userBtn').onclick=()=>{
   if(!userArm){$('userLabel').textContent=CLOUD.on?'한 번 더 누르면 로그아웃해요':'한 번 더 누르면 나가요';userArm=setTimeout(()=>{userArm=null;renderChrome();},3000);return;}
   clearTimeout(userArm);userArm=null;try{localStorage.removeItem(UKEY);}catch(e){}
-  if(CLOUD.on)CLOUD.signOut();
+  if(CLOUD.on){pushForget();CLOUD.signOut();}
   FR={me:null,list:[],at:0};
   closeMenu();USER='';showLogin();};
 /* gallery */
@@ -1300,6 +1322,7 @@ $('focusBtns').addEventListener('click',e=>{
     return;}
   fRender();
 });
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TODAY&&!(FT&&!FT.done)){location.reload();return;}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FT&&!FT.done&&FT.paused==null&&fLeft()<=0)fDone();});
 function resumeFocus(){
   try{FT=JSON.parse(localStorage.getItem(FKEY)||'null');}catch(e){FT=null;}
@@ -1317,6 +1340,81 @@ $('installBtn').onclick=async()=>{closeMenu();
   if(!installEvt){toast(/iPhone|iPad/.test(navigator.userAgent)?'사파리 공유 버튼 → 「홈 화면에 추가」를 눌러 주세요':'크롬 메뉴(⋮) → 「홈 화면에 추가」를 눌러 주세요');return;}
   installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;};
 
+/* ---------- 포동이 알림 (웹 푸시) ---------- */
+var PUSH_K='hanal-push',PUSH_H=[19,20,21,22];
+function pushPref(){try{return JSON.parse(localStorage.getItem(PUSH_K)||'null')||{};}catch(e){return {};}}
+function pushSet(o){try{localStorage.setItem(PUSH_K,JSON.stringify(o));}catch(e){}}
+function hourTxt(h){return '저녁 '+(h>12?h-12:h)+'시';}
+function pushLabel(){const p=pushPref();return p.on&&p.user===USER?'매일 '+hourTxt(p.hour||21)+'에 불러 줘요':'저녁에 살짝 불러 줘요';}
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let swReg=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>{swReg=r;pushRefresh();}).catch(()=>{});
+const swReady=()=>swReg?Promise.resolve(swReg):navigator.serviceWorker.ready;
+function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
+async function pushRpc(fn,body){return CLOUD.rest('rpc/'+fn,{method:'POST',body:JSON.stringify(body)});}
+async function pushSave(sub,hour){const j=sub.toJSON();await pushRpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_hour:hour});}
+/* 켜져 있던 기기는 하루에 한 번 서버에 다시 알려 줘요 (주소가 바뀌었을 때 대비) */
+async function pushRefresh(){
+  const p=pushPref();if(!p.on||!USER||p.user!==USER||!CLOUD.on||!pushOK()||Notification.permission!=='granted')return;
+  if(p.synced===TODAY)return;
+  try{const r=await swReady();let sub=await r.pushManager.getSubscription();
+    if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(window.HANAL_CLOUD.vapidKey)});
+    await pushSave(sub,p.hour||21);p.synced=TODAY;pushSet(p);}catch(e){}
+}
+function pushForget(){
+  const p=pushPref();if(!p.on)return;pushSet({hour:p.hour});
+  if(!pushOK())return;
+  swReady().then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub)return;
+    pushRpc('push_remove',{p_endpoint:sub.endpoint}).catch(()=>{}).finally(()=>sub.unsubscribe().catch(()=>{}));}).catch(()=>{});
+}
+let pushHour=21,pushBusy=false;
+function pushMsg(t,warn){const m=$('pushMsg');m.textContent=t||'';m.classList.toggle('warn',!!warn);}
+function renderPush(){
+  const p=pushPref(),on=!!(p.on&&p.user===USER);pushHour=p.hour||pushHour;
+  $('pushHours').innerHTML=PUSH_H.map(h=>`<button type="button" data-h="${h}" aria-pressed="${h===pushHour}">${h-12}시</button>`).join('');
+  $('pushToggle').textContent=on?'알림 끄기':'알림 켜기';$('pushToggle').classList.toggle('ghost',on);
+  $('pushTest').hidden=!on;
+  if(!pushOK()||(isIOS&&!standalone)){
+    $('pushToggle').disabled=true;
+    pushMsg(isIOS?'아이폰은 사파리 공유 버튼 → 「홈 화면에 추가」로 연 다음에 켤 수 있어요':'이 브라우저에서는 알림을 받을 수 없어요. 크롬에서 열어 주세요',true);return;}
+  $('pushToggle').disabled=false;
+  if(Notification.permission==='denied')pushMsg('알림이 막혀 있어요. 휴대폰 설정 → 앱 → 크롬(또는 한알한알) → 알림을 켜 주세요',true);
+  else pushMsg(on?hourTxt(pushHour)+'에 오늘 포도알을 확인할게!':'');
+}
+function openPush(){renderPush();$('pushOverlay').hidden=false;$('pushClose').focus({focusVisible:false});}
+$('pushBtn').onclick=openPush;
+$('pushClose').onclick=()=>{$('pushOverlay').hidden=true;$('menuBtn').focus();};
+$('pushOverlay').addEventListener('click',e=>{if(e.target===$('pushOverlay'))$('pushClose').click();});
+$('pushHours').onclick=async e=>{const b=e.target.closest('button[data-h]');if(!b||pushBusy)return;
+  pushHour=+b.dataset.h;const p=pushPref();p.hour=pushHour;pushSet(p);
+  if(p.on&&p.user===USER){pushBusy=true;try{const r=await swReady(),sub=await r.pushManager.getSubscription();if(sub)await pushSave(sub,pushHour);p.synced=TODAY;pushSet(p);}catch(err){pushMsg('시간을 못 바꿨어요. 인터넷을 확인해 주세요',true);pushBusy=false;return;}pushBusy=false;}
+  renderPush();renderChrome();};
+$('pushToggle').onclick=async()=>{if(pushBusy)return;pushBusy=true;
+  const p=pushPref(),on=!!(p.on&&p.user===USER);
+  try{
+    if(on){pushForget();pushMsg('');toast('포동이 알림을 껐어요');}
+    else{
+      pushMsg('잠깐만요…');
+      const perm=await Notification.requestPermission();
+      if(perm!=='granted'){renderPush();if(perm!=='denied')pushMsg('알림을 허용해야 포동이가 부를 수 있어요',true);pushBusy=false;return;}
+      const r=await swReady();
+      const sub=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(window.HANAL_CLOUD.vapidKey)});
+      await pushSave(sub,pushHour);
+      pushSet({on:true,user:USER,hour:pushHour,synced:TODAY});
+      say('좋아, 저녁에 불러 줄게!',hourTxt(pushHour)+'에 포도알이 비어 있으면 알려 줄게',true);
+      toast('포동이 알림을 켰어요');
+    }
+  }catch(err){pushMsg('알림을 못 켰어요. 잠시 뒤에 다시 해 주세요',true);try{console.warn('[한알한알] 알림',err&&err.message);}catch(_){}pushBusy=false;return;}
+  pushBusy=false;renderPush();renderChrome();};
+$('pushTest').onclick=async()=>{
+  pushMsg('보내는 중…');
+  try{const r=await swReady(),sub=await r.pushManager.getSubscription();
+    const res=await CLOUD.callFn('podong-push',{mode:'test',endpoint:sub&&sub.endpoint});
+    pushMsg(res.ok?'보냈어요! 몇 초 안에 알림이 와요':'못 보냈어요. 알림을 껐다가 다시 켜 주세요',!res.ok);}
+  catch(e){pushMsg('못 보냈어요. 인터넷을 확인해 주세요',true);}
+};
+
 /* ---------- 메뉴 ---------- */
 const ICONS={
   friends:'<circle cx="10" cy="15" r="6" fill="#8A4FCF" stroke="#4E2390" stroke-width="2"/><circle cx="19" cy="15" r="6" fill="#C9A6F2" stroke="#4E2390" stroke-width="2"/><path d="M12 6 q2-4 6-3" stroke="#5DAE48" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M8 23 q6 3 13 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
@@ -1326,6 +1424,7 @@ const ICONS={
   book:'<path d="M3 6 q5-2 10 1 v16 q-5-3-10-1 z M25 6 q-5-2-10 1 v16 q5-3 10-1 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="13" r="2.4" fill="#8A4FCF"/>',
   phone:'<rect x="8" y="3" width="13" height="22" rx="3" fill="#fff" stroke="currentColor" stroke-width="2.2"/><circle cx="14.5" cy="12" r="3.4" fill="#8A4FCF"/><path d="M12 21 h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   sound:'<path d="M4 11 h5 l6-5 v16 l-6-5 h-5 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 10 q3 4 0 8 M22 7 q5 7 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+  bell:'<path d="M14 3 q-7 0-7 9 v5 l-3 4 h20 l-3-4 v-5 q0-9-7-9 z" fill="#FFE27A" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 23 q3 4 6 0" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="21" cy="6" r="3" fill="#8A4FCF"/>',
   door:'<path d="M6 3 h12 v22 h-12 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/><path d="M20 14 h6 m-3 -3 l3 3 l-3 3" stroke="#C9362B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 document.querySelectorAll('.mi .ic').forEach(e=>{e.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true"><g filter="url(#wobble)">${ICONS[e.dataset.ic]}</g></svg>`;});
 function openMenu(){renderChrome();$('menuPanel').hidden=false;$('menuScrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');}
