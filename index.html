@@ -957,6 +957,28 @@ const WEATHER={
   rain:['비','<path d="M10 22 a7 7 0 0 1 2-13 a9 9 0 0 1 17 2 a6 6 0 0 1 1 11Z" fill="#D9DDE8" stroke="#6C7390" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 27l-2 6M21 27l-2 6M29 27l-2 6" stroke="#3E5BA9" stroke-width="2.5" stroke-linecap="round"/>'],
   snow:['눈','<g stroke="#5B8BD0" stroke-width="2.6" stroke-linecap="round"><path d="M20 5v30M7 12l26 16M33 12L7 28"/></g><circle cx="20" cy="20" r="3" fill="#5B8BD0"/>']
 };
+/* auto weather: today's sky from Open-Meteo (no key). Location asked once; Seoul if refused. Never overrides a hand-picked value (d.wm). */
+const GEO_KEY='hanal-geo',SEOUL={lat:37.5665,lon:126.978};
+let wxBusy=false;
+function wxKind(c){if(c==null)return '';if(c<=1)return 'sun';if(c<=48)return 'cloud';if((c>=71&&c<=77)||c===85||c===86)return 'snow';return 'rain';}
+function wxPlace(){return new Promise(res=>{
+  let g=null;try{g=JSON.parse(localStorage.getItem(GEO_KEY)||'null');}catch(e){}
+  if(!('geolocation'in navigator))return res(SEOUL);
+  if(g&&g.no)return res(SEOUL);
+  navigator.geolocation.getCurrentPosition(p=>{const c={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};try{localStorage.setItem(GEO_KEY,JSON.stringify(c));}catch(e){}res(c);},
+    err=>{if(err&&err.code===1){try{localStorage.setItem(GEO_KEY,'{"no":1}');}catch(e){}}res(g&&g.lat!=null?g:SEOUL);},
+    {timeout:10000,maximumAge:3*3600*1000});
+});}
+async function autoWeather(){
+  if(wxBusy||!USER)return;const d0=S.days[TODAY];if(d0&&(d0.weather||d0.wm))return;
+  wxBusy=true;
+  try{const g=await wxPlace();
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=weather_code&timezone=auto`);
+    const k=wxKind(((await r.json()).current||{}).weather_code);
+    const d=S.days[TODAY];if(!k||(d&&(d.weather||d.wm)))return;
+    ensureDay(TODAY).weather=k;save();if(view===TODAY)renderDay();
+  }catch(e){}finally{wxBusy=false;}
+}
 const wIcon=k=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#crayon)">${WEATHER[k][1]}</g></svg>`;
 
 /* ---------- sound ---------- */
@@ -1171,7 +1193,7 @@ $('addForm').addEventListener('submit',e=>{
   $('taskInput').value='';$('taskInput').focus();
 });
 $('weather').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||view!==TODAY)return;
-  const d=ensureDay(view);d.weather=d.weather===b.dataset.w?'':b.dataset.w;save();renderDay();
+  const d=ensureDay(view);d.weather=d.weather===b.dataset.w?'':b.dataset.w;d.wm=1;save();renderDay();
   if(d.weather) say({sun:'날씨 맑음! 산책하기 좋겠다',cloud:'흐린 날엔 차분하게 하나씩',rain:'비 오는 날, 실내에서 할 일부터 해 볼까?',snow:'눈 온다! 따뜻하게 하고 해'}[d.weather],null,false);});
 $('goalRange').addEventListener('input',e=>{$('goalOut').textContent=e.target.value+'%';});
 $('goalRange').addEventListener('change',e=>{const v=+e.target.value;if(view<TODAY)return;
@@ -1249,7 +1271,7 @@ $('startForm').addEventListener('submit',e=>{
   e.preventDefault();const m=$('motiveInput').value.trim();
   if(!m){$('startErr').textContent='다짐을 한 줄만 적어 주세요. 짧아도 괜찮아요.';$('motiveInput').focus();return;}
   if(startMode==='new'){const snd=S.sound;S=blank(snd);S.goal=draft.goal;S.size=draft.size;view=TODAY;}
-  S.motive=m;save();$('startOverlay').hidden=true;renderAll(-1);
+  S.motive=m;save();$('startOverlay').hidden=true;renderAll(-1);setTimeout(autoWeather,1500);
   say(startMode==='new'?`${q(m)}, 멋진 다짐이야!`:'다짐을 새로 적었어!',startMode==='new'?'나는 포동이야. 오늘 할 일부터 적어 볼까?':null,true);
   if(startMode==='new')$('taskInput').focus();
 });
@@ -1747,6 +1769,7 @@ function boot(fromLogin){
   if(firstVisit&&!storySeen()) openStory();
   else if(!S.sample&&!S.motive) openStart('new');
   else if(clusterInfo().pending) setTimeout(showHarvest,600);
+  if(!(firstVisit&&!storySeen())&&(S.sample||S.motive)) setTimeout(autoWeather,1200);
 }
 if(CLOUD.on){
   $('pwRow').hidden=false;
@@ -1755,7 +1778,7 @@ if(CLOUD.on){
   if(acct){
     if(USER!==acct){enterAs(acct);S=load();}
     boot(false);
-    syncDown(acct).then(ch=>{if(ch&&USER===acct){S=load();renderAll(-1);}}).catch(()=>{});
+    syncDown(acct).then(ch=>{if(ch&&USER===acct){S=load();renderAll(-1);setTimeout(autoWeather,300);}}).catch(()=>{});
   }else{
     const old=USER;USER='';renderAll(-1);
     showLogin(old,old&&localOf(old)?`${old} 님, 이제 비밀번호로 로그인해요. 비밀번호를 정하면 지금까지의 포도판이 그대로 옮겨지고, 다른 기기에서도 볼 수 있어요.`:'');
