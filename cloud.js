@@ -205,4 +205,12 @@
 
   window.HanalCloud = { on: ON, signIn, signOut, currentName, pull, merge, changed, norm,
     pushBuddy, friends, inviteName, addFriend, removeFriend, cheer, takeCheers, myId };
+  /* 포동이 알림에서 써요: 로그인한 채로 서버 부르기, 엣지 함수 부르기 */
+  window.HanalCloud.rest = rest;
+  window.HanalCloud.callFn = async (fn, body) => {
+    const t = await token();
+    const r = await fetch(api + '/functions/v1/' + fn, { method: 'POST', headers: { apikey: C.anonKey, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    return Object.assign({ ok: r.ok }, j);
+  };
 })();

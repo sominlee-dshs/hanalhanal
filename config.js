@@ -4,5 +4,7 @@
    anon key 는 공개용 키라서 여기 적어도 괜찮아요. service_role 키는 절대 넣지 마세요. */
 window.HANAL_CLOUD = {
   url: 'https://vpklpvmaxowzipdfzlhj.supabase.co',
-  anonKey: 'sb_publishable_Dze0LSsBvHTHZ0K69Phs9A_HpwonkRj'
+  anonKey: 'sb_publishable_Dze0LSsBvHTHZ0K69Phs9A_HpwonkRj',
+  // 포동이 알림(웹 푸시)용 공개 키. 공개해도 괜찮은 값이에요.
+  vapidKey: 'BD_DQc11ES1qKhu4JnlKef2WpSZiL47jUwTFGqn7GVblq5lg6QxUYe-pX_Tu9aCgw58O9hdxzaD7KhceMyh7Wus'
 };
