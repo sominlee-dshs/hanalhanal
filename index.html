@@ -532,6 +532,16 @@ button{cursor:pointer}
 .hd-form input{flex:1;min-width:0;font-family:var(--hand);font-size:24px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:2px 4px;outline:none;text-transform:lowercase}
 .hd-form input:focus{border-bottom-color:var(--grape)}
 .hd-rule{font-size:15px;color:var(--muted)}
+.hd-k{font-size:17px;font-weight:700;color:var(--pen)}
+.hd-pics{display:grid;gap:4px}
+.hd-pics-row{display:flex;gap:6px;flex-wrap:wrap}
+.hd-pics-row button{width:58px;height:52px;border:2px dashed var(--rule);border-radius:50%;background:#FFFDF3;padding:0;display:grid;place-items:center;overflow:hidden}
+.hd-pics-row button img{width:56px;height:auto}
+.hd-pics-row button[aria-pressed="true"]{border:3px solid var(--grape);background:var(--note)}
+.hd-bio{display:grid;gap:2px}
+.hd-bio input{min-width:0;width:100%;box-sizing:border-box;font-family:var(--hand);font-size:21px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:2px 4px;outline:none}
+.hd-bio input:focus{border-bottom-color:var(--grape)}
+.pf-bio{font-size:17px!important;color:var(--ink)!important;line-height:1.3;margin:2px 0}
 /* 디데이 달력 스티커 */
 .dday{position:relative;display:grid;min-width:82px;padding:0;border:2px solid var(--ink);border-radius:9px 9px 7px 7px;background:var(--sheet);transform:rotate(2.5deg);box-shadow:2px 3px 0 rgba(58,46,37,.22);text-align:center;line-height:1.1;color:var(--ink)}
 .dday::before,.dday::after{content:"";position:absolute;top:-7px;width:5px;height:12px;border-radius:3px;background:var(--ink)}
@@ -929,16 +939,19 @@ button{cursor:pointer}
 <div class="overlay" id="handleOverlay" hidden style="z-index:45">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hdTitle">
     <h2 id="hdTitle">내 아이디 정하기</h2>
-    <p>친구들이 이 아이디로 나를 찾아요.</p>
+    <p id="hdLead">친구들이 이 아이디로 나를 찾아요.</p>
+    <div class="hd-pics" id="hdPicsWrap" hidden><span class="hd-k">프로필 포동이</span><div class="hd-pics-row" id="hdPics" role="group" aria-label="프로필 포동이"></div></div>
+    <span class="hd-k" id="hdIdK" hidden>아이디</span>
     <form class="hd-form" id="hdForm" autocomplete="off"><span aria-hidden="true">@</span><label class="sr" for="hdInput">아이디</label><input id="hdInput" maxlength="20" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="grape_somin"></form>
     <small class="hd-rule">영어 소문자, 숫자, 점(.), 밑줄(_) 3~20자</small>
+    <div class="hd-bio" id="hdBioWrap" hidden><label class="hd-k" for="hdBio">한 줄 소개</label><input id="hdBio" maxlength="40" placeholder="예) 매일 포도 한 알씩!" form="hdForm"><small class="hd-rule" id="hdBioN">0 / 40</small></div>
     <span class="err" id="hdErr" role="alert"></span>
     <div class="inv-btns"><button class="btn ghost" id="hdLater" type="button" style="flex:0 0 96px">나중에</button><button class="btn" id="hdOk" type="submit" form="hdForm">정하기</button></div>
   </div>
 </div>
 <div class="overlay" id="profOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pfName">
-    <div class="pf-head"><span class="pf-pod"><img id="pfImg" src="podong_seed.webp" width="360" height="300" alt=""></span><div><h2 id="pfName"></h2><button class="pf-handle" id="pfHandle" type="button"></button><p id="pfToday"></p><span class="pf-tag" id="pfTag" hidden>나를 팔로우해요</span></div></div>
+    <div class="pf-head"><span class="pf-pod"><img id="pfImg" src="podong_seed.webp" width="360" height="300" alt=""></span><div><h2 id="pfName"></h2><button class="pf-handle" id="pfHandle" type="button"></button><p class="pf-bio" id="pfBio" hidden></p><p id="pfToday"></p><span class="pf-tag" id="pfTag" hidden>나를 팔로우해요</span></div></div>
     <div class="pf-nums" id="pfNums"><div><b id="pfGrapes">·</b><small>포도알</small></div><button type="button" data-list="followers"><b id="pfFollowers">·</b><small>팔로워</small></button><button type="button" data-list="following"><b id="pfFollowing">·</b><small>팔로잉</small></button></div>
     <div class="fd-stats" id="pfStats"></div>
     <div class="inv-btns" id="pfBtns"></div>
@@ -2017,12 +2030,14 @@ async function acceptInvite(){
 /* ---------- 프로필 · 팔로우 (상대가 수락해야 팔로우돼요) ---------- */
 var PF=null,pfArm=null,pplMode=null,pplWho=null,pplT=null,pplSeq=0,PPL=[],REQ=0;
 const pfStage=n=>Math.max(0,Math.min(EVO.length-1,n|0));
+const pfPic=p=>p.avatar==null?pfStage(p.stage):Math.min(pfStage(p.avatar),pfStage(p.stage));
 const FOL_TXT={following:'팔로잉',requested:'요청함'};
 function cardsTotal(){return +$('podexProgress').max||16;}
 function folBtn(id,state){return `<button class="btn${state?' on':''}" type="button" data-fol="${esc(id)}" aria-pressed="${state?'true':'false'}">${FOL_TXT[state]||'팔로우'}</button>`;}
 function renderProfile(p){
   const me=p.user_id===CLOUD.myId(),i=pfStage(p.stage);
-  $('pfImg').src=stageImg(i);$('pfImg').alt=EVO[i].n;
+  {const k=pfPic(p);$('pfImg').src=stageImg(k);$('pfImg').alt=EVO[k].n;}
+  $('pfBio').hidden=!p.bio;$('pfBio').textContent=p.bio||'';
   $('pfName').textContent=p.name;
   {const h=$('pfHandle');h.classList.toggle('set',me&&!p.handle);h.textContent=p.handle?'@'+p.handle:me?'아이디 정하기':'';h.disabled=!me;}
   $('pfTag').hidden=me||!p.follows_me;
@@ -2039,7 +2054,7 @@ function renderProfile(p){
   }
   $('pfNums').classList.toggle('shut',!p.open);
   clearTimeout(pfArm);pfArm=null;
-  if(me){$('pfBtns').innerHTML=`${p.requests?`<button class="btn req" type="button" data-pf="requests">팔로우 요청 ${p.requests}</button>`:''}<button class="btn${p.requests?' ghost':''}" type="button" data-pf="find">친구 찾기</button><button class="btn ghost" type="button" data-pf="invite">초대장 보내기</button>`;return;}
+  if(me){$('pfBtns').innerHTML=`<button class="btn ghost" type="button" data-pf="edit">프로필 편집</button>${p.requests?`<button class="btn req" type="button" data-pf="requests">팔로우 요청 ${p.requests}</button>`:''}<button class="btn${p.requests?' ghost':''}" type="button" data-pf="find">친구 찾기</button><button class="btn ghost" type="button" data-pf="invite">초대장 보내기</button>`;return;}
   $('pfBtns').innerHTML=`<button class="btn${p.state?' on':''}" type="button" data-pf="follow">${FOL_TXT[p.state]||(p.follows_me?'맞팔로우':'팔로우')}</button>${p.state==='following'?'<button class="btn ghost" type="button" data-pf="cheer">응원 보내기</button>':''}`;
 }
 async function openProfile(id,pre){
@@ -2064,6 +2079,7 @@ async function toggleFollow(id,state){
 $('pfBtns').addEventListener('click',async e=>{
   const b=e.target.closest('[data-pf]');if(!b||!PF)return;const k=b.dataset.pf;
   if(k==='find'){$('profOverlay').hidden=true;openPeople('search');return;}
+  if(k==='edit'){openHandle(true);return;}
   if(k==='requests'){$('profOverlay').hidden=true;openPeople('requests',PF);return;}
   if(k==='invite'){$('profOverlay').hidden=true;openInvite();return;}
   if(k==='cheer'){b.disabled=true;
@@ -2096,11 +2112,22 @@ async function checkRequests(){
 }
 /* 인스타 아이디처럼 @아이디 */
 var hdAsked=false;
-function openHandle(){
-  closeMenu();const cur=(FR.me&&FR.me.handle)||'';
+var hdFull=false,hdPic=null;
+function openHandle(full){
+  closeMenu();hdFull=!!full;const me=Object.assign({},FR.me||{},PF&&PF.user_id===CLOUD.myId()?PF:{}),cur=me.handle||'';
+  $('hdTitle').textContent=hdFull?'프로필 편집':'내 아이디 정하기';
+  $('hdLead').hidden=hdFull;$('hdPicsWrap').hidden=!hdFull;$('hdBioWrap').hidden=!hdFull;$('hdIdK').hidden=!hdFull;
+  $('hdOk').textContent=hdFull?'저장':'정하기';$('hdLater').textContent=hdFull?'취소':'나중에';
   $('hdInput').value=cur||(/^[a-z0-9._]{3,20}$/i.test(USER)?USER.toLowerCase():'');
-  $('hdErr').textContent='';$('handleOverlay').hidden=false;$('hdInput').focus();
+  if(hdFull){
+    const top=evoIdx();hdPic=me.avatar==null?top:Math.min(me.avatar,top);
+    $('hdPics').innerHTML=EVO.slice(0,top+1).map((e,j)=>`<button type="button" data-pic="${j}" aria-pressed="${j===hdPic}" aria-label="${esc(e.n)}"><img src="${stageImg(j)}" alt=""></button>`).join('');
+    $('hdBio').value=me.bio||'';$('hdBioN').textContent=$('hdBio').value.length+' / 40';
+  }
+  $('hdErr').textContent='';$('handleOverlay').hidden=false;if(!hdFull)$('hdInput').focus();
 }
+$('hdPics').addEventListener('click',e=>{const b=e.target.closest('[data-pic]');if(!b)return;hdPic=+b.dataset.pic;$('hdPics').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));});
+$('hdBio').addEventListener('input',()=>{$('hdBioN').textContent=$('hdBio').value.length+' / 40';});
 function askHandle(){
   if(hdAsked||!FR.me||FR.me.handle||S.sample)return;
   if(document.querySelector('.overlay:not([hidden]),.login:not([hidden]),dialog[open]')){setTimeout(askHandle,4000);return;}
@@ -2111,19 +2138,23 @@ $('hdForm').addEventListener('submit',async e=>{
   e.preventDefault();const h=$('hdInput').value.trim();
   if(!/^[a-z0-9._]{3,20}$/.test(h)){$('hdErr').textContent='영어 소문자, 숫자, 점, 밑줄로 3자 이상 적어 주세요.';return;}
   const b=$('hdOk');b.disabled=true;
-  try{const r=await CLOUD.setHandle(h);
-    if(r&&r.ok){if(FR.me)FR.me.handle=r.handle;$('handleOverlay').hidden=true;toast(`이제 @${r.handle} 로 찾을 수 있어요`);if(PF&&PF.user_id===CLOUD.myId()){PF.handle=r.handle;renderProfile(PF);}}
+  try{const r=hdFull?await CLOUD.setProfile(h,$('hdBio').value.trim(),hdPic===evoIdx()?null:hdPic):await CLOUD.setHandle(h);
+    if(r&&r.ok){
+      const up={handle:r.handle};if(hdFull){up.bio=r.bio||null;up.avatar=r.avatar==null?null:r.avatar;}
+      if(FR.me)Object.assign(FR.me,up);$('handleOverlay').hidden=true;
+      toast(hdFull?'프로필을 바꿨어요':`이제 @${r.handle} 로 찾을 수 있어요`);
+      if(PF&&PF.user_id===CLOUD.myId()){Object.assign(PF,up);renderProfile(PF);}}
     else $('hdErr').textContent=r&&r.reason==='taken'?'누가 벌써 쓰는 아이디예요. 다른 걸 골라 주세요.':'잠시 뒤 다시 해 주세요.';
   }catch(_){$('hdErr').textContent='인터넷 연결을 확인해 주세요.';}
   finally{b.disabled=false;}
 });
 $('hdLater').onclick=()=>{$('handleOverlay').hidden=true;};
-$('pfHandle').onclick=()=>{if(PF&&PF.user_id===CLOUD.myId())openHandle();};
+$('pfHandle').onclick=()=>{if(PF&&PF.user_id===CLOUD.myId())openHandle(true);};
 /* 사람 목록: 찾기 / 팔로워 / 팔로잉 / 팔로우 요청 */
 function pplRows(list){
   if(!list.length)return `<p class="none">${{search:$('pplQ').value.trim()?'그런 이름이 없어요':'친구 이름을 적어 보세요',followers:'아직 팔로워가 없어요',following:'아직 팔로우한 사람이 없어요',requests:'새 팔로우 요청이 없어요'}[pplMode]}</p>`;
   const me=CLOUD.myId();
-  return list.map(p=>`<div class="pp"><button class="pp-who" type="button" data-pid="${esc(p.user_id)}"><img src="${stageImg(pfStage(p.stage))}" alt=""><span><b>${esc(p.name)}</b><small>${p.handle?'@'+esc(p.handle):esc(EVO[pfStage(p.stage)].n)}</small></span></button>${
+  return list.map(p=>`<div class="pp"><button class="pp-who" type="button" data-pid="${esc(p.user_id)}"><img src="${stageImg(pfPic(p))}" alt=""><span><b>${esc(p.name)}</b><small>${p.handle?'@'+esc(p.handle):esc(EVO[pfStage(p.stage)].n)}</small></span></button>${
     p.user_id===me?'<small class="pp-me">나</small>':
     pplMode==='requests'?(p.done?`<small class="pp-me">${p.done}</small>`:`<button class="btn" type="button" data-acc="${esc(p.user_id)}">수락</button><button class="btn ghost" type="button" data-dec="${esc(p.user_id)}">삭제</button>`):
     folBtn(p.user_id,p.state)}</div>`).join('');
