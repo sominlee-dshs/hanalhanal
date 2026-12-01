@@ -1824,7 +1824,7 @@ async function drawBrag(){
   const d=bragData(BRAG.c),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d'),F='"Poor Story","Gaegu",cursive';
   try{await document.fonts.load('80px "Poor Story"');}catch(e){}
-  const podSrc=BRAG.pod==='friends'?'podong_friends.webp':BRAG_POD[evoIdx()];
+  const podSrc=BRAG.pod==='friends'?'podong_friends_big.webp':BRAG_POD[evoIdx()];
   const [cl,pod]=await Promise.all([clusterPic(d.n),loadPic(podSrc)]);
   /* 종이 바탕 + 크레파스 결 */
   x.fillStyle='#F1E7CF';x.fillRect(0,0,W,H);
