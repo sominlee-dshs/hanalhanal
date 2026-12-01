@@ -58,6 +58,13 @@ button{cursor:pointer}
 
 .banner{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px dashed var(--pen);background:var(--sheet);padding:10px 16px;font-size:18px}
 .banner b{color:var(--pen)}
+.new-banner{position:relative;display:flex;align-items:center;gap:10px;background:#FFF6C9;border:2px solid var(--ink);border-radius:4px;padding:8px 40px 8px 10px;transform:rotate(-.6deg);box-shadow:3px 4px 0 rgba(58,46,37,.18)}
+.new-banner::before{content:"";position:absolute;top:-9px;left:50%;width:60px;height:16px;margin-left:-30px;background:rgba(201,166,242,.7);transform:rotate(3deg)}
+.new-banner img{width:52px;height:auto;flex:none}
+.new-banner p{flex:1;min-width:0;font-size:19px;line-height:1.3}
+.new-banner p b{color:var(--red)}
+.new-banner .btn{font-size:17px;padding:3px 12px;flex:none}
+.fb-x{position:absolute;top:2px;right:4px;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);padding:4px 8px}
 
 .main{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start}
 @media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
@@ -642,6 +649,13 @@ button{cursor:pointer}
   <div class="banner" id="banner" hidden>
     <span><b>예시 일기장이에요.</b> 오늘 할 일 하나만 더 체크해 보세요. 포도알이 채워져요.</span>
     <button class="btn ghost" id="clearSample" type="button">내 일기장 새로 만들기</button>
+  </div>
+
+  <div class="new-banner" id="followBanner" hidden>
+    <img src="podong_wave.webp" width="360" height="300" alt="">
+    <p><b>새 기능!</b> 인스타처럼 친구를 팔로우해요</p>
+    <button class="btn" id="fbGo" type="button">친구 찾기</button>
+    <button class="fb-x" id="fbX" type="button" aria-label="닫기">×</button>
   </div>
 
   <section class="card fr-card" id="friendCard" aria-labelledby="frTitle" hidden>
@@ -1904,7 +1918,7 @@ function ddayGreet(){
 
 /* ---------- 친구 ---------- */
 var FRIENDS_ON=!!(CLOUD.on&&CLOUD.friends);
-var INV_KEY='hanal-invite';
+var INV_KEY='hanal-invite',FB_KEY='hanal-follow-intro';
 var FR={me:null,list:[],at:0};var frBusy=null,buddyT=null;
 const inviteURL=code=>location.origin+'/?invite='+encodeURIComponent(code);
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -1929,7 +1943,7 @@ const yesterday=()=>addDays(TODAY,-1);
 const frStreak=f=>f.day===TODAY||(f.day===yesterday()&&!f.day_ok)||f.day===yesterday()?f.streak:0;
 function renderFriends(){
   const card=$('friendCard'),show=FRIENDS_ON&&!!USER&&!S.sample;
-  card.hidden=!show;$('menuFriends').hidden=!show;if(!show)return;
+  card.hidden=!show;$('menuFriends').hidden=!show;$('followBanner').hidden=!show||!!lsGet(FB_KEY);if(!show)return;
   const L=FR.list;
   if(!L.length){
     $('frCount').textContent='';
@@ -2153,6 +2167,10 @@ $('friendCard').addEventListener('click',e=>{
   else if(e.target.closest('[data-inv]'))openInvite();
 });
 $('menuFriends').onclick=openMyProfile;
+/* 팔로우 새 기능 배너: 한 번 누르거나 닫으면 다시 안 보여요 */
+function fbDone(){lsSet(FB_KEY,'1');$('followBanner').hidden=true;}
+$('fbGo').onclick=()=>{fbDone();openPeople('search');};
+$('fbX').onclick=fbDone;
 
 ['inviteOverlay','pplOverlay','profOverlay','handleOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).hidden=true;}));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=['handleOverlay','profOverlay','pplOverlay','inviteOverlay'].find(id=>!$(id).hidden);if(o)$(o).hidden=true;});
