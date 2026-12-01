@@ -127,6 +127,9 @@
     out.acked = Math.max(a.acked || 0, b.acked || 0);
     if ((older.hist || []).length > (out.hist || []).length) out.hist = older.hist;
     if (!out.motive) out.motive = older.motive || '';
+    const podexCards = [a,b].flatMap(r => Array.isArray(r.podexCards) ? r.podexCards : []);
+    if (podexCards.length) out.podexCards = [...new Set(podexCards)];
+    if (a.podexIntroSeen || b.podexIntroSeen) out.podexIntroSeen = true;
     return out;
   }
 
