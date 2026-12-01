@@ -129,7 +129,7 @@ button{cursor:pointer}
 .weather svg{width:32px;height:32px}
 .goalrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .goalrow input[type=range]{flex:1;min-width:120px;accent-color:var(--grape)}
-.goalrow output{font-size:24px;font-weight:700;color:var(--grape);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.goalrow output{font:800 24px/1.1 system-ui;color:var(--ink);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
 
 .sect{padding:12px 14px;border-bottom:1.5px solid var(--pen);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .sect:last-child{border-bottom:0}
@@ -138,12 +138,11 @@ button{cursor:pointer}
 .sect-h span{font-size:16px;color:var(--muted)}
 
 .meter{display:flex;align-items:center;gap:12px}
-.meter .pct{font-size:40px;font-weight:700;color:var(--grape);line-height:1;font-variant-numeric:tabular-nums;min-width:96px}
-.meter .pct small{font-size:22px}
+.meter-value{display:grid;gap:4px;flex:none;color:var(--ink);font:700 13px/1.2 system-ui}
+.meter .pct{font:800 clamp(28px,6vw,36px)/1 system-ui;font-variant-numeric:tabular-nums}
 .track{position:relative;flex:1;height:22px}
 .track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .goalflag{position:absolute;top:-8px;bottom:-8px;width:0;border-left:3px solid var(--red);transition:left .3s}
-.goalflag span{position:absolute;top:100%;left:-14px;font-size:14px;color:var(--red);white-space:nowrap}
 .status{font-size:18px;color:var(--muted);min-height:1.5em;margin-top:6px}
 .status.win{color:var(--red);font-weight:700}
 
@@ -168,7 +167,6 @@ button{cursor:pointer}
 .tmr-gap{flex:none;width:34px}
 .del{border:0;background:none;color:var(--muted);font-size:24px;line-height:1;width:34px;height:34px;border-radius:50%;flex:none}
 .del:hover{background:var(--note);color:var(--ink)}
-.empty-tasks{min-height:86px;display:grid;place-items:center;color:var(--muted);font-size:18px;text-align:center;padding:0 10px}
 .add{display:flex;gap:8px}
 .add input,.line-input,.modal textarea{flex:1;min-width:0;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:6px 4px;font-size:20px;border-radius:0}
 .add input:focus,.line-input:focus,.modal textarea:focus{outline:none;border-bottom-color:var(--grape)}
@@ -210,23 +208,7 @@ button{cursor:pointer}
 /* long tasks */
 .ltag{display:inline-block;margin-left:8px;font-size:15px;color:var(--pen);border:1.5px solid var(--rule);border-radius:999px;padding:0 8px;text-decoration:none;vertical-align:2px;line-height:1.5}
 .task.done .ltag{text-decoration:none}
-.multi{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:17px;color:var(--muted)}
-.multi input[type=checkbox]{accent-color:var(--grape);width:18px;height:18px;vertical-align:-3px}
-.multi input[type=date]{font:inherit;font-size:17px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:2px 4px}
 .add{flex-wrap:wrap}
-.longs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.lg{display:grid;gap:4px;border:1.5px dashed var(--rule);padding:8px 10px}
-.lg.fin{opacity:.6}
-.lg-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.lg-top b{font-weight:400;font-size:20px;overflow-wrap:anywhere;min-width:0}
-.lg-top span{font-size:15px;color:var(--red);white-space:nowrap}
-.lg-meta{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:var(--muted);flex-wrap:wrap}
-.lg-bar{height:8px;border-radius:4px;background:var(--rule-soft);overflow:hidden}
-.lg-bar i{display:block;height:100%;background:var(--grape)}
-.lg-act{display:flex;gap:12px;justify-content:flex-end}
-.lg-act button{border:0;background:none;font-size:16px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
-.lg-act button.done{color:var(--grape)}
-.long-empty{font-size:17px;color:var(--muted)}
 .howto{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .howto li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--sheet);border:2px solid var(--rule-soft);padding:8px 12px}
 .howto .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--note);border:2px solid var(--ink)}
@@ -635,7 +617,7 @@ button{cursor:pointer}
         <div class="bubble" id="bubble" aria-live="polite"></div>
         <span id="buddy" class="bud podwrap"><img src="podong.webp" width="360" height="300" alt="칭찬해 주는 포도 캐릭터 포동이"></span>
       </div>
-      <div class="sizes"><span>한 송이 포도알 수</span><span id="sizeSeg" role="group" aria-label="한 송이 포도알 수" style="display:inline-flex;gap:6px"></span></div>
+      <div class="sizes"><span>한 송이 포도알 수</span><strong id="boardSize"></strong></div>
     </div>
 
     <div class="diary" aria-label="그림일기">
@@ -653,13 +635,13 @@ button{cursor:pointer}
 
       <div class="sect">
         <div class="meter">
-          <div class="pct" id="rateBig">0<small>%</small></div>
+          <div class="meter-value"><span>완료율</span><strong class="pct" id="rateBig">0%</strong></div>
           <div class="track" aria-hidden="true">
             <svg viewBox="0 0 300 22" preserveAspectRatio="none"><g filter="url(#wobble)">
               <rect x="1" y="3" width="298" height="16" rx="8" fill="none" stroke="#2C2C3A" stroke-width="2"/>
               <rect id="barFill" x="3" y="5" width="0" height="12" rx="6" fill="#8A4FCF" style="transition:width .5s cubic-bezier(.2,.8,.3,1)"/>
             </g></svg>
-            <div class="goalflag" id="barMark"><span>목표</span></div>
+            <div class="goalflag" id="barMark"></div>
           </div>
         </div>
         <p class="status" id="status"></p>
@@ -670,16 +652,10 @@ button{cursor:pointer}
         <ul class="tasks" id="taskList"></ul>
         <form class="add" id="addForm" autocomplete="off">
           <label class="sr" for="taskInput">새 할 일</label>
-          <input id="taskInput" type="text" maxlength="40" placeholder="할 일을 적어요 (예: 책 20쪽 읽기)">
+          <input id="taskInput" type="text" maxlength="40">
           <button class="btn" type="submit">적기</button>
-          <div class="multi"><label><input type="checkbox" id="multiChk"> 여러 날에 걸쳐 할 일</label><span id="multiEnd" hidden><label for="endInput">끝나는 날</label> <input type="date" id="endInput"></span></div>
         </form>
         <p class="lock" id="lockNote" hidden>지난 날은 고칠 수 없어요.</p>
-      </div>
-
-      <div class="sect">
-        <div class="sect-h"><h3>여러 날 할 일</h3><span id="longCount"></span></div>
-        <ul class="longs" id="longList"></ul>
       </div>
 
       <div class="sect">
@@ -687,7 +663,7 @@ button{cursor:pointer}
         <div class="wongo" id="wongo" aria-hidden="true"></div>
         <form class="line-form" id="lineForm" autocomplete="off">
           <label class="sr" for="lineInput">오늘의 한 줄 일기</label>
-          <input class="line-input" id="lineInput" type="text" maxlength="40" placeholder="오늘 하루를 한 줄로 적어요">
+          <input class="line-input" id="lineInput" type="text" maxlength="40">
           <button class="btn ghost" type="submit">저장</button>
         </form>
       </div>
@@ -737,11 +713,11 @@ button{cursor:pointer}
     <h2 id="startTitle">새 일기장을 펴요</h2>
     <p id="startLead">시작하기 전에, 왜 열심히 해 보려는지 적어 두세요. 힘 빠지는 날 포동이가 꺼내서 보여 줄게요.</p>
     <label for="motiveInput">내 다짐</label>
-    <textarea id="motiveInput" maxlength="40" rows="2" placeholder="예: 올해는 꼭 영어 공부 습관 만들기"></textarea>
+    <textarea id="motiveInput" maxlength="40" rows="2"></textarea>
     <div class="err" id="startErr"></div>
     <div id="startOpts" style="display:grid;gap:10px">
       <div style="display:grid;gap:4px"><span style="font-size:19px;font-weight:700">하루 목표 이수율</span><div class="opts" id="goalOpts" role="group" aria-label="하루 목표 이수율"></div></div>
-      <div style="display:grid;gap:4px"><span style="font-size:19px;font-weight:700">한 송이 포도알 수</span><div class="opts" id="sizeOpts" role="group" aria-label="한 송이 포도알 수"></div></div>
+      <div id="startSizeRow" style="display:grid;gap:4px"><span style="font-size:19px;font-weight:700">한 송이 포도알 수</span><div class="opts" id="sizeOpts" role="group" aria-label="한 송이 포도알 수"></div></div>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
       <button class="btn ghost" type="button" id="startCancel">닫기</button>
@@ -776,7 +752,7 @@ button{cursor:pointer}
     <div class="login-form">
       <p class="login-lead" id="loginLead" hidden></p>
       <label for="loginName">이름(별명)을 적어 주세요</label>
-      <input id="loginName" maxlength="12" placeholder="예: 대곽이" autocomplete="username">
+      <input id="loginName" maxlength="12" autocomplete="username">
       <div class="pw-row" id="pwRow" hidden>
         <label for="loginPw">비밀번호 (6자 이상)</label>
         <input id="loginPw" type="password" minlength="6" maxlength="72" autocomplete="current-password">
@@ -804,7 +780,7 @@ button{cursor:pointer}
     <div class="dtop"><h2 id="ddayTitle">디데이</h2><img src="podong_cheerup.webp" width="360" height="300" alt=""></div>
     <ul class="dlist" id="ddayList"></ul>
     <form class="dform" id="ddayForm" autocomplete="off" novalidate>
-      <input id="ddayName" type="text" maxlength="12" placeholder="예: 기말고사" aria-label="디데이 이름">
+      <input id="ddayName" type="text" maxlength="12" aria-label="디데이 이름">
       <input id="ddayDate" type="date" aria-label="날짜">
       <button class="btn" type="submit" id="ddaySubmit">적기</button>
     </form>
@@ -873,7 +849,7 @@ button{cursor:pointer}
     <div class="inv-btns"><button class="btn" id="invShare" type="button">초대장 보내기</button><button class="btn ghost" id="invCopy" type="button">링크 복사</button></div>
     <form class="code-form" id="codeForm" autocomplete="off">
       <label for="codeInput">친구 코드</label>
-      <input id="codeInput" maxlength="8" placeholder="ABC234" autocapitalize="characters" spellcheck="false">
+      <input id="codeInput" maxlength="8" autocapitalize="characters" spellcheck="false">
       <button class="btn ghost" type="submit">친구 맺기</button>
     </form>
     <span class="err" id="codeErr" role="alert"></span>
@@ -993,7 +969,6 @@ function ensureDay(s){if(!S.days[s])S.days[s]={goal:S.goal,tasks:[],weather:'',l
 function streak(){let n=0,s=ok(TODAY)?TODAY:addDays(TODAY,-1);while(ok(s)){n++;s=addDays(s,-1);}return n;}
 function needFor(s){const a=items(s);if(!a.length)return 0;return Math.max(0,Math.ceil(goalOf(s)*a.length/100)-a.filter(t=>t.d).length);}
 const dday=l=>{const n=Math.round((parse(l.end)-parse(TODAY))/864e5);return n>0?'D-'+n:n===0?'D-day':'기간 끝';};
-const spanDays=l=>Math.round((parse(l.end)-parse(l.start))/864e5)+1;
 
 /* ---------- crayon grape cluster ---------- */
 let gidSeq=0;
@@ -1131,7 +1106,7 @@ function renderBoard(popIdx){
   $('clusterSub').textContent=ci.pending?'한 송이를 다 채웠어요!':f===0?'첫 포도알을 채워 볼까요?':'다 채우기까지 '+left+'알 남았어요';
   $('clusterBox').innerHTML=grapeSVG(S.size,f,{pop:popIdx,sway:popIdx>=0&&!reduce});
   if(popIdx>=0) burst($('clusterBox').querySelector('svg'),popIdx);
-  $('sizeSeg').innerHTML=[10,15,21,28].map(n=>`<button type="button" data-size="${n}" aria-pressed="${S.size===n}">${n}</button>`).join('');
+  $('boardSize').textContent=S.size+'알';
 }
 function fmtDay(s){const d=parse(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';}
 function renderDay(){
@@ -1145,24 +1120,23 @@ function renderDay(){
   const its=items(view),goal=goalOf(view),r=rate(view),n=its.length,done=its.filter(t=>t.d).length;
   $('goalRow').querySelector('input').disabled=past;
   $('goalRange').value=goal;$('goalOut').textContent=goal+'%';
-  $('rateBig').innerHTML=r+'<small>%</small>';
+  $('rateBig').textContent=r+'%';
   $('barFill').setAttribute('width',Math.max(0,r/100*294).toFixed(1));
   $('barMark').style.left=goal+'%';
   $('doneCount').textContent=n?done+' / '+n+'개 완료':'';
   const st=$('status');st.className='status';
-  if(!n) st.textContent=past?'이날은 계획이 없었어요.':'할 일을 적으면 진행률이 여기 그려져요.';
+  if(!n) st.textContent='';
   else if(ok(view)){st.textContent=past?'이날 포도알을 채웠어요.':'오늘의 포도알을 채웠어요!';st.classList.add('win');}
   else if(future) st.textContent='그날이 되면 체크할 수 있어요.';
   else if(past) st.textContent='이날은 목표에 조금 못 미쳤어요.';
   else st.textContent='목표까지 할 일 '+needFor(view)+'개 남았어요.';
   const list=$('taskList');
-  if(!n) list.innerHTML=`<li class="empty-tasks">${past?'적힌 할 일이 없어요.':'아직 할 일이 없어요. 아래 줄에 적어 보세요.'}</li>`;
+  if(!n) list.replaceChildren();
   else list.innerHTML=its.map(t=>`<li class="task${t.d?' done':''}${t.long?' long':''}" data-id="${t.id}">
     <button class="chk" type="button" role="checkbox" aria-checked="${t.d}" aria-label="${esc(t.t)} 완료" ${isToday?'':'disabled'}>
       <svg viewBox="0 0 30 30"><g filter="url(#wobble)"><rect x="4" y="5" width="21" height="21" rx="3" fill="#fff" stroke="#2C2C3A" stroke-width="2.2"/>
       <path class="tick" d="M7 15 L13 22 L28 3" stroke="#C9362B" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
     <span class="txt${past?'':' can-edit'}">${esc(t.t)}${t.long?`<span class="ltag">${dday(t.long)}</span>`:''}</span>${focusOf(t,view)?`<span class="study" aria-label="공부한 시간 ${hm(focusOf(t,view))}">${hm(focusOf(t,view))}</span>`:''}${isToday&&!t.d?`<button class="tmr" type="button" aria-label="${esc(t.t)} 집중 타이머">${CLOCK}</button>`:focusOf(t,view)?'<span class="tmr-gap"></span>':''}${past||t.long?'':`<button class="del" type="button" aria-label="${esc(t.t)} 지우기">×</button>`}</li>`).join('');
-  renderLongs();
   $('addForm').hidden=past;$('lockNote').hidden=!past;
   const line=d&&d.line||'';
   renderWongo(line);
@@ -1284,12 +1258,6 @@ function editTask(li,t){
 }
 $('addForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('taskInput').value.trim();if(!v||view<TODAY)return;
-  if($('multiChk').checked){
-    const end=$('endInput').value;if(!end||end<=view){toast('끝나는 날을 시작한 날 다음으로 골라 주세요');return;}
-    const l={id:uid(),t:v,start:view,end,done:{},fin:null};
-    commit(()=>{S.longs=S.longs||[];S.longs.push(l);},()=>say(`${q(v)}, ${spanDays(l)}일 동안 같이 하자!`,'매일 할 일 목록에 같이 나올게',true));
-    $('taskInput').value='';$('multiChk').checked=false;$('multiEnd').hidden=true;return;
-  }
   commit(()=>{ensureDay(view).tasks.push({id:uid(),t:v,d:false});},()=>say(view===TODAY?`좋아, ${q(v)} 적어 뒀어. 같이 해 보자!`:`${q(v)}, ${fmtDay(view)}에 하기로 적어 뒀어`,null,false));
   $('taskInput').value='';$('taskInput').focus();
 });
@@ -1306,28 +1274,8 @@ $('lineForm').addEventListener('submit',e=>{e.preventDefault();if(view<TODAY)ret
 $('prevDay').onclick=()=>{view=addDays(view,-1);renderDay();renderStrip();};
 $('nextDay').onclick=()=>{view=addDays(view,1);renderDay();renderStrip();};
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.dayb');if(!b)return;view=b.dataset.day;renderDay();renderStrip();});
-$('sizeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(!b)return;const n=+b.dataset.size;if(n===S.size)return;
-  S.size=n;S.acked=Math.floor(successList().length/n);save();renderAll(-1);toast('한 송이를 포도알 '+n+'개로 바꿨어요');});
 $('soundBtn').onclick=()=>{S.sound=!S.sound;save();renderChrome();if(S.sound)sound('tick');};
 
-
-/* long tasks */
-let armDel=null;
-function renderLongs(){
-  const L=(S.longs||[]).slice().sort((a,b)=>(!!a.fin-!!b.fin)||a.end.localeCompare(b.end));
-  $('longCount').textContent=L.filter(l=>!l.fin).length?'진행 중 '+L.filter(l=>!l.fin).length+'개':'';
-  if(!L.length){$('longList').innerHTML='<li class="long-empty">시험 공부, 책 한 권 읽기처럼 며칠 걸리는 일은 위에서 "여러 날에 걸쳐 할 일"을 체크하고 적어요. 기간 동안 매일 할 일에 같이 나와요.</li>';return;}
-  $('longList').innerHTML=L.map(l=>{const total=spanDays(l),did=Object.keys(l.done||{}).length,pct=Math.round(did/total*100),a=parse(l.start),b=parse(l.end);
-    return `<li class="lg${l.fin?' fin':''}" data-l="${l.id}"><div class="lg-top"><b>${esc(l.t)}</b><span>${l.fin?'끝냄':dday(l)}</span></div>
-    <div class="lg-meta"><span>${a.getMonth()+1}.${a.getDate()} – ${b.getMonth()+1}.${b.getDate()} (${total}일)</span><span>${did}일 했어요</span></div>
-    <div class="lg-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
-    <div class="lg-act">${l.fin?'':'<button type="button" class="done" data-act="fin">다 끝냈어요</button>'}<button type="button" data-act="del">${armDel===l.id?'정말 지울까요?':'지우기'}</button></div></li>`;}).join('');
-}
-$('longList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-l]').dataset.l;const l=(S.longs||[]).find(x=>x.id===id);if(!l)return;
-  if(b.dataset.act==='fin'){commit(()=>{l.fin=TODAY<l.start?l.start:TODAY;});say(`${q(l.t)} 끝까지 해냈어!`,'정말 대단해. 오래 걸리는 일을 해낸 거야',true);}
-  else if(armDel!==id){armDel=id;renderLongs();}
-  else{armDel=null;commit(()=>{S.longs=S.longs.filter(x=>x.id!==id);});toast('여러 날 할 일을 지웠어요');}});
-$('multiChk').addEventListener('change',e=>{$('multiEnd').hidden=!e.target.checked;if(e.target.checked&&!$('endInput').value){$('endInput').value=addDays(view,6);}$('endInput').min=addDays(view,1);});
 
 /* 포동이 story */
 const SEEN='hanal-story-seen';
@@ -1366,12 +1314,16 @@ $('storyBack').onclick=()=>{
 $('storyBtn').onclick=()=>openStory(true);
 /* start / motive modal */
 let draft={goal:70,size:15},startMode='new';
+function canChooseBoardSize(){
+  return S.sample||(!S.motive&&S.size===15&&!S.acked&&!Object.keys(S.days).length&&!(S.longs||[]).length);
+}
 function openStart(mode,fromStory){
   startMode=mode;draft={goal:S.goal,size:S.size};
   $('startTitle').textContent=mode==='new'?'새 일기장을 펴요':'내 다짐 고치기';
   $('startLead').textContent=fromStory?'기억하고 싶은 다짐을 한 줄로 적고, 하루 목표를 정해요.':mode==='new'?'시작하기 전에, 왜 열심히 해 보려는지 적어 두세요. 힘 빠지는 날 포동이가 꺼내서 보여 줄게요.':'다짐은 언제든 고칠 수 있어요.';
   $('startTitle').textContent=fromStory?'내 다짐':$('startTitle').textContent;
   $('startOpts').hidden=mode!=='new';
+  $('startSizeRow').hidden=mode!=='new'||!canChooseBoardSize();
   $('startSubmit').textContent=mode==='new'?'포도판 만들기':'저장';
   $('startCancel').hidden=mode==='new'&&!S.sample&&!S.motive;
   $('motiveInput').value=mode==='new'?'':S.motive;$('startErr').textContent='';
@@ -1382,12 +1334,18 @@ function drawOpts(){
   $('sizeOpts').innerHTML=[10,15,21,28].map(v=>`<button type="button" data-s="${v}" aria-pressed="${draft.size===v}">${v}알</button>`).join('');
 }
 $('goalOpts').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){draft.goal=+b.dataset.g;drawOpts();}});
-$('sizeOpts').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){draft.size=+b.dataset.s;drawOpts();}});
+$('sizeOpts').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&startMode==='new'&&canChooseBoardSize()){draft.size=+b.dataset.s;drawOpts();}});
 $('startCancel').onclick=()=>{$('startOverlay').hidden=true;};
 $('startForm').addEventListener('submit',e=>{
   e.preventDefault();const m=$('motiveInput').value.trim();
   if(!m){$('startErr').textContent='다짐을 한 줄만 적어 주세요. 짧아도 괜찮아요.';$('motiveInput').focus();return;}
-  if(startMode==='new'){const snd=S.sound;S=blank(snd);S.goal=draft.goal;S.size=draft.size;view=TODAY;}
+  if(startMode==='new'){
+    const chooseSize=canChooseBoardSize();
+    if(S.sample)S=blank(S.sound);
+    S.goal=draft.goal;
+    if(chooseSize)S.size=draft.size;
+    view=TODAY;
+  }
   S.motive=m;save();$('startOverlay').hidden=true;renderAll(-1);setTimeout(autoWeather,1500);
   say(startMode==='new'?`${q(m)}, 멋진 다짐이야!`:'다짐을 새로 적었어!',startMode==='new'?'나는 포동이야. 오늘 할 일부터 적어 볼까?':null,true);
   if(startMode==='new')$('taskInput').focus();
