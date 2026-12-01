@@ -169,35 +169,52 @@ function prev(s){const a=s.split('-').map(Number);const d=new Date(a[0],a[1]-1,a
 
 let rows=[],sel=null,shown=30;
 function key(r){return r.user_id+'|'+r.name;}
+function accountRows(records,accounts){
+  const accountsWithRecords=new Set(records.map(row=>row.user_id));
+  const empty=accounts.filter(account=>!accountsWithRecords.has(account.user_id))
+    .map(account=>({...account,updated_at:null,data:{days:{}}}));
+  return [...records,...empty].map(row=>{
+    const data=row.data||{days:{}};
+    return {...row,data,sum:summary(data)};
+  }).sort((a,b)=>Date.parse(b.updated_at||b.created_at)-Date.parse(a.updated_at||a.created_at));
+}
 async function loadAll(){
   $('users').innerHTML='<p class="empty">불러오는 중이에요…</p>';
   const adm=await rest('admins?select=user_id');
   if(!adm.length){$('users').innerHTML='';$('detail').innerHTML='<p class="empty">이 계정은 관리자로 등록되지 않았어요. setup.sql 의 마지막 줄을 실행해 주세요.</p>';$('stats').innerHTML='';return;}
-  const seenN=new Set();
-  rows=(await rest('records?select=user_id,name,data,updated_at&order=updated_at.desc')).filter(r=>{if(seenN.has(r.name))return false;seenN.add(r.name);return true;}).map(r=>({...r,data:r.data||{days:{}},sum:summary(r.data||{days:{}})}));
+  const [records,accounts]=await Promise.all([
+    rest('records?select=user_id,name,data,updated_at&order=updated_at.desc'),
+    rest('rpc/admin_account_list')
+  ]);
+  rows=accountRows(records,accounts);
   $('updated').textContent='불러온 시각 '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
   renderStats();renderList();
   if(sel&&!rows.some(r=>key(r)===sel))sel=null;
   renderDetail();
 }
 function renderStats(){
-  const today=rows.filter(r=>r.updated_at.slice(0,10)===TODAY||new Date(r.updated_at)>new Date(Date.now()-864e5)).length;
+  const today=rows.filter(r=>r.updated_at&&(r.updated_at.slice(0,10)===TODAY||new Date(r.updated_at)>new Date(Date.now()-864e5))).length;
   const g=rows.reduce((a,r)=>a+r.sum.grapes,0),d=rows.reduce((a,r)=>a+r.sum.diaries,0);
-  $('stats').innerHTML=[[rows.length,'포도판 쓰는 사람'],[today,'최근 하루 동안 기록'],[g,'채운 포도알 전부'],[d,'쓴 그림일기 전부']]
+  $('stats').innerHTML=[[new Set(rows.map(row=>row.user_id)).size,'가입한 사람'],[today,'최근 하루 동안 기록'],[g,'채운 포도알 전부'],[d,'쓴 그림일기 전부']]
     .map(([n,l])=>`<div class="stat sheet"><b>${n}</b><span>${l}</span></div>`).join('');
 }
 function renderList(){
   const q=$('q').value.trim();const list=rows.filter(r=>!q||r.name.includes(q));
-  if(!rows.length){$('users').innerHTML='<p class="empty">아직 서버에 올라온 기록이 없어요. 사용자가 새 버전에 들어오면 하나씩 생겨요.</p>';return;}
+  if(!rows.length){$('users').innerHTML='<p class="empty">아직 가입한 사람이 없어요.</p>';return;}
   if(!list.length){$('users').innerHTML='<p class="empty">찾는 이름이 없어요.</p>';return;}
-  const dup={};rows.forEach(r=>{dup[r.name]=(dup[r.name]||0)+1;});
+  const dup=Object.create(null);rows.forEach(r=>{dup[r.name]=(dup[r.name]||0)+1;});
   $('users').innerHTML=list.map(r=>`<button type="button" class="user" data-k="${esc(key(r))}" aria-current="${key(r)===sel}">
-    <b>${esc(r.name)}${dup[r.name]>1?` <small style="color:var(--muted);font-size:14px">기기 ${esc(r.user_id.slice(0,4))}</small>`:''}</b><span class="g">포도알 ${r.sum.grapes}</span>
-    <span class="m">${esc(ago(r.updated_at))} · 일기 ${r.sum.diaries}편${r.data.motive?' · “'+esc(r.data.motive)+'”':''}</span></button>`).join('');
+    <b>${esc(r.name)}${dup[r.name]>1?` <small style="color:var(--muted);font-size:14px">계정 ${esc(r.user_id.slice(0,4))}</small>`:''}</b><span class="g">포도알 ${r.sum.grapes}</span>
+    <span class="m">${r.updated_at?esc(ago(r.updated_at))+' · 일기 '+r.sum.diaries+'편':'가입 완료 · 기록 없음'}${r.data.motive?' · “'+esc(r.data.motive)+'”':''}</span></button>`).join('');
 }
 function renderDetail(){
   const r=rows.find(x=>key(x)===sel);
   if(!r){$('detail').innerHTML='<p class="empty">왼쪽에서 사용자를 골라 주세요.</p>';return;}
+  if(!r.updated_at){
+    const joinedAt=esc(new Date(r.created_at).toLocaleString('ko-KR'));
+    $('detail').innerHTML='<div class="dhead"><h2>'+esc(r.name)+'</h2><span>가입 '+joinedAt+'</span></div><p class="empty">아직 저장된 포도판 기록이 없어요.</p>';
+    return;
+  }
   const D=r.data,S=r.sum,n=D.size||15,acked=D.acked||0;
   const cur=Math.min(n,S.grapes-acked*n<0?0:S.grapes-acked*n);
   const days=Object.keys(D.days||{}).filter(s=>s<=TODAY&&(items(D,s).length||(D.days[s].line||'').trim())).sort().reverse();
