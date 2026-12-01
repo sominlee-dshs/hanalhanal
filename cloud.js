@@ -93,7 +93,7 @@
   function signOut(){
     const t = sess && sess.access_token;
     if (t) fetch(api + '/auth/v1/logout', { method: 'POST', headers: { apikey: C.anonKey, Authorization: 'Bearer ' + t } }).catch(() => {});
-    sess = null; ls.del(SK); ls.del(DK);
+    sess = null; lastBuddy = ''; ls.del(SK); ls.del(DK);
   }
   const currentName = () => (sess && sess.name) || '';
 
@@ -162,7 +162,49 @@
     addEventListener('online', () => schedule(500));
     addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) flush(true); });
   }
-  window.HanalCloud = { on: ON, signIn, signOut, currentName, pull, merge, changed, norm };
+  /* ---------- 친구 ----------
+     친구에게는 포도 요약(오늘 채웠는지, 포도알 수, 채운 날짜)만 올려요. 일기와 할 일 내용은 안 올라가요. */
+  async function rpc(fn, args){
+    const r = await rest('rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) });
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  }
+  let lastBuddy = '';
+  async function pushBuddy(sum){
+    if (!sess) return;
+    const body = Object.assign({ user_id: sess.uid, name: sess.name, updated_at: new Date().toISOString() }, sum);
+    const key = JSON.stringify(Object.assign({}, body, { updated_at: 0 }));
+    if (key === lastBuddy) return;
+    await rest('buddies?on_conflict=user_id', {
+      method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body)
+    });
+    lastBuddy = key;
+  }
+  async function friends(){
+    if (!sess) return { me: null, list: [] };
+    const cols = 'user_id,name,code,day,day_rate,day_ok,grapes,bunch,size,streak,ok_days';
+    const [a, b] = await Promise.all([
+      rest('friends?select=friend_id,created_at&order=created_at').then(r => r.json()),
+      rest('buddies?select=' + cols).then(r => r.json())
+    ]);
+    const by = {}; b.forEach(x => { by[x.user_id] = x; });
+    return { me: by[sess.uid] || null, list: a.map(f => Object.assign({ since: f.created_at }, by[f.friend_id] || { user_id: f.friend_id, name: '' })).filter(f => f.name) };
+  }
+  async function inviteName(code){
+    try {
+      const r = await fetch(api + '/rest/v1/rpc/invite_name', {
+        method: 'POST', headers: { apikey: C.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code })
+      });
+      return r.ok ? await r.json() : null;
+    } catch(e){ return null; }
+  }
+  const addFriend = code => rpc('add_friend', { p_code: code });
+  const removeFriend = id => rpc('remove_friend', { p_friend: id });
+  const cheer = id => rpc('send_cheer', { p_to: id });
+  const takeCheers = () => rpc('take_cheers');
+  const myId = () => (sess && sess.uid) || '';
+
+  window.HanalCloud = { on: ON, signIn, signOut, currentName, pull, merge, changed, norm,
+    pushBuddy, friends, inviteName, addFriend, removeFriend, cheer, takeCheers, myId };
   /* 포동이 알림에서 써요: 로그인한 채로 서버 부르기, 엣지 함수 부르기 */
   window.HanalCloud.rest = rest;
   window.HanalCloud.callFn = async (fn, body) => {
