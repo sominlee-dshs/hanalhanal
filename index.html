@@ -81,10 +81,7 @@ button{cursor:pointer}
 .podwrap{position:relative;display:block;flex:none}
 .buddy .podwrap{width:128px}
 .podwrap img{width:100%;height:auto;display:block}
-.podwrap .crown{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.podwrap.alt .crown{display:none}
 .podwrap.wilt img{filter:saturate(.35) sepia(.3) brightness(.97);transform:rotate(-7deg) translateY(5px) scaleY(.93);transform-origin:50% 100%;transition:filter .6s,transform .6s}
-.podwrap.wilt .crown{transform:rotate(-7deg) translateY(8px);transform-origin:50% 100%}
 .buddy-foot{display:flex;justify-content:flex-end;margin-top:-6px}
 .deco-btn{display:inline-flex;align-items:center;gap:6px}
 .deco-btn small{color:var(--muted);font-size:15px;text-decoration:none}
@@ -420,7 +417,7 @@ button{cursor:pointer}
 @keyframes stampin{0%{transform:scale(2.2) rotate(-16deg);opacity:0}100%{transform:rotate(-16deg);opacity:.9}}
 .evo-stage .podwrap.grow{animation:grow 1s cubic-bezier(.3,1.5,.5,1)}
 @keyframes grow{0%{transform:scale(.45) translateY(20px);opacity:0}60%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
-.evo-say{margin:2px 0 4px;background:var(--note);padding:6px 14px;font-size:18px;line-height:1.35;color:var(--ink);transform:rotate(1.2deg);box-shadow:0 2px 5px rgba(0,0,0,.1);word-break:keep-all}
+.evo-say{margin:2px 0 4px;padding:0 8px;font-size:19px;line-height:1.35;color:var(--ink);word-break:keep-all}
 .evo-path{position:relative;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding-top:2px}
 .evo-path::before{content:"";position:absolute;left:10%;right:10%;top:24px;border-top:2.5px dashed #B9A88E}
 .evo-path figure{position:relative;margin:0;display:grid;justify-items:center;gap:1px}
@@ -781,7 +778,7 @@ button{cursor:pointer}
 </div>
 <div class="overlay" id="decoOverlay" hidden>
   <div class="evo-card" id="evoCard" role="dialog" aria-modal="true" aria-labelledby="decoTitle">
-    <i class="tape" style="left:14%;transform:rotate(-7deg)"></i><i class="tape" style="right:14%;transform:rotate(5deg)"></i>
+    <i class="tape" style="left:50%;margin-left:-33px;transform:rotate(-4deg)"></i>
     <p class="evo-top" id="evoTop"></p>
     <h2 id="decoTitle">포동이 자라기</h2>
     <div class="evo-stage">
@@ -1324,11 +1321,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('decoOv
    포도알(목표 지킨 날)을 모을수록 자라요. 단계는 S.evo 에 같이 저장돼서 서버 기록(records)에도 올라가요.
    사흘 넘게 포도알을 못 채우면 시들시들해지고, 오늘 포도알을 채우면 다시 기운이 나요. (단계가 내려가지는 않아요) */
 const EVO=[
-  {k:'seed',  n:'포도씨',     need:0, img:'podong_seed.svg',  say:'나 아직 포도씨야. 포도알 모아 주면 싹이 날 거야!'},
-  {k:'sprout',n:'새싹',       need:3, img:'podong_sprout.svg',say:'조금만 더 크면 포동이가 될 거야!'},
-  {k:'green', n:'초록 포동이',need:7, img:'podong_green.webp',say:'아직 덜 익었어. 햇볕 쬐는 중!'},
-  {k:'purple',n:'보라 포동이',need:15,img:'podong.webp',      say:'보라색으로 잘 익었어! 다 네 덕분이야'},
-  {k:'king',  n:'왕관 포동이',need:30,img:'podong.webp',      say:'포도송이 왕관을 받았어! 우리 진짜 대단하다'}];
+  {k:'seed',  n:'포도씨',     need:0, img:'podong_seed.webp',  say:'나 아직 포도씨야. 포도알 모아 주면 싹이 날 거야!'},
+  {k:'sprout',n:'새싹',       need:1, img:'podong_sprout.webp',say:'조금만 더 크면 포동이가 될 거야!'},
+  {k:'green', n:'초록 포동이',need:3, img:'podong_green.webp',say:'아직 덜 익었어. 햇볕 쬐는 중!'},
+  {k:'purple',n:'보라 포동이',need:7,img:'podong.webp',      say:'보라색으로 잘 익었어! 다 네 덕분이야'},
+  {k:'king',  n:'왕관 포동이',need:15,img:'podong_king.webp',      say:'포도송이 왕관을 받았어! 우리 진짜 대단하다'}];
 const WILT_DAYS=3;
 const evoCount=()=>successList().length;
 function evoIdx(n){n=n==null?evoCount():n;let i=0;EVO.forEach((e,j)=>{if(n>=e.need)i=j;});return Math.max(i,S.sample?0:((S.evo&&S.evo.stage)||0));}
@@ -1338,23 +1335,15 @@ function missedDays(){
 }
 const wilted=()=>!S.sample&&missedDays()>=WILT_DAYS;
 function evoFace(f){
-  const k=EVO[evoIdx()].k;
+  const k=EVO[evoIdx()].k,calm=f==='smile'||f==='sleep';
+  if(calm&&wilted()&&(k==='green'||k==='purple'||k==='king'))return k==='green'?'podong_green_wilt.webp':'podong_wilt.webp';
+  if(k==='king'&&f==='smile')return 'podong_king.webp';
   if(k==='purple'||k==='king')return FACE[f]||FACE.smile;
   if(k==='green')return f==='sleep'?'podong_green_sleep.webp':'podong_green.webp';
   return EVO[evoIdx()].img;
 }
-const CROWN_G=`<g transform="translate(176 50) rotate(-10) scale(1.3)" filter="url(#crayon)">
-  <path d="M-46 30 L-52 -16 L-26 6 L0 -30 L26 6 L52 -16 L46 30 Z" fill="#FFD75E" stroke="#8A5A12" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M-46 30 h92 v10 h-92 z" fill="#F6C343" stroke="#8A5A12" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="-22" cy="16" r="7" fill="#8A4FCF" stroke="#4E2390" stroke-width="2.5"/><circle cx="0" cy="12" r="8" fill="#8A4FCF" stroke="#4E2390" stroke-width="2.5"/><circle cx="22" cy="16" r="7" fill="#8A4FCF" stroke="#4E2390" stroke-width="2.5"/>
-  <circle cx="-11" cy="26" r="6" fill="#A46BE0" stroke="#4E2390" stroke-width="2.5"/><circle cx="11" cy="26" r="6" fill="#A46BE0" stroke="#4E2390" stroke-width="2.5"/>
-  <path d="M-36 -2 l-4 -6" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round"/></g>`;
-const CROWN=`<svg class="crown" viewBox="0 0 360 300" aria-hidden="true">${CROWN_G}</svg>`;
-function dressPod(w,i,wilt){
-  const c=w.querySelector('.crown'),king=EVO[i].k==='king';
-  if(king&&!c)w.insertAdjacentHTML('beforeend',CROWN);if(!king&&c)c.remove();
-  w.classList.toggle('wilt',!!wilt);
-}
+/* 포도씨, 새싹은 시든 그림이 따로 없어서 색을 빼고 기울여요 */
+function dressPod(w,i,wilt){w.classList.toggle('wilt',!!wilt&&i<2);}
 function applyEvo(){
   const i=evoIdx(),w=$('buddy');dressPod(w,i,wilted());
   const img=w.querySelector('img'),src=evoFace(curFace);if(img&&!img.src.endsWith(src))img.src=src;
@@ -1374,7 +1363,7 @@ const stageImg=i=>EVO[i].k==='green'?'podong_green.webp':EVO[i].img;
 function renderDeco(grew){
   const i=evoIdx(),n=evoCount(),w=$('decoPod'),img=w.querySelector('img'),wl=wilted(),nx=EVO[i+1];
   grew=grew&&i>0;$('evoCard').classList.toggle('grew',!!grew);
-  img.src=stageImg(i);img.alt=EVO[i].n;dressPod(w,i,wl&&!grew);
+  img.src=wl&&!grew&&i>=2?(i===2?'podong_green_wilt.webp':'podong_wilt.webp'):stageImg(i);img.alt=EVO[i].n;dressPod(w,i,wl&&!grew);
   if(grew)$('evoPrev').src=stageImg(i-1);
   w.classList.remove('grow');void w.offsetWidth;if(grew&&!reduce)w.classList.add('grow');
   const d=new Date();$('evoTop').textContent=grew?`${d.getMonth()+1}월 ${d.getDate()}일`:'포동이 자라기';
