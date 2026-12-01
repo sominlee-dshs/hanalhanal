@@ -182,15 +182,15 @@
     });
     lastBuddy = key;
   }
+  /* 내가 팔로우하는 사람들 (홈 화면 줄). me 는 내 요약. */
   async function friends(){
     if (!sess) return { me: null, list: [] };
-    const cols = 'user_id,name,code,day,day_rate,day_ok,grapes,bunch,size,streak,ok_days';
-    const [a, b] = await Promise.all([
-      rest('friends?select=friend_id,created_at&order=created_at').then(r => r.json()),
-      rest('buddies?select=' + cols).then(r => r.json())
-    ]);
+    const cols = 'user_id,name,code,day,day_rate,day_ok,grapes,bunch,size,streak,ok_days,stage,cards,handle';
+    const a = await rest('follows?select=followee_id,created_at&follower_id=eq.' + sess.uid + '&accepted=is.true&order=created_at').then(r => r.json());
+    const ids = [sess.uid].concat(a.map(f => f.followee_id));
+    const b = await rest('buddies?select=' + cols + '&user_id=in.(' + ids.join(',') + ')').then(r => r.json());
     const by = {}; b.forEach(x => { by[x.user_id] = x; });
-    return { me: by[sess.uid] || null, list: a.map(f => Object.assign({ since: f.created_at }, by[f.friend_id] || { user_id: f.friend_id, name: '' })).filter(f => f.name) };
+    return { me: by[sess.uid] || null, list: a.map(f => Object.assign({ since: f.created_at }, by[f.followee_id] || { user_id: f.followee_id, name: '' })).filter(f => f.name) };
   }
   async function inviteName(code){
     try {
@@ -205,9 +205,18 @@
   const cheer = id => rpc('send_cheer', { p_to: id });
   const takeCheers = () => rpc('take_cheers');
   const myId = () => (sess && sess.uid) || '';
+  const follow = id => rpc('follow', { p_id: id });
+  const unfollow = id => rpc('unfollow', { p_id: id });
+  const searchPeople = q => rpc('search_people', { p_q: q });
+  const profile = id => rpc('profile', { p_id: id });
+  const followList = (id, kind) => rpc('follow_list', { p_id: id, p_kind: kind });
+  const setHandle = h => rpc('set_handle', { p_handle: h });
+  const acceptFollow = id => rpc('accept_follow', { p_id: id });
+  const removeFollower = id => rpc('remove_follower', { p_id: id });
 
   window.HanalCloud = { on: ON, signIn, signOut, currentName, pull, merge, changed, norm,
-    pushBuddy, friends, inviteName, addFriend, removeFriend, cheer, takeCheers, myId };
+    pushBuddy, friends, inviteName, addFriend, removeFriend, cheer, takeCheers, myId,
+    follow, unfollow, searchPeople, profile, followList, acceptFollow, removeFollower, setHandle };
   /* 포동이 알림에서 써요: 로그인한 채로 서버 부르기, 엣지 함수 부르기 */
   window.HanalCloud.rest = rest;
   window.HanalCloud.callFn = async (fn, body) => {
