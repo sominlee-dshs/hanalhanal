@@ -206,6 +206,21 @@ button{cursor:pointer}
 .soon{font-size:15px;border:1.5px solid var(--red);color:var(--red);border-radius:999px;padding:0 8px;margin-left:6px;font-weight:400;vertical-align:3px}
 
 /* long tasks */
+.multi{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:17px;color:var(--muted)}
+.multi input[type=checkbox]{accent-color:var(--grape);width:18px;height:18px;vertical-align:-3px}
+.multi input[type=date]{font:inherit;font-size:17px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:2px 4px}
+.longs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lg{display:grid;gap:4px;border:1.5px dashed var(--rule);padding:8px 10px}
+.lg.fin{opacity:.6}
+.lg-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lg-top b{font-weight:400;font-size:20px;overflow-wrap:anywhere;min-width:0}
+.lg-top span{font-size:15px;color:var(--red);white-space:nowrap}
+.lg-meta{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:var(--muted);flex-wrap:wrap}
+.lg-bar{height:8px;border-radius:4px;background:var(--rule-soft);overflow:hidden}
+.lg-bar i{display:block;height:100%;background:var(--grape)}
+.lg-act{display:flex;gap:12px;justify-content:flex-end}
+.lg-act button{border:0;background:none;font-size:16px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
+.lg-act button.done{color:var(--grape)}
 .ltag{display:inline-block;margin-left:8px;font-size:15px;color:var(--pen);border:1.5px solid var(--rule);border-radius:999px;padding:0 8px;text-decoration:none;vertical-align:2px;line-height:1.5}
 .task.done .ltag{text-decoration:none}
 .add{flex-wrap:wrap}
@@ -654,8 +669,14 @@ button{cursor:pointer}
           <label class="sr" for="taskInput">새 할 일</label>
           <input id="taskInput" type="text" maxlength="40">
           <button class="btn" type="submit">적기</button>
+          <div class="multi"><label><input type="checkbox" id="multiChk"> 여러 날에 걸쳐 할 일</label><span id="multiEnd" hidden><label for="endInput">끝나는 날</label> <input type="date" id="endInput"></span></div>
         </form>
         <p class="lock" id="lockNote" hidden>지난 날은 고칠 수 없어요.</p>
+      </div>
+
+      <div class="sect" id="longSect" hidden>
+        <div class="sect-h"><h3>여러 날 할 일</h3><span id="longCount"></span></div>
+        <ul class="longs" id="longList"></ul>
       </div>
 
       <div class="sect">
@@ -968,6 +989,7 @@ function clusterInfo(){
 function ensureDay(s){if(!S.days[s])S.days[s]={goal:S.goal,tasks:[],weather:'',line:''};return S.days[s];}
 function streak(){let n=0,s=ok(TODAY)?TODAY:addDays(TODAY,-1);while(ok(s)){n++;s=addDays(s,-1);}return n;}
 function needFor(s){const a=items(s);if(!a.length)return 0;return Math.max(0,Math.ceil(goalOf(s)*a.length/100)-a.filter(t=>t.d).length);}
+const spanDays=l=>Math.round((parse(l.end)-parse(l.start))/864e5)+1;
 const dday=l=>{const n=Math.round((parse(l.end)-parse(TODAY))/864e5);return n>0?'D-'+n:n===0?'D-day':'기간 끝';};
 
 /* ---------- crayon grape cluster ---------- */
@@ -1141,6 +1163,7 @@ function renderDay(){
   const line=d&&d.line||'';
   renderWongo(line);
   $('lineInput').value=line;$('lineForm').hidden=past;
+  renderLongs();
 }
 function renderWongo(text){
   const ch=Array.from(text).slice(0,40);
@@ -1258,9 +1281,33 @@ function editTask(li,t){
 }
 $('addForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('taskInput').value.trim();if(!v||view<TODAY)return;
+  if($('multiChk').checked){
+    const end=$('endInput').value;if(!end||end<=view){toast('끝나는 날을 시작한 날 다음으로 골라 주세요');return;}
+    const l={id:uid(),t:v,start:view,end,done:{},fin:null};
+    commit(()=>{S.longs=S.longs||[];S.longs.push(l);},()=>say(`${q(v)}, ${spanDays(l)}일 동안 같이 하자!`,'매일 할 일 목록에 같이 나올게',true));
+    $('taskInput').value='';$('multiChk').checked=false;$('multiEnd').hidden=true;return;
+  }
   commit(()=>{ensureDay(view).tasks.push({id:uid(),t:v,d:false});},()=>say(view===TODAY?`좋아, ${q(v)} 적어 뒀어. 같이 해 보자!`:`${q(v)}, ${fmtDay(view)}에 하기로 적어 뒀어`,null,false));
   $('taskInput').value='';$('taskInput').focus();
 });
+/* long tasks */
+let armDel=null;
+function renderLongs(){
+  const L=(S.longs||[]).slice().sort((a,b)=>(!!a.fin-!!b.fin)||a.end.localeCompare(b.end));
+  $('longSect').hidden=!L.length;
+  $('longCount').textContent=L.filter(l=>!l.fin).length?'진행 중 '+L.filter(l=>!l.fin).length+'개':'';
+  if(!L.length){$('longList').replaceChildren();return;}
+  $('longList').innerHTML=L.map(l=>{const total=spanDays(l),did=Object.keys(l.done||{}).length,pct=Math.round(did/total*100),a=parse(l.start),b=parse(l.end);
+    return `<li class="lg${l.fin?' fin':''}" data-l="${l.id}"><div class="lg-top"><b>${esc(l.t)}</b><span>${l.fin?'끝냄':dday(l)}</span></div>
+    <div class="lg-meta"><span>${a.getMonth()+1}.${a.getDate()} – ${b.getMonth()+1}.${b.getDate()} (${total}일)</span><span>${did}일 했어요</span></div>
+    <div class="lg-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="lg-act">${l.fin?'':'<button type="button" class="done" data-act="fin">다 끝냈어요</button>'}<button type="button" data-act="del">${armDel===l.id?'정말 지울까요?':'지우기'}</button></div></li>`;}).join('');
+}
+$('longList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-l]').dataset.l;const l=(S.longs||[]).find(x=>x.id===id);if(!l)return;
+  if(b.dataset.act==='fin'){commit(()=>{l.fin=TODAY<l.start?l.start:TODAY;});say(`${q(l.t)} 끝까지 해냈어!`,'정말 대단해. 오래 걸리는 일을 해낸 거야',true);}
+  else if(armDel!==id){armDel=id;renderLongs();}
+  else{armDel=null;commit(()=>{S.longs=S.longs.filter(x=>x.id!==id);});toast('여러 날 할 일을 지웠어요');}});
+$('multiChk').addEventListener('change',e=>{$('multiEnd').hidden=!e.target.checked;if(e.target.checked&&!$('endInput').value){$('endInput').value=addDays(view,6);}$('endInput').min=addDays(view,1);});
 $('weather').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||view!==TODAY)return;
   const d=ensureDay(view);d.weather=d.weather===b.dataset.w?'':b.dataset.w;d.wm=1;save();renderDay();
   if(d.weather) say({sun:'날씨 맑음! 산책하기 좋겠다',cloud:'흐린 날엔 차분하게 하나씩',rain:'비 오는 날, 실내에서 할 일부터 해 볼까?',snow:'눈 온다! 따뜻하게 하고 해'}[d.weather],null,false);});
