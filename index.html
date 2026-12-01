@@ -20,7 +20,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poor+Story&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Poor+Story&display=swap">
 <style>
 /* Layout: a primary-school picture diary. Left: the crayon grape field with the praise character. Right: the diary page (date/weather row, goal, to-dos, one-line diary on 원고지). Below: 2-week strip and harvested clusters. Deliberately single-theme: it is a paper notebook. */
 :root{
@@ -378,13 +378,38 @@ button{cursor:pointer}
 .ad-card ins{display:block;min-height:90px}
 .ad-card:has(ins[data-ad-status="unfilled"]){display:none}
 /* 가짜 광고(진짜 광고 전까지): 옛날 신문 광고처럼 포동이 동네 가게를 보여 줘요 */
-.fake-ad{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--ink);background:#fff;padding:8px 12px;text-align:left;box-shadow:2px 3px 0 rgba(58,46,37,.18);transform:rotate(-.3deg)}
-.fake-ad img{width:96px;height:auto;flex:none;margin:-6px -8px -6px -10px}
-.fake-ad .t{display:grid;gap:0;min-width:0}
-.fake-ad b{font-size:21px;color:var(--grape);line-height:1.25}
-.fake-ad span{font-size:16px;color:var(--muted);line-height:1.35}
-.fake-ad i{font-style:normal;font-size:16px;font-weight:700;color:#fff;background:var(--red);border:2px solid var(--ink);border-radius:10px;padding:0 10px;justify-self:start;margin-top:5px;transform:rotate(-2deg)}
-.fake-ad.hot{background:#FFF3E8}
+/* 밈 느낌 광고: 무섭고 웃긴 포동이 */
+.fake-ad{display:block;width:100%;border:0;padding:0;background:none;text-align:center;cursor:pointer;color:#fff}
+.fa{position:relative;overflow:hidden;border:3px solid #111;min-height:150px}
+.fa .meme{font-family:"Black Han Sans","Poor Story",sans-serif;font-weight:400;line-height:1.15;letter-spacing:-.5px;-webkit-text-stroke:1.5px #111;paint-order:stroke fill;text-shadow:0 3px 0 #111}
+.fa .cta{position:absolute;right:8px;bottom:8px;font-family:var(--hand);font-size:15px;font-weight:700;background:#fff;color:#111;border:2px solid #111;border-radius:999px;padding:0 10px}
+/* 1) 어두운 방 + 빨간 눈빛 */
+.fa.dark{background:radial-gradient(circle at 50% 45%,#3a0f12 0,#0b0b0e 70%);padding:12px 12px 34px}
+.fa.dark img{width:150px;height:auto;filter:drop-shadow(0 0 14px #ff2a2a) drop-shadow(0 0 30px #a00) contrast(1.15) saturate(1.2);animation:faShake 2.4s infinite}
+.fa.dark .meme{font-size:30px;color:#fff}
+.fa.dark .meme em{font-style:normal;color:#ff3b3b}
+.fa.dark .time{position:absolute;left:10px;top:8px;font-family:"Black Han Sans",sans-serif;color:#ff3b3b;font-size:18px;letter-spacing:1px}
+/* 2) 가짜광고 / 진짜광고 */
+.fa.split{display:grid;grid-template-columns:1fr 1fr;background:#fff;color:#111}
+.fa.split>div{display:grid;justify-items:center;align-content:start;padding:8px 6px 42px;gap:2px}
+.fa.split>div+div{border-left:3px solid #111;background:#1d1d22;color:#fff}
+.fa.split small{font-family:var(--hand);font-size:15px;font-weight:700;opacity:.75}
+.fa.split b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:19px;line-height:1.2}
+.fa.split img{width:110px;height:auto}
+.fa.split>div+div img{filter:grayscale(.6) brightness(.8)}
+/* 3) 초밀착 째려보기 */
+.fa.stare{background:#7A3FA0;height:170px}
+.fa.stare img{position:absolute;left:50%;top:50%;width:520px;max-width:none;transform:translate(-50%,-38%)}
+.fa.stare .meme{position:absolute;left:0;right:0;bottom:30px;font-size:28px;color:#fff;padding:0 10px}
+.fa.stare .meme.top{top:10px;bottom:auto;font-size:20px;color:#F7E7A6}
+/* 4) 알림 */
+.fa.notif{background:#7A3FA0;padding:16px 14px 36px;display:flex;align-items:center;gap:10px;text-align:left}
+.fa.notif .n{flex:1;background:#fff;color:#111;border:2px solid #111;border-radius:14px;padding:8px 12px;box-shadow:3px 4px 0 #111}
+.fa.notif .n small{display:block;font-size:13px;color:#888}
+.fa.notif .n b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;line-height:1.2;color:#4A2266}
+.fa.notif img{width:100px;height:auto;flex:none;transform:rotate(-8deg)}
+@keyframes faShake{0%,92%,100%{transform:none}94%{transform:translate(-2px,1px) rotate(-2deg)}96%{transform:translate(2px,-1px) rotate(2deg)}98%{transform:translate(-1px,0)}}
+@media (prefers-reduced-motion:reduce){.fa.dark img{animation:none}}
 .foot{text-align:center;font-size:15px;color:var(--muted)}
 .foot a{color:inherit;text-underline-offset:3px}
 .story-nav{display:flex;gap:10px}
@@ -1330,21 +1355,29 @@ function renderAd(){
   if(!window.HANAL_FAKE_AD)return;const card=$('adCard');if(!card)return;
   const a=items(TODAY),left=a.filter(t=>!t.d).length,r=rate(TODAY),g=goalOf(TODAY),st=streak(),h=new Date().getHours(),done=ok(TODAY);
   const need=a.length?Math.max(0,Math.ceil(a.length*g/100)-a.filter(t=>t.d).length):0;
+  const hh=String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0');
+  const cta={add:'할 일 적기 ›',focus:'지금 하기 ›',line:'한 줄 일기 ›'};
+  const T={
+    dark:(img,line,go)=>[`<div class="fa dark"><span class="time">${hh}</span><img src="${img}" width="360" height="300" alt=""><div class="meme">${line}</div><span class="cta">${cta[go]}</span></div>`,go],
+    split:(a1,a2,go)=>[`<div class="fa split"><div><small>공부 한 날</small><img src="podong_proud.webp" width="360" height="300" alt=""><b>${a1}</b></div><div><small>공부 안 한 날</small><img src="podong_wilt.webp" width="324" height="270" alt=""><b>${a2}</b></div><span class="cta">${cta[go]}</span></div>`,go],
+    stare:(top,line,go)=>[`<div class="fa stare"><img src="podong_focus.webp" width="360" height="300" alt=""><div class="meme top">${top}</div><div class="meme">${line}</div><span class="cta">${cta[go]}</span></div>`,go],
+    notif:(img,line,go)=>[`<div class="fa notif"><div class="n"><small>🔔 포동이 · 방금</small><b>${line}</b></div><img src="${img}" width="360" height="300" alt=""><span class="cta">${cta[go]}</span></div>`,go]
+  };
   let k;
-  if(!a.length)k=h>=21?['podong_wilt.webp','벌써 밤인데 할 일이 0개…','포도판이 텅 비어서 포동이가 시들고 있어요','할 일 적으러 가기','add',1]
-    :['podong_focus.webp','오늘 할 일, 아직 하나도 안 적었지?','딱 하나만 적어 봐. 포동이가 지켜볼게 👀','할 일 적기','add'];
-  else if(done)k=[st>=3?'podong_proud.webp':'podong_cheer.webp',st>=2?`연속 ${st}일째 포도알 확보!`:'오늘 포도알 확보!','내일의 너도 이렇게 해 줄 거지? 약속한 거다','한 줄 일기 쓰기','line'];
-  else if(st>=2)k=['podong_bell.webp',`연속 ${st}일… 여기서 끊을 거야?`,`${need}개만 더 하면 오늘 포도알이 채워져요`,'집중 타이머 켜기','focus',1];
-  else if(h>=21)k=['podong_bell.webp',`밤 ${h-12}시. 할 일 ${left}개 남았어`,'포동이 안 자고 기다리는 중이에요. 졸려…','25분만 하기','focus',1];
-  else if(need<=1)k=['podong_cheerup.webp','딱 하나만 더 하면 포도알!',`지금 완료율 ${r}%, 목표는 ${g}%`,'마저 하러 가기','focus'];
-  else k=['podong_focus.webp',`할 일 ${left}개가 너를 기다려요`,'지금 안 하면 이따 더 하기 싫어져. 25분만 같이 하자','집중 타이머 켜기','focus'];
-  const sig=k.join('|');if(card.dataset.sig===sig)return;card.dataset.sig=sig;
+  if(!a.length)k=h>=21?T.dark('podong_wilt.webp','할 일 <em>0개</em>.<br>포동이는 오늘도 기다렸다.','add')
+    :T.notif('podong_focus.webp','오늘 할 일 안 적었지?<br>다 보고 있어.','add');
+  else if(done)k=T.notif(st>=3?'podong_proud.webp':'podong_cheer.webp',st>=2?`연속 ${st}일. 포동이가 너를 인정함.`:'포도알 확보. 오늘은 봐줄게.','line');
+  else if(h>=21||st>=2)k=T.dark('podong_bell.webp',st>=2?`연속 ${st}일 기록,<br>여기서 <em>끊을 거야?</em>`:`아직 <em>${left}개</em> 남았는데<br>자려고?`,'focus');
+  else if(need<=1)k=T.stare('완료율 '+r+'% … 목표 '+g+'%','딱 하나 남았는데?','focus');
+  else k=T.split('포도알 +1','건포도 됨','focus');
+  const sig=k[0];if(card.dataset.sig===sig)return;card.dataset.sig=sig;
   card.querySelector('.fake-ad')?.remove();
-  card.insertAdjacentHTML('beforeend',`<button class="fake-ad${k[5]?' hot':''}" type="button"><img src="${k[0]}" width="360" height="300" alt=""><span class="t"><b>${esc(k[1])}</b><span>${esc(k[2])}</span><i>${esc(k[3])} ›</i></span></button>`);
+  card.insertAdjacentHTML('beforeend',`<button class="fake-ad" type="button">${k[0]}</button>`);
+  const go=k[1];
   card.querySelector('.fake-ad').onclick=()=>{
     if(view!==TODAY){view=TODAY;renderDay();renderStrip();}
-    if(k[4]==='focus')$('menuFocus').click();
-    else{const el=$(k[4]==='line'?'lineInput':'taskInput');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus({preventScroll:true}),350);}
+    if(go==='focus')$('menuFocus').click();
+    else{const el=$(go==='line'?'lineInput':'taskInput');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus({preventScroll:true}),350);}
   };
   card.hidden=false;
 }
