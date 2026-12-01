@@ -490,6 +490,36 @@ button{cursor:pointer}
 .fd-ours b{font-size:20px;color:var(--grape-deep)}
 .fd-ours svg{width:150px;height:auto}
 .fd-ours small{font-size:16px;color:var(--muted)}
+/* 디데이 달력 스티커 */
+.dday{position:relative;display:grid;min-width:82px;padding:0;border:2px solid var(--ink);border-radius:9px 9px 7px 7px;background:var(--sheet);transform:rotate(2.5deg);box-shadow:2px 3px 0 rgba(58,46,37,.22);text-align:center;line-height:1.1;color:var(--ink)}
+.dday::before,.dday::after{content:"";position:absolute;top:-7px;width:5px;height:12px;border-radius:3px;background:var(--ink)}
+.dday::before{left:24%}.dday::after{right:24%}
+.dday .dh{display:block;background:var(--red);color:#fff;font-size:14px;padding:4px 10px 2px;border-radius:6px 6px 0 0;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dday .dn{display:block;font-size:27px;color:var(--red);padding:1px 10px 3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dday.on .dh{background:var(--grape)}
+.dday.on .dn{color:var(--grape);animation:ddWig 2.4s ease-in-out infinite}
+@keyframes ddWig{0%,80%,100%{transform:none}86%{transform:rotate(-6deg) scale(1.08)}93%{transform:rotate(5deg) scale(1.08)}}
+.dday.empty{min-width:0;border:2px dashed var(--rule);background:none;box-shadow:none;transform:rotate(-1deg);padding:4px 12px;color:var(--pen);font-size:17px}
+.dday.empty::before,.dday.empty::after{display:none}
+.dday-modal .dtop{display:flex;align-items:center;gap:6px}
+.dday-modal .dtop img{width:74px;height:auto;margin:-10px -6px -8px auto}
+.dlist{list-style:none;margin:0;padding:0;display:grid;border-top:2px solid var(--rule)}
+.dlist li{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--rule);padding:4px 2px}
+.dlist .dpick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 2px;text-align:left;font-size:20px;border-radius:8px}
+.dlist .dpick:hover{background:var(--note)}
+.dlist .dn{flex:none;min-width:74px;font-size:22px;color:var(--red);font-variant-numeric:tabular-nums}
+.dlist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlist .dt{flex:none;font-size:16px;color:var(--muted)}
+.dlist li.past{opacity:.5}.dlist li.past .dn{color:var(--muted)}
+.dlist li.today .dn{color:var(--grape)}
+.dlist li.edit{background:var(--note)}
+.dlist .none{color:var(--muted);font-size:18px;padding:10px 2px}
+.dform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;align-items:end}
+.dform input{min-width:0;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:6px 4px;font-size:20px;border-radius:0;font-family:inherit;color:inherit}
+.dform input:focus{outline:none;border-bottom-color:var(--grape)}
+.dform #ddayName{grid-column:1/-1}
+.dform .btn{min-height:44px}
+@media (prefers-reduced-motion: reduce){.dday.on .dn{animation:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -519,6 +549,7 @@ button{cursor:pointer}
     </div>
     <div class="top-right">
       <button class="motive" id="motiveBtn" type="button" aria-label="내 다짐 고치기"><b>내 다짐</b><span id="motiveText"></span></button>
+      <button class="dday" id="ddayBtn" type="button" hidden></button>
       <div class="menu-wrap">
         <button class="chip menu-btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel">
           <svg viewBox="0 0 22 18" aria-hidden="true"><g filter="url(#wobble)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 3h18M2 9h18M2 15h18"/></g></svg>메뉴<i class="dot" id="menuDot" hidden></i></button>
@@ -528,6 +559,7 @@ button{cursor:pointer}
             <button class="mi" id="galleryBtn" type="button"><span class="ic" data-ic="gallery"></span><b>전시관</b></button>
             <button class="mi" id="menuFriends" type="button" hidden><span class="ic" data-ic="friends"></span><b>친구 초대</b></button>
             <button class="mi" id="menuFocus" type="button"><span class="ic" data-ic="clock"></span><b>집중 타이머</b><i class="tag" id="menuFocusTag" hidden>집중 중</i></button>
+            <button class="mi" id="menuDday" type="button"><span class="ic" data-ic="cal"></span><b>디데이</b></button>
             <button class="mi" id="menuDeco" type="button"><span class="ic" data-ic="sprout"></span><b>포동이 자라기</b><i class="tag" id="menuDecoTag" hidden>자랐어요</i></button>
           </div>
           <div class="menu-small">
@@ -749,6 +781,19 @@ button{cursor:pointer}
     <div class="gfoot" aria-hidden="true"><span class="lb" id="galSay">우리가 같이 채운 포도판들이야!</span><img src="podong_proud.webp" alt=""></div>
   </div>
   <div class="gfloor" aria-hidden="true"></div>
+</div>
+<div class="overlay" id="ddayOverlay" hidden>
+  <div class="modal dday-modal" role="dialog" aria-modal="true" aria-labelledby="ddayTitle">
+    <div class="dtop"><h2 id="ddayTitle">디데이</h2><img src="podong_cheerup.webp" width="360" height="300" alt=""></div>
+    <ul class="dlist" id="ddayList"></ul>
+    <form class="dform" id="ddayForm" autocomplete="off" novalidate>
+      <input id="ddayName" type="text" maxlength="12" placeholder="예: 기말고사" aria-label="디데이 이름">
+      <input id="ddayDate" type="date" aria-label="날짜">
+      <button class="btn" type="submit" id="ddaySubmit">적기</button>
+    </form>
+    <span class="err" id="ddayErr" role="alert"></span>
+    <div style="display:flex;gap:10px"><button class="btn ghost" id="ddayClose" type="button" style="flex:1;min-height:46px">닫기</button></div>
+  </div>
 </div>
 <div class="overlay" id="pushOverlay" hidden>
   <div class="modal push-modal" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
@@ -1094,6 +1139,7 @@ function renderChrome(){
   $('menuWho').innerHTML=USER?`<b>${esc(USER)}</b> 님의 일기장`:'한알한알 메뉴';
   const b=$('soundBtn');b.setAttribute('aria-pressed',S.sound);$('soundLabel').textContent=S.sound?'소리 켬':'소리 끔';
   applyEvo();
+  renderDday();
   const fresh=evoFresh(),tag=S.evo&&S.evo.seen>=0?'자랐어요':'NEW';
   $('menuDot').hidden=!fresh;
   $('menuDecoTag').hidden=!fresh;$('menuDecoTag').textContent=tag;
@@ -1568,6 +1614,7 @@ const ICONS={
   phone:'<rect x="8" y="3" width="13" height="22" rx="3" fill="#fff" stroke="currentColor" stroke-width="2.2"/><circle cx="14.5" cy="12" r="3.4" fill="#8A4FCF"/><path d="M12 21 h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   sound:'<path d="M4 11 h5 l6-5 v16 l-6-5 h-5 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 10 q3 4 0 8 M22 7 q5 7 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
   bell:'<path d="M14 3 q-7 0-7 9 v5 l-3 4 h20 l-3-4 v-5 q0-9-7-9 z" fill="#FFE27A" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 23 q3 4 6 0" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="21" cy="6" r="3" fill="#8A4FCF"/>',
+  cal:'<rect x="3" y="6" width="22" height="19" rx="3" fill="#fff" stroke="currentColor" stroke-width="2.2"/><path d="M3 12 h22" stroke="currentColor" stroke-width="2"/><path d="M4.2 7 h19.6 v4 h-19.6 z" fill="#C9362B"/><path d="M9 3 v6 M19 3 v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><text x="14" y="22.5" text-anchor="middle" font-size="9" font-weight="700" fill="#C9362B" font-family="sans-serif">D</text>',
   door:'<path d="M6 3 h12 v22 h-12 z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/><path d="M20 14 h6 m-3 -3 l3 3 l-3 3" stroke="#C9362B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
 document.querySelectorAll('.mi .ic').forEach(e=>{e.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true"><g filter="url(#wobble)">${ICONS[e.dataset.ic]}</g></svg>`;});
 function openMenu(){renderChrome();$('menuPanel').hidden=false;$('menuScrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');}
@@ -1584,6 +1631,76 @@ $('menuFocus').onclick=()=>{
   const t=items(TODAY).find(x=>!x.d);
   if(!t){toast(items(TODAY).length?'오늘 할 일을 다 끝냈어요! 새 할 일을 적으면 집중할 수 있어요':'오늘 할 일을 먼저 적어 주세요');$('taskInput').focus();return;}
   openFocus(t);};
+
+
+/* ---------- 디데이 ---------- */
+const DD_MAX=3;
+const ddDiff=d=>Math.round((parse(d)-parse(ymd(new Date())))/864e5);
+const ddLabel=n=>n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n);
+const ddList=()=>(Array.isArray(S.dd)?S.dd:[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const ddMain=()=>ddList().find(x=>ddDiff(x.d)>=0)||null;
+function renderDday(){
+  const b=$('ddayBtn');if(!b)return;
+  if(S.sample){b.hidden=true;return;}
+  b.hidden=false;const m=ddMain();
+  if(!m){b.className='dday empty';b.innerHTML='+ 디데이';b.setAttribute('aria-label','디데이 정하기');return;}
+  const n=ddDiff(m.d);
+  b.className='dday'+(n===0?' on':'');
+  b.innerHTML=`<span class="dh">${esc(m.n)}</span><span class="dn">${ddLabel(n)}</span>`;
+  b.setAttribute('aria-label',`${m.n} ${n===0?'오늘':n+'일 남음'}, 디데이 고치기`);
+}
+let ddEdit=null;
+function ddRenderList(){
+  const a=ddList();
+  $('ddayList').innerHTML=a.length?a.map(x=>{const n=ddDiff(x.d),d=parse(x.d);
+    return `<li class="${n<0?'past':n===0?'today':''}${ddEdit===x.id?' edit':''}"><button class="dpick" type="button" data-dd="${x.id}" aria-label="${esc(x.n)} 고치기"><b class="dn">${ddLabel(n)}</b><span class="nm">${esc(x.n)}</span><span class="dt">${d.getMonth()+1}.${d.getDate()} (${WD[d.getDay()]})</span></button><button class="del" type="button" data-ddx="${x.id}" aria-label="${esc(x.n)} 지우기">×</button></li>`;}).join('')
+    :'<li class="none">시험, 여행, 생일… 기다리는 날을 적어 봐요</li>';
+  const full=!ddEdit&&a.length>=DD_MAX;
+  $('ddayForm').hidden=full;
+  $('ddaySubmit').textContent=ddEdit?'고치기':'적기';
+  $('ddayErr').textContent=full?'디데이는 '+DD_MAX+'개까지 적을 수 있어요':'';
+}
+function openDday(){
+  ddEdit=null;$('ddayName').value='';$('ddayDate').value='';$('ddayDate').min=ymd(new Date());
+  ddRenderList();$('ddayOverlay').hidden=false;
+  if(!ddList().length)$('ddayName').focus();else $('ddayClose').focus({focusVisible:false});
+}
+function closeDday(){$('ddayOverlay').hidden=true;ddEdit=null;}
+$('ddayBtn').onclick=openDday;
+$('menuDday').onclick=openDday;
+$('ddayClose').onclick=closeDday;
+$('ddayOverlay').addEventListener('click',e=>{if(e.target===$('ddayOverlay'))closeDday();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ddayOverlay').hidden)closeDday();});
+$('ddayList').addEventListener('click',e=>{
+  const x=e.target.closest('[data-ddx]');
+  if(x){const id=x.dataset.ddx;S.dd=(S.dd||[]).filter(v=>v.id!==id);if(ddEdit===id){ddEdit=null;$('ddayName').value='';$('ddayDate').value='';}save();ddRenderList();renderDday();toast('디데이를 지웠어요');return;}
+  const p=e.target.closest('[data-dd]');if(!p)return;
+  const v=(S.dd||[]).find(o=>o.id===p.dataset.dd);if(!v)return;
+  if(ddEdit===v.id){ddEdit=null;$('ddayName').value='';$('ddayDate').value='';}
+  else{ddEdit=v.id;$('ddayName').value=v.n;$('ddayDate').value=v.d;$('ddayDate').min='';}
+  ddRenderList();if(ddEdit)$('ddayName').focus();
+});
+$('ddayForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('ddayName').value.trim().replace(/\s+/g,' '),d=$('ddayDate').value;
+  if(!n){$('ddayErr').textContent='이름을 적어 주세요';$('ddayName').focus();return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('ddayErr').textContent='날짜를 골라 주세요';$('ddayDate').focus();return;}
+  S.dd=Array.isArray(S.dd)?S.dd:[];
+  const v=ddEdit&&S.dd.find(o=>o.id===ddEdit);
+  if(v){v.n=n;v.d=d;}else{if(S.dd.length>=DD_MAX)return;S.dd.push({id:uid(),n,d});}
+  ddEdit=null;$('ddayName').value='';$('ddayDate').value='';$('ddayDate').min=ymd(new Date());
+  save();ddRenderList();renderDday();sound('grape');
+  const k=ddDiff(d);
+  if(!v)say(k===0?`오늘은 ${n} 날! 할 수 있어!`:k>0?`${n}까지 ${k}일 남았어!`:`${n}, 적어 뒀어`,k>0?'같이 한 알씩 채워 가자':null,k>=0);
+});
+/* 디데이 당일과 전날, 하루에 한 번 포동이가 말해 줘요 */
+function ddayGreet(){
+  if(S.sample||!USER)return;
+  const a=ddList(),t=a.find(x=>ddDiff(x.d)===0),y=a.find(x=>ddDiff(x.d)===1),m=t||y;if(!m)return;
+  const k='hanal-dday-said:'+USER,mark=ymd(new Date())+':'+m.id;if(lsGet(k)===mark)return;lsSet(k,mark);
+  setTimeout(()=>{if(t)say(`오늘은 ${t.n} 날! 할 수 있어!`,'지금까지 채운 포도알만큼 잘할 거야',true);
+    else say(`내일은 ${y.n} 날이야`,'오늘은 푹 자고 내일 힘내자!',false,'cheerup');},1100);
+}
 
 
 /* ---------- 친구 ---------- */
@@ -1740,7 +1857,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER){loa
 function friendsBoot(){if(!FRIENDS_ON||!USER)return;renderFriends();if(S.sample)return;buddySoon(300);checkCheers();}
 
 function boot(fromLogin){
-  evoNote();evoUp=false;renderAll(-1);greet();if(USER)CLOUD.changed(USER);resumeFocus();friendsBoot();
+  evoNote();evoUp=false;renderAll(-1);greet();if(USER)CLOUD.changed(USER);resumeFocus();friendsBoot();ddayGreet();
   if(fromLogin&&!firstVisit)say(`${USER}, 다시 왔구나!`,S.motive?`${q(S.motive)} 계속 같이 하자`:null,true);
   if(firstVisit&&!storySeen()) openStory();
   else if(!S.sample&&!S.motive) openStart('new');
