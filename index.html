@@ -379,11 +379,12 @@ button{cursor:pointer}
 .ad-card:has(ins[data-ad-status="unfilled"]){display:none}
 /* 가짜 광고(진짜 광고 전까지): 옛날 신문 광고처럼 포동이 동네 가게를 보여 줘요 */
 .fake-ad{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--ink);background:#fff;padding:8px 12px;text-align:left;box-shadow:2px 3px 0 rgba(58,46,37,.18);transform:rotate(-.3deg)}
-.fake-ad img{width:78px;height:auto;flex:none}
+.fake-ad img{width:96px;height:auto;flex:none;margin:-6px -8px -6px -10px}
 .fake-ad .t{display:grid;gap:0;min-width:0}
 .fake-ad b{font-size:21px;color:var(--grape);line-height:1.25}
 .fake-ad span{font-size:16px;color:var(--muted);line-height:1.35}
-.fake-ad i{font-style:normal;font-size:14px;color:var(--red);border:1.5px solid var(--red);border-radius:4px;padding:0 6px;justify-self:start;margin-top:3px;transform:rotate(-2deg)}
+.fake-ad i{font-style:normal;font-size:16px;font-weight:700;color:#fff;background:var(--red);border:2px solid var(--ink);border-radius:10px;padding:0 10px;justify-self:start;margin-top:5px;transform:rotate(-2deg)}
+.fake-ad.hot{background:#FFF3E8}
 .foot{text-align:center;font-size:15px;color:var(--muted)}
 .foot a{color:inherit;text-underline-offset:3px}
 .story-nav{display:flex;gap:10px}
@@ -1017,16 +1018,8 @@ button{cursor:pointer}
   const A=window.HANAL_ADS||{};
   const card=document.getElementById('adCard');if(!card)return;
   if(!/^ca-pub-\d{10,}$/.test(A.client||'')||!/^\d{6,}$/.test(String(A.slot||''))){
-    /* 진짜 광고 번호가 없으면 가짜 광고를 날마다 하나씩 바꿔 보여 줘요 */
-    const F=[
-      ['podong_letter.webp','포도밭 문구점','크레용 24색 세트 · 포도알 스티커 한 장 덤!','오늘만 특가'],
-      ['podong_rest.webp','송이네 낮잠 이불','폭신폭신 포도 무늬 · 낮잠이 두 배로 달콤해요','신상품'],
-      ['podong_bell.webp','딸랑딸랑 자명종','포동이 목소리로 깨워 줘요 · 지각 걱정 끝','인기'],
-      ['podong_party.webp','알알이 포도주스','100% 캠벨 포도 · 한 잔에 포도알 열다섯 개','시원해요']
-    ];
-    const f=F[Math.floor(Date.now()/864e5)%F.length];
-    card.insertAdjacentHTML('beforeend',`<button class="fake-ad" type="button"><img src="${f[0]}" width="360" height="300" alt=""><span class="t"><b>${f[1]}</b><span>${f[2]}</span><i>${f[3]}</i></span></button>`);
-    card.querySelector('.fake-ad').onclick=()=>{if(typeof toast==='function')toast('포동이 동네 가짜 광고예요. 진짜 가게는 아직 없어요!');};
+    /* 진짜 광고 번호가 없으면 포동이 공부 자극 광고(가짜)를 보여 줘요. 내용은 renderAd() 가 그날 기록을 보고 정해요. */
+    window.HANAL_FAKE_AD=true;
     card.hidden=false;return;
   }
   const q=window.adsbygoogle=window.adsbygoogle||[];
@@ -1241,7 +1234,7 @@ function renderBoard(popIdx){
   $('boardSize').textContent=S.size+'알';
 }
 function fmtDay(s){const d=parse(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일';}
-function renderDay(){
+function renderDay(){renderAd();
   const isToday=view===TODAY,past=view<TODAY,future=view>TODAY,d=S.days[view];
   const badge=isToday?'<span class="badge">오늘</span>':past?'<span class="badge past">지난 날</span>':'<span class="badge future">예정</span>';
   $('dayTitle').innerHTML=esc(fmtDay(view))+badge;
@@ -1331,6 +1324,29 @@ function refreshPodex(){
   }
   const diaries=Object.values(S.days).filter(day=>typeof day.line==='string'&&day.line.trim()).length;
   podex.refresh(USER,{run,winter,perfectDays,diaries,grapes:days.length,boards:Math.max(S.acked||0,Math.floor(days.length/S.size))});
+}
+/* 가짜 광고: 포동이가 그날 기록을 보고 공부하라고 콕 찔러요 */
+function renderAd(){
+  if(!window.HANAL_FAKE_AD)return;const card=$('adCard');if(!card)return;
+  const a=items(TODAY),left=a.filter(t=>!t.d).length,r=rate(TODAY),g=goalOf(TODAY),st=streak(),h=new Date().getHours(),done=ok(TODAY);
+  const need=a.length?Math.max(0,Math.ceil(a.length*g/100)-a.filter(t=>t.d).length):0;
+  let k;
+  if(!a.length)k=h>=21?['podong_wilt.webp','벌써 밤인데 할 일이 0개…','포도판이 텅 비어서 포동이가 시들고 있어요','할 일 적으러 가기','add',1]
+    :['podong_focus.webp','오늘 할 일, 아직 하나도 안 적었지?','딱 하나만 적어 봐. 포동이가 지켜볼게 👀','할 일 적기','add'];
+  else if(done)k=[st>=3?'podong_proud.webp':'podong_cheer.webp',st>=2?`연속 ${st}일째 포도알 확보!`:'오늘 포도알 확보!','내일의 너도 이렇게 해 줄 거지? 약속한 거다','한 줄 일기 쓰기','line'];
+  else if(st>=2)k=['podong_bell.webp',`연속 ${st}일… 여기서 끊을 거야?`,`${need}개만 더 하면 오늘 포도알이 채워져요`,'집중 타이머 켜기','focus',1];
+  else if(h>=21)k=['podong_bell.webp',`밤 ${h-12}시. 할 일 ${left}개 남았어`,'포동이 안 자고 기다리는 중이에요. 졸려…','25분만 하기','focus',1];
+  else if(need<=1)k=['podong_cheerup.webp','딱 하나만 더 하면 포도알!',`지금 완료율 ${r}%, 목표는 ${g}%`,'마저 하러 가기','focus'];
+  else k=['podong_focus.webp',`할 일 ${left}개가 너를 기다려요`,'지금 안 하면 이따 더 하기 싫어져. 25분만 같이 하자','집중 타이머 켜기','focus'];
+  const sig=k.join('|');if(card.dataset.sig===sig)return;card.dataset.sig=sig;
+  card.querySelector('.fake-ad')?.remove();
+  card.insertAdjacentHTML('beforeend',`<button class="fake-ad${k[5]?' hot':''}" type="button"><img src="${k[0]}" width="360" height="300" alt=""><span class="t"><b>${esc(k[1])}</b><span>${esc(k[2])}</span><i>${esc(k[3])} ›</i></span></button>`);
+  card.querySelector('.fake-ad').onclick=()=>{
+    if(view!==TODAY){view=TODAY;renderDay();renderStrip();}
+    if(k[4]==='focus')$('menuFocus').click();
+    else{const el=$(k[4]==='line'?'lineInput':'taskInput');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus({preventScroll:true}),350);}
+  };
+  card.hidden=false;
 }
 function renderAll(popIdx){renderChrome();renderBoard(popIdx==null?-1:popIdx);renderDay();renderStrip();renderShelf();if(typeof renderFriends==='function')renderFriends();}
 
