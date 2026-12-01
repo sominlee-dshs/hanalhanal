@@ -185,7 +185,7 @@
   /* 내가 팔로우하는 사람들 (홈 화면 줄). me 는 내 요약. */
   async function friends(){
     if (!sess) return { me: null, list: [] };
-    const cols = 'user_id,name,code,day,day_rate,day_ok,grapes,bunch,size,streak,ok_days,stage,cards';
+    const cols = 'user_id,name,code,day,day_rate,day_ok,grapes,bunch,size,streak,ok_days,stage,cards,handle';
     const a = await rest('follows?select=followee_id,created_at&follower_id=eq.' + sess.uid + '&accepted=is.true&order=created_at').then(r => r.json());
     const ids = [sess.uid].concat(a.map(f => f.followee_id));
     const b = await rest('buddies?select=' + cols + '&user_id=in.(' + ids.join(',') + ')').then(r => r.json());
@@ -210,12 +210,13 @@
   const searchPeople = q => rpc('search_people', { p_q: q });
   const profile = id => rpc('profile', { p_id: id });
   const followList = (id, kind) => rpc('follow_list', { p_id: id, p_kind: kind });
+  const setHandle = h => rpc('set_handle', { p_handle: h });
   const acceptFollow = id => rpc('accept_follow', { p_id: id });
   const removeFollower = id => rpc('remove_follower', { p_id: id });
 
   window.HanalCloud = { on: ON, signIn, signOut, currentName, pull, merge, changed, norm,
     pushBuddy, friends, inviteName, addFriend, removeFriend, cheer, takeCheers, myId,
-    follow, unfollow, searchPeople, profile, followList, acceptFollow, removeFollower };
+    follow, unfollow, searchPeople, profile, followList, acceptFollow, removeFollower, setHandle };
   /* 포동이 알림에서 써요: 로그인한 채로 서버 부르기, 엣지 함수 부르기 */
   window.HanalCloud.rest = rest;
   window.HanalCloud.callFn = async (fn, body) => {
