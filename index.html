@@ -1595,6 +1595,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER){loa
     if(c&&/^[A-Z0-9]{4,8}$/.test(c)){lsSet(INV_KEY,c);u.searchParams.delete('invite');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}
   }catch(e){}
 })();
+addEventListener('hanal-expired',e=>{
+  const n=(e.detail&&e.detail.name)||USER;if(!$('loginOverlay').hidden)return;
+  FR={me:null,list:[],at:0};closeMenu();['inviteOverlay','friendOverlay'].forEach(id=>{$(id).hidden=true;});
+  showLogin(n,'로그인이 끝났어요. 비밀번호를 한 번 더 적어 주세요. 포도판은 그대로 있어요.');
+});
 function friendsBoot(){if(!FRIENDS_ON||!USER)return;renderFriends();if(S.sample)return;buddySoon(300);checkCheers();}
 
 function boot(fromLogin){

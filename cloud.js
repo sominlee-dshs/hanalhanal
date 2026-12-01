@@ -52,6 +52,15 @@
     if (pendingTok) return pendingTok;
     pendingTok = auth('token?grant_type=refresh_token', { refresh_token: sess.refresh_token })
       .then(j => { keep(j); return sess.access_token; })
+      .catch(e => {
+        /* 로그인이 만료되면(다시 받을 수 없는 토큰) 세션을 지우고 화면에 알려서 다시 로그인하게 해요.
+           이 기기의 포도판은 그대로 남아서 다시 들어오면 서버와 합쳐져요. */
+        if (e.status === 400 || e.status === 401) {
+          const name = sess && sess.name; sess = null; lastBuddy = ''; ls.del(SK);
+          try { dispatchEvent(new CustomEvent('hanal-expired', { detail: { name } })); } catch(_){}
+        }
+        throw e;
+      })
       .finally(() => { pendingTok = null; });
     return pendingTok;
   }
