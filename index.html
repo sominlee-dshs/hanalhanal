@@ -429,6 +429,25 @@ button{cursor:pointer}
 .evo-next:empty{display:none}
 .evo-ok{margin-top:4px;min-height:46px;padding:0 34px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:20px;font-weight:700;color:var(--ink);box-shadow:2px 3px 0 rgba(58,46,37,.18)}
 .evo-ok:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(58,46,37,.18)}
+/* 자랑 카드, 친구 포동이 선물 */
+.harv-btns{display:grid;justify-items:center;gap:8px}
+.harv-btns .btn{min-height:48px;padding:4px 26px}
+.harv-btns .linkbtn{font-size:18px;color:var(--pen)}
+button.harv{font:inherit;color:inherit;cursor:pointer}
+.brag-modal{justify-items:center;text-align:center;max-width:400px}
+.brag-pic{position:relative;width:min(100%,46vh,300px);aspect-ratio:9/16;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 4px 0 rgba(58,46,37,.18)}
+.brag-pic img{width:100%;height:100%;display:block}
+.brag-pic .wait{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:var(--muted)}
+.brag-pods{display:flex;gap:6px;justify-content:center}
+.brag-pods button{border:1.5px solid var(--rule);background:var(--sheet);border-radius:999px;padding:0 14px;min-height:36px;font-size:17px;color:var(--ink)}
+.brag-pods button[aria-pressed="true"]{background:var(--grape);border-color:var(--grape);color:#fff}
+.brag-modal .inv-btns{width:100%}
+.gift-stage{position:relative;width:230px}
+.gift-stage img{width:100%;height:auto;display:block}
+.gift-stage svg{position:absolute;left:50%;top:6px;width:46px;margin-left:-38px;animation:twinkle 1.6s ease-in-out infinite}
+.inv-gift{display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;color:var(--red)}
+.inv-gift img{width:54px;height:auto}
+.fr-gift{width:46px;height:auto;margin:-10px 0 -8px;vertical-align:middle}
 .deco-prog{height:10px;border-radius:999px;background:var(--rule-soft);overflow:hidden;margin-top:6px}
 .deco-prog i{display:block;height:100%;background:var(--grape);border-radius:999px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:18px;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
@@ -732,7 +751,7 @@ button{cursor:pointer}
     <div class="harv-row"><div id="harvArt"></div><img class="harv-pod" src="podong_party.webp" width="360" height="300" alt="신난 포동이"></div>
     <h2 id="harvTitle">포도 한 송이 수확!</h2>
     <p id="harvText"></p>
-    <button class="btn" id="harvBtn" type="button">새 송이 시작하기</button>
+    <div class="harv-btns"><button class="btn" id="harvBtn" type="button">새 송이 시작하기</button><button class="linkbtn" id="harvBrag" type="button">자랑 카드 만들기</button></div>
   </div>
 </div>
 <div class="login" id="loginOverlay" hidden>
@@ -846,6 +865,7 @@ button{cursor:pointer}
       <p id="invText"></p>
       <span class="invite-code" id="invCode">······</span>
     </div>
+    <p class="inv-gift" id="invGift"><img src="podong_friends.webp" width="360" height="300" alt=""><span></span></p>
     <div class="inv-btns"><button class="btn" id="invShare" type="button">초대장 보내기</button><button class="btn ghost" id="invCopy" type="button">링크 복사</button></div>
     <form class="code-form" id="codeForm" autocomplete="off">
       <label for="codeInput">친구 코드</label>
@@ -854,6 +874,25 @@ button{cursor:pointer}
     </form>
     <span class="err" id="codeErr" role="alert"></span>
     <button class="btn ghost" id="invClose" type="button">닫기</button>
+  </div>
+</div>
+<div class="overlay" id="bragOverlay" hidden>
+  <div class="modal brag-modal" role="dialog" aria-modal="true" aria-labelledby="bragTitle">
+    <h2 id="bragTitle">자랑 카드</h2>
+    <div class="brag-pic"><img id="bragImg" alt="포도송이 자랑 카드" hidden><span class="wait" id="bragWait">그리는 중…</span></div>
+    <div class="brag-pods" id="bragPods" role="group" aria-label="포동이 고르기" hidden><button type="button" data-pod="stage" aria-pressed="true">포동이</button><button type="button" data-pod="friends" aria-pressed="false">친구 포동이</button></div>
+    <div class="inv-btns"><button class="btn ghost" id="bragSave" type="button">저장하기</button><button class="btn" id="bragShare" type="button">보내기</button></div>
+    <button class="btn ghost" id="bragClose" type="button">닫기</button>
+  </div>
+</div>
+<div class="overlay" id="giftOverlay" hidden>
+  <div class="evo-card" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+    <i class="tape" style="left:50%;margin-left:-33px;transform:rotate(3deg)"></i>
+    <p class="evo-top">선물이 왔어요</p>
+    <h2 id="giftTitle">친구 포동이를 받았어요!</h2>
+    <div class="gift-stage"><svg viewBox="0 0 40 36" aria-hidden="true"><g filter="url(#wobble)"><path d="M20 33 C6 23 2 15 6 9 C10 3 17 4 20 10 C23 4 30 3 34 9 C38 15 34 23 20 33Z" fill="#FF8DB1" stroke="#D2402F" stroke-width="2.5" stroke-linejoin="round"/></g></svg><img src="podong_friends.webp" width="360" height="300" alt="초록 포동이와 보라 포동이"></div>
+    <p class="evo-say" id="giftSay"></p>
+    <button class="evo-ok" id="giftClose" type="button">고마워!</button>
   </div>
 </div>
 <div class="overlay" id="friendOverlay" hidden>
@@ -1164,7 +1203,7 @@ function renderShelf(){
   const ci=clusterInfo(),n=S.size,L=ci.L,cnt=S.acked;
   let h='';
   for(let c=cnt-1;c>=0;c--){const seg=L.slice(c*n,c*n+n);if(!seg.length)continue;const a=parse(seg[0]),b=parse(seg[seg.length-1]);
-    h+=`<div class="harv">${grapeSVG(n,n,{faces:false,nums:false})}<b>${ordK(c+1)} 송이</b><span>${a.getMonth()+1}.${a.getDate()} – ${b.getMonth()+1}.${b.getDate()}</span></div>`;}
+    h+=`<button class="harv" type="button" data-brag="${c}" aria-label="${ordK(c+1)} 송이 자랑 카드 만들기">${grapeSVG(n,n,{faces:false,nums:false})}<b>${ordK(c+1)} 송이</b><span>${a.getMonth()+1}.${a.getDate()} – ${b.getMonth()+1}.${b.getDate()}</span></button>`;}
   h+=`<div class="harv next">${cnt?'':'아직 없어요'}</div>`;
   $('shelf').innerHTML=h;
   $('shelfCount').textContent=cnt?'모두 '+cnt+'송이, 포도알 '+cnt*n+'개':'';
@@ -1824,7 +1863,7 @@ function buddySum(){
 }
 function buddySoon(ms){
   if(!FRIENDS_ON||!USER||S.sample)return;
-  clearTimeout(buddyT);buddyT=setTimeout(()=>{CLOUD.pushBuddy(buddySum()).then(()=>{if(!FR.at||lsGet(INV_KEY)){const first=!FR.at;loadFriends(true).then(acceptInvite);if(first)checkCheers();}}).catch(()=>{});},ms||2000);
+  clearTimeout(buddyT);buddyT=setTimeout(()=>{CLOUD.pushBuddy(buddySum()).then(()=>{if(!FR.at||lsGet(INV_KEY)){const first=!FR.at;loadFriends(true).then(acceptInvite);if(first){checkCheers();checkInvites();}}}).catch(()=>{});},ms||2000);
 }
 function miniGrape(state){
   const fill=state==='ok'?'#8A4FCF':state==='half'?'#C9A6F2':'none',stroke=state==='none'?'#9D9DAE':'#4E2390';
@@ -1842,6 +1881,7 @@ function together(f){
 function renderFriends(){
   const card=$('friendCard'),show=FRIENDS_ON&&!!USER&&!S.sample;
   card.hidden=!show;$('menuFriends').hidden=!show;if(!show)return;
+  $('frTitle').innerHTML='친구들'+(S.friendPod?' <img class="fr-gift" src="podong_friends.webp" width="360" height="300" alt="친구 포동이">':'');
   const L=FR.list;
   if(!L.length){
     $('frCount').textContent='';
@@ -1872,6 +1912,7 @@ async function openInvite(){
   closeMenu();$('codeErr').textContent='';$('codeInput').value='';
   $('invText').innerHTML=`<b>${esc(USER)}</b> 님이 같이 포도판 채우재요!`;
   $('invCode').textContent=FR.me?FR.me.code:'······';
+  $('invGift').querySelector('span').textContent=S.friendPod?`데려온 친구 ${S.friendPod}명`:'친구가 들어오면 친구 포동이 선물!';
   $('inviteOverlay').hidden=false;$('invClose').focus({focusVisible:false});
   if(!FR.me){await loadFriends(true);$('invCode').textContent=FR.me?FR.me.code:'다시 열어 주세요';}
 }
@@ -1954,13 +1995,128 @@ async function checkCheers(){
       setTimeout(()=>{say(`${who}이 응원을 보냈어!`,'오늘도 한 알 채워 보자',true);toast(`${who}이 응원을 보냈어요 🍇`);},1200);}
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER){loadFriends(false);checkCheers();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER){loadFriends(false);checkCheers();checkInvites();}});
 /* 주소에 ?invite=코드 가 있으면 기억해 두고 주소는 깨끗하게 */
 (function(){
   try{const u=new URL(location.href),c=(u.searchParams.get('invite')||'').trim().toUpperCase();
     if(c&&/^[A-Z0-9]{4,8}$/.test(c)){lsSet(INV_KEY,c);u.searchParams.delete('invite');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}
   }catch(e){}
 })();
+/* ---------- 친구 초대 보상: 내 초대로 새로 들어온 친구가 생기면 '친구 포동이' 선물 ----------
+   기록은 서버(invites)에 남고, 여기서는 몇 명인지만 S.friendPod 에 적어 둬요. */
+let invBusy=false;
+async function checkInvites(){
+  if(!FRIENDS_ON||!USER||S.sample||invBusy||!CLOUD.takeInvites)return;invBusy=true;
+  try{
+    const r=await CLOUD.takeInvites();if(!r)return;
+    const had=S.friendPod||0;
+    if(r.count!==had){S.friendPod=r.count;save();renderFriends();}
+    const fresh=r.fresh||[];
+    if(fresh.length&&r.count>0)setTimeout(()=>openGift(fresh,!had),1400);
+  }catch(e){}finally{invBusy=false;}
+}
+function openGift(names,first){
+  const who=names.length>1?`${names[0]} 님 외 ${names.length-1}명`:names[0]+' 님';
+  if(!first){say(`${who}이 초대장 보고 왔어!`,'같이 포도판 채우자',true);toast(`${who}이 초대장을 받고 들어왔어요 🍇`);return;}
+  $('giftSay').textContent=`${who}이 초대장 보고 왔어! 이제 둘이 같이 크자`;
+  $('giftOverlay').hidden=false;$('giftClose').focus({focusVisible:false});sound('harvest');confetti();
+}
+$('giftClose').onclick=()=>{$('giftOverlay').hidden=true;say('친구 포동이는 자랑 카드에도 나와!',null,true);};
+$('giftOverlay').addEventListener('click',e=>{if(e.target.id==='giftOverlay')$('giftClose').click();});
+
+/* ---------- 포도판 자랑 카드: 인스타 스토리 크기(1080×1920) 그림 ---------- */
+const BRAG={c:0,pod:'stage',blob:null,url:''};
+const BRAG_POD=['podong_seed.webp','podong_sprout.webp','podong_green.webp','podong_party.webp','podong_king.webp'];
+function bragData(c){
+  const ci=clusterInfo(),n=S.size,seg=ci.L.slice(c*n,c*n+n);
+  const h=(S.hist||[])[c],m=h&&h.m!=null?h.m:(c>=(S.acked||0)?S.motive:'');
+  return {c,n,seg,motive:m||''};
+}
+function loadPic(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});}
+function clusterPic(n){
+  const defs=document.querySelector('svg defs').outerHTML;
+  let svg=grapeSVG(n,n,{faces:true,nums:false});
+  svg=svg.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="${Math.round(600*(+svg.match(/viewBox="0 0 300 (\d+)"/)[1])/300)}" `).replace(/(<svg[^>]*>)/,'$1'+defs);
+  return loadPic('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+}
+function wrapText(x,text,maxW){
+  const out=[];let line='';
+  for(const ch of text){const t=line+ch;if(x.measureText(t).width>maxW&&line){out.push(line);line=ch.trim()?ch:'';}else line=t;}
+  if(line)out.push(line);return out;
+}
+async function drawBrag(){
+  const d=bragData(BRAG.c),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const x=cv.getContext('2d'),F='"Poor Story","Gaegu",cursive';
+  try{await document.fonts.load('80px "Poor Story"');}catch(e){}
+  const podSrc=BRAG.pod==='friends'?'podong_friends_big.webp':BRAG_POD[evoIdx()];
+  const [cl,pod]=await Promise.all([clusterPic(d.n),loadPic(podSrc)]);
+  /* 종이 바탕 + 크레파스 결 */
+  x.fillStyle='#F1E7CF';x.fillRect(0,0,W,H);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<9000;i++){x.fillStyle=`rgba(${rnd()<.5?'58,46,37':'255,255,255'},${.03+rnd()*.05})`;x.fillRect(rnd()*W,rnd()*H,1+rnd()*3,1+rnd()*2);}
+  /* 공책 한 장 */
+  x.save();x.translate(W/2,H/2);x.rotate(-1.2*Math.PI/180);
+  const L=-450,R=450,T=-700,B=700;
+  x.fillStyle='rgba(58,46,37,.18)';x.fillRect(L+12,T+16,R-L,B-T);
+  x.fillStyle='#FFFDF6';x.fillRect(L,T,R-L,B-T);
+  x.strokeStyle='#D9E1F0';x.lineWidth=3;for(let y=T+120;y<B-20;y+=64){x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();}
+  x.strokeStyle='rgba(210,64,47,.35)';x.lineWidth=4;x.beginPath();x.moveTo(L+56,T);x.lineTo(L+56,B);x.stroke();
+  x.strokeStyle='#3A2E25';x.lineWidth=5;x.strokeRect(L,T,R-L,B-T);
+  const tape=(cx,cy,r)=>{x.save();x.translate(cx,cy);x.rotate(r);x.fillStyle='rgba(246,195,67,.72)';x.fillRect(-90,-26,180,52);x.restore();};
+  tape(L+80,T-4,-.18);tape(R-80,T-4,.14);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const a=parse(d.seg[0]),b=parse(d.seg[d.seg.length-1]),md=t=>`${t.getMonth()+1}월 ${t.getDate()}일`;
+  x.fillStyle='#6E5F50';x.font=`44px ${F}`;x.fillText(`${a.getFullYear()}년 ${md(a)} – ${md(b)}`,20,T+110);
+  x.fillStyle='#2F4A7A';x.font=`108px ${F}`;x.fillText(`${ordK(d.c+1)} 송이 수확!`,20,T+235);
+  x.fillStyle='#3A2E25';x.font=`48px ${F}`;x.fillText(`${USER} 님의 포도판`,20,T+305);
+  /* 포도송이 + 포동이 */
+  const cw=560,ch=cw*cl.height/cl.width;x.drawImage(cl,-60-cw/2,T+330,cw,ch);
+  const pw=BRAG.pod==='friends'?470:420,ph=pw*pod.height/pod.width;x.drawImage(pod,R-pw-10,T+330+ch-ph+40,pw,ph);
+  /* 참 잘했어요 도장 */
+  x.save();x.translate(L+170,T+330+ch-40);x.rotate(-16*Math.PI/180);x.globalAlpha=.88;
+  x.strokeStyle='#B8402E';x.lineWidth=7;x.beginPath();x.arc(0,0,92,0,7);x.stroke();x.lineWidth=3;x.beginPath();x.arc(0,0,80,0,7);x.stroke();
+  x.fillStyle='#B8402E';x.font=`38px ${F}`;x.fillText('참',0,-10);x.fillText('잘했어요',0,34);x.restore();
+  /* 글 */
+  let y=T+330+ch+150;
+  x.fillStyle='#3A2E25';x.font=`60px ${F}`;x.fillText(`목표를 지킨 하루 ${d.n}일`,20,y);
+  if(d.motive){x.font=`50px ${F}`;x.fillStyle='#2F4A7A';wrapText(x,`‘${d.motive}’`,760).slice(0,2).forEach((t,i)=>x.fillText(t,20,y+78+i*64));}
+  /* 앱 이름 */
+  x.fillStyle='#7A3FA0';x.font=`56px ${F}`;x.fillText('🍇 한알한알',20,B-110);
+  x.fillStyle='#6E5F50';x.font=`38px ${F}`;x.fillText('hanalhanal.vercel.app',20,B-55);
+  x.restore();
+  return new Promise((ok,no)=>{try{cv.toBlob(bl=>bl?ok(bl):no(new Error('blob')),'image/png');}catch(e){no(e);}});
+}
+let bragSeq=0;
+async function renderBrag(){
+  const my=++bragSeq;$('bragImg').hidden=true;$('bragWait').hidden=false;$('bragWait').textContent='그리는 중…';
+  $('bragSave').disabled=$('bragShare').disabled=true;
+  try{
+    const bl=await drawBrag();if(my!==bragSeq)return;
+    if(BRAG.url)URL.revokeObjectURL(BRAG.url);BRAG.blob=bl;BRAG.url=URL.createObjectURL(bl);
+    $('bragImg').src=BRAG.url;$('bragImg').hidden=false;$('bragWait').hidden=true;
+    $('bragSave').disabled=$('bragShare').disabled=false;
+  }catch(e){if(my===bragSeq)$('bragWait').textContent='그림을 못 그렸어요. 다시 열어 주세요';try{console.warn('[한알한알] 자랑 카드',e);}catch(_){}}
+}
+function openBrag(c){
+  BRAG.c=c;BRAG.pod='stage';
+  $('bragPods').hidden=!S.friendPod;
+  $('bragPods').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pod===BRAG.pod));
+  $('bragOverlay').hidden=false;$('bragClose').focus({focusVisible:false});renderBrag();
+}
+const bragFile=()=>new File([BRAG.blob],`hanalhanal-${BRAG.c+1}.png`,{type:'image/png'});
+$('bragPods').addEventListener('click',e=>{const b=e.target.closest('[data-pod]');if(!b||b.dataset.pod===BRAG.pod)return;BRAG.pod=b.dataset.pod;
+  $('bragPods').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b));renderBrag();});
+$('bragSave').onclick=()=>{if(!BRAG.blob)return;const a=document.createElement('a');a.href=BRAG.url;a.download=bragFile().name;document.body.appendChild(a);a.click();a.remove();toast('사진을 저장했어요');};
+$('bragShare').onclick=async()=>{
+  if(!BRAG.blob)return;const f=bragFile();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'한알한알',text:'포도 한 송이 다 채웠어! 🍇 hanalhanal.vercel.app'});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  $('bragSave').click();toast('사진을 저장했어요. 인스타 스토리에 올려 보세요');
+};
+$('bragClose').onclick=()=>{$('bragOverlay').hidden=true;};
+$('bragOverlay').addEventListener('click',e=>{if(e.target.id==='bragOverlay')$('bragClose').click();});
+$('harvBrag').onclick=()=>{const ci=clusterInfo();openBrag(ci.pending?ci.number-1:Math.max(0,(S.acked||1)-1));};
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('[data-brag]');if(b)openBrag(+b.dataset.brag);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('bragOverlay').hidden=true;$('giftOverlay').hidden=true;}});
 function friendsBoot(){if(!FRIENDS_ON||!USER)return;renderFriends();if(S.sample)return;buddySoon(300);checkCheers();}
 
 function boot(fromLogin,deferPodex){
