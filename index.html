@@ -348,7 +348,9 @@ button{cursor:pointer}
 .modal label{font-size:19px;font-weight:700}
 .modal .err{color:var(--red);font-size:16px;min-height:1.2em}
 .harvest-card{text-align:center;justify-items:center}
-.harvest-card svg.mini{width:160px;height:auto}
+.harvest-card svg.mini{width:130px;height:auto}
+.harv-row{display:flex;align-items:center;justify-content:center;gap:2px}
+.harv-pod{width:150px;height:auto}
 .stamp{position:absolute;right:18px;top:18px;width:84px;height:84px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 5px var(--red);transform:rotate(-14deg);display:grid;place-items:center;text-align:center;color:var(--red);font-size:20px;font-weight:700;line-height:1.05;opacity:.9}
 /* focus timer */
 .focus-modal{text-align:center;justify-items:center}
@@ -639,7 +641,7 @@ button{cursor:pointer}
 <div class="overlay" id="harvOverlay" hidden>
   <div class="modal harvest-card" role="dialog" aria-modal="true" aria-labelledby="harvTitle">
     <div class="stamp" aria-hidden="true">참<br>잘했어요</div>
-    <div id="harvArt"></div>
+    <div class="harv-row"><div id="harvArt"></div><img class="harv-pod" src="podong_party.webp" width="360" height="300" alt="신난 포동이"></div>
     <h2 id="harvTitle">포도 한 송이 수확!</h2>
     <p id="harvText"></p>
     <button class="btn" id="harvBtn" type="button">새 송이 시작하기</button>
@@ -681,14 +683,14 @@ button{cursor:pointer}
       <g stroke="#2C2C3A" stroke-width="1.2"><path d="M20 11 L58 15 L37 46Z" fill="#8A4FCF"/><path d="M82 17 L122 20 L100 52Z" fill="#F6C343"/><path d="M146 22 L186 24 L165 54Z" fill="#5DAE48"/><path d="M210 25 L250 27 L229 56Z" fill="#FF8DB1"/><path d="M274 27 L314 27 L294 56Z" fill="#3E5BA9"/><path d="M338 27 L378 25 L357 56Z" fill="#8A4FCF"/><path d="M402 24 L442 22 L423 54Z" fill="#F6C343"/><path d="M466 20 L506 17 L488 52Z" fill="#5DAE48"/><path d="M530 15 L570 11 L553 46Z" fill="#FF8DB1"/></g></g></svg>
     <p class="gsub" id="galSub"></p>
     <div class="cork" id="galBoard"></div>
-    <div class="gfoot" aria-hidden="true"><span class="lb" id="galSay">우리가 같이 채운 포도판들이야!</span><img src="podong.webp" alt=""></div>
+    <div class="gfoot" aria-hidden="true"><span class="lb" id="galSay">우리가 같이 채운 포도판들이야!</span><img src="podong_proud.webp" alt=""></div>
   </div>
   <div class="gfloor" aria-hidden="true"></div>
 </div>
 <div class="overlay" id="pushOverlay" hidden>
   <div class="modal push-modal" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
     <h2 id="pushTitle">포동이 알림</h2>
-    <span class="podwrap"><img src="podong.webp" width="360" height="300" alt="포동이"></span>
+    <span class="podwrap"><img src="podong_bell.webp" width="360" height="300" alt="포동이"></span>
     <p>저녁까지 오늘 포도알이 비어 있으면<br>포동이가 살짝 불러 줄게.</p>
     <div class="pq" id="pushQ">저녁 몇 시에 불러 줄까?</div>
     <div class="opts" id="pushHours" role="group" aria-label="알림 시간"></div>
@@ -706,7 +708,7 @@ button{cursor:pointer}
         <circle cx="110" cy="110" r="100" fill="none" stroke="#D6DEF2" stroke-width="12" stroke-dasharray="3 9"/>
         <circle class="bar" id="focusBar" cx="110" cy="110" r="100" fill="none" stroke="#8A4FCF" stroke-width="12" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="628.3"/>
       </g></svg>
-      <span class="podwrap" id="focusPod"><img src="podong_green.webp" width="360" height="300" alt=""><img class="ripe" id="focusRipe" src="podong.webp" width="360" height="300" alt="" style="opacity:0"></span>
+      <span class="podwrap alt" id="focusPod"><img src="podong_focus_green.webp" width="360" height="300" alt=""><img class="ripe" id="focusRipe" src="podong_focus.webp" width="360" height="300" alt="" style="opacity:0"></span>
     </div>
     <div class="ftime" id="focusTime" role="timer" aria-live="off">25:00</div>
     <p class="fmsg" id="focusMsg" aria-live="polite"></p>
@@ -896,7 +898,7 @@ function sound(kind){
 }
 
 /* ---------- 포동이 praise ---------- */
-const FACE={smile:'podong.webp',cheer:'podong_cheer.webp',hug:'podong_hug.webp',sleep:'podong_rest.webp'};
+const FACE={smile:'podong.webp',cheer:'podong_cheer.webp',hug:'podong_hug.webp',sleep:'podong_rest.webp',cheerup:'podong_cheerup.webp'};
 Object.values(FACE).forEach(src=>{const i=new Image();i.src=src;});
 let faceT=null;
 function face(f){const w=$('buddy'),img=w.querySelector('img');w.classList.toggle('alt',f!=='smile');if(img&&!img.src.endsWith(FACE[f]))img.src=FACE[f];}
@@ -1027,7 +1029,7 @@ function commit(fn,onNormal){
     else say(`포도알 꾹! ${ordK(idx+1)} 알이야`,nudge||(st>1?`${st}일 연속으로 지켰어!`:'오늘 목표 달성!'),true,'hug');
   }else{
     renderAll(-1);
-    if(before&&!after){say('어, 포도알이 다시 비었어.','괜찮아, 다시 체크하면 돼',false);}
+    if(before&&!after){say('어, 포도알이 다시 비었어.','괜찮아, 다시 체크하면 돼',false,'cheerup');}
     else if(onNormal) onNormal();
   }
 }
