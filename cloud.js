@@ -185,7 +185,7 @@
   /* 내가 팔로우하는 사람들 (홈 화면 줄). me 는 내 요약. */
   async function friends(){
     if (!sess) return { me: null, list: [] };
-    const cols = 'user_id,name,code,day,day_rate,day_ok,grapes,bunch,size,streak,ok_days,stage,cards,handle,bio,avatar';
+    const cols = 'user_id,name,code,day,day_rate,day_ok,grapes,bunch,size,streak,ok_days,stage,cards,handle,bio,avatar,pic';
     const a = await rest('follows?select=followee_id,created_at&follower_id=eq.' + sess.uid + '&accepted=is.true&order=created_at').then(r => r.json());
     const ids = [sess.uid].concat(a.map(f => f.followee_id));
     const b = await rest('buddies?select=' + cols + '&user_id=in.(' + ids.join(',') + ')').then(r => r.json());
@@ -211,7 +211,7 @@
   const profile = id => rpc('profile', { p_id: id });
   const followList = (id, kind) => rpc('follow_list', { p_id: id, p_kind: kind });
   const setHandle = h => rpc('set_handle', { p_handle: h });
-  const setProfile = (h, bio, avatar) => rpc('set_profile', { p_handle: h, p_bio: bio, p_avatar: avatar });
+  const setProfile = (h, bio, avatar) => rpc('set_profile', { p_handle: h, p_bio: bio, p_pic: avatar });
   const acceptFollow = id => rpc('accept_follow', { p_id: id });
   const removeFollower = id => rpc('remove_follower', { p_id: id });
 

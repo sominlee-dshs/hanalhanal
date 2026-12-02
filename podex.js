@@ -100,6 +100,9 @@ const cards=[
   {id:"secret",name:"??",placeholder:true,condition:"해금 조건은 비밀"}
 ];
 const pageSize=4;
+/* 프로필 그림으로 쓸 때: 카드 목록과 그리기 */
+window.podexList=cards.filter(c=>!c.placeholder).map(c=>({id:c.id,name:c.name}));
+window.podexDraw=function(canvas,id){const c=cards.find(x=>x.id===id);if(c&&!c.placeholder)draw(canvas,c.sheet,c.sprite,false,false);};
 window.createPodex=function({getState,save,returnFocus}){
   const $=id=>document.getElementById(id);
   const book=$("podexBook"),intro=$("podexIntro"),reveal=$("podexReveal");

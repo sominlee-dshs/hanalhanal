@@ -545,6 +545,10 @@ button{cursor:pointer}
 .pf-head{display:flex;align-items:center;gap:12px}
 .pf-pod{flex:none;width:96px;height:80px;border:2px dashed var(--grape-light);border-radius:50%;background:#FFFDF3;display:grid;place-items:center;overflow:hidden}
 .pf-pod img{width:92px;height:auto}
+.pf-pod canvas{width:88px;height:88px}
+.pp-who canvas{width:44px;height:44px;flex:none;margin:0 2px}
+.hd-pics-row button canvas{width:50px;height:50px}
+.hd-pics-row{max-height:180px;overflow-y:auto;padding:2px}
 .pf-head h2{font-size:28px;word-break:break-all}
 .pf-head p{font-size:17px}
 .pf-tag{display:inline-block;margin-top:2px;font-size:14px;color:var(--pen);border:1.5px solid var(--pen);border-radius:999px;padding:0 8px;transform:rotate(-2deg)}
@@ -988,7 +992,7 @@ button{cursor:pointer}
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hdTitle">
     <h2 id="hdTitle">내 아이디 정하기</h2>
     <p id="hdLead">친구들이 이 아이디로 나를 찾아요.</p>
-    <div class="hd-pics" id="hdPicsWrap" hidden><span class="hd-k">프로필 포동이</span><div class="hd-pics-row" id="hdPics" role="group" aria-label="프로필 포동이"></div></div>
+    <div class="hd-pics" id="hdPicsWrap" hidden><span class="hd-k">프로필 포동이 <small id="hdPicName" style="font-weight:400;color:var(--muted)"></small></span><div class="hd-pics-row" id="hdPics" role="group" aria-label="프로필 포동이"></div></div>
     <span class="hd-k" id="hdIdK" hidden>아이디</span>
     <form class="hd-form" id="hdForm" autocomplete="off"><span aria-hidden="true">@</span><label class="sr" for="hdInput">아이디</label><input id="hdInput" maxlength="20" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="grape_somin"></form>
     <small class="hd-rule">영어 소문자, 숫자, 점(.), 밑줄(_) 3~20자</small>
@@ -999,7 +1003,7 @@ button{cursor:pointer}
 </div>
 <div class="overlay" id="profOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pfName">
-    <div class="pf-head"><span class="pf-pod"><img id="pfImg" src="podong_seed.webp" width="360" height="300" alt=""></span><div><h2 id="pfName"></h2><button class="pf-handle" id="pfHandle" type="button"></button><p class="pf-bio" id="pfBio" hidden></p><p id="pfToday"></p><span class="pf-tag" id="pfTag" hidden>나를 팔로우해요</span></div></div>
+    <div class="pf-head"><span class="pf-pod" id="pfPod"></span><div><h2 id="pfName"></h2><button class="pf-handle" id="pfHandle" type="button"></button><p class="pf-bio" id="pfBio" hidden></p><p id="pfToday"></p><span class="pf-tag" id="pfTag" hidden>나를 팔로우해요</span></div></div>
     <div class="pf-nums" id="pfNums"><div><b id="pfGrapes">·</b><small>포도알</small></div><button type="button" data-list="followers"><b id="pfFollowers">·</b><small>팔로워</small></button><button type="button" data-list="following"><b id="pfFollowing">·</b><small>팔로잉</small></button></div>
     <div class="fd-stats" id="pfStats"></div>
     <div class="inv-btns" id="pfBtns"></div>
@@ -2149,12 +2153,17 @@ async function acceptInvite(){
 var PF=null,pfArm=null,pplMode=null,pplWho=null,pplT=null,pplSeq=0,PPL=[],REQ=0;
 const pfStage=n=>Math.max(0,Math.min(EVO.length-1,n|0));
 const pfPic=p=>p.avatar==null?pfStage(p.stage):Math.min(pfStage(p.avatar),pfStage(p.stage));
+/* 프로필 그림: 도감 카드를 골랐으면 그 카드, 아니면 지금 자란 포동이 */
+const cardOk=id=>!!id&&(window.podexList||[]).some(c=>c.id===id);
+function picHTML(p){return cardOk(p.pic)?`<canvas width="256" height="256" data-card="${esc(p.pic)}" aria-hidden="true"></canvas>`:`<img src="${stageImg(pfPic(p))}" alt="">`;}
+function paintPics(root){root.querySelectorAll('canvas[data-card]:not([data-done])').forEach(c=>{c.dataset.done='1';try{window.podexDraw(c,c.dataset.card);}catch(e){}});}
+const myCards=()=>{const own=new Set(['basic'].concat(S.podexCards||[]));return (window.podexList||[]).filter(c=>own.has(c.id));};
 const FOL_TXT={following:'팔로잉',requested:'요청함'};
 function cardsTotal(){return +$('podexProgress').max||16;}
 function folBtn(id,state){return `<button class="btn${state?' on':''}" type="button" data-fol="${esc(id)}" aria-pressed="${state?'true':'false'}">${FOL_TXT[state]||'팔로우'}</button>`;}
 function renderProfile(p){
   const me=p.user_id===CLOUD.myId(),i=pfStage(p.stage);
-  {const k=pfPic(p);$('pfImg').src=stageImg(k);$('pfImg').alt=EVO[k].n;}
+  $('pfPod').innerHTML=picHTML(p);paintPics($('pfPod'));
   $('pfBio').hidden=!p.bio;$('pfBio').textContent=p.bio||'';
   $('pfName').textContent=p.name;
   {const h=$('pfHandle');h.classList.toggle('set',me&&!p.handle);h.textContent=p.handle?'@'+p.handle:me?'아이디 정하기':'';h.disabled=!me;}
@@ -2238,13 +2247,15 @@ function openHandle(full){
   $('hdOk').textContent=hdFull?'저장':'정하기';$('hdLater').textContent=hdFull?'취소':'나중에';
   $('hdInput').value=cur||(/^[a-z0-9._]{3,20}$/i.test(USER)?USER.toLowerCase():'');
   if(hdFull){
-    const top=evoIdx();hdPic=me.avatar==null?top:Math.min(me.avatar,top);
-    $('hdPics').innerHTML=EVO.slice(0,top+1).map((e,j)=>`<button type="button" data-pic="${j}" aria-pressed="${j===hdPic}" aria-label="${esc(e.n)}"><img src="${stageImg(j)}" alt=""></button>`).join('');
+    const L=myCards();hdPic=cardOk(me.pic)&&L.some(c=>c.id===me.pic)?me.pic:'';
+    $('hdPics').innerHTML=`<button type="button" data-pic="" aria-pressed="${!hdPic}" aria-label="자라는 포동이 (${esc(EVO[evoIdx()].n)})"><img src="${stageImg(evoIdx())}" alt=""></button>`+
+      L.map(c=>`<button type="button" data-pic="${c.id}" aria-pressed="${c.id===hdPic}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><canvas width="256" height="256" data-card="${c.id}" aria-hidden="true"></canvas></button>`).join('');
+    paintPics($('hdPics'));$('hdPicName').textContent=hdPic?L.find(c=>c.id===hdPic).name:'자라는 포동이';
     $('hdBio').value=me.bio||'';$('hdBioN').textContent=$('hdBio').value.length+' / 40';
   }
   $('hdErr').textContent='';$('handleOverlay').hidden=false;if(!hdFull)$('hdInput').focus();
 }
-$('hdPics').addEventListener('click',e=>{const b=e.target.closest('[data-pic]');if(!b)return;hdPic=+b.dataset.pic;$('hdPics').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));});
+$('hdPics').addEventListener('click',e=>{const b=e.target.closest('[data-pic]');if(!b)return;hdPic=b.dataset.pic;$('hdPicName').textContent=b.getAttribute('aria-label').replace(/ \(.*\)$/,'');$('hdPics').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));});
 $('hdBio').addEventListener('input',()=>{$('hdBioN').textContent=$('hdBio').value.length+' / 40';});
 function askHandle(){
   if(hdAsked||!FR.me||FR.me.handle||S.sample)return;
@@ -2256,9 +2267,9 @@ $('hdForm').addEventListener('submit',async e=>{
   e.preventDefault();const h=$('hdInput').value.trim();
   if(!/^[a-z0-9._]{3,20}$/.test(h)){$('hdErr').textContent='영어 소문자, 숫자, 점, 밑줄로 3자 이상 적어 주세요.';return;}
   const b=$('hdOk');b.disabled=true;
-  try{const r=hdFull?await CLOUD.setProfile(h,$('hdBio').value.trim(),hdPic===evoIdx()?null:hdPic):await CLOUD.setHandle(h);
+  try{const r=hdFull?await CLOUD.setProfile(h,$('hdBio').value.trim(),hdPic||null):await CLOUD.setHandle(h);
     if(r&&r.ok){
-      const up={handle:r.handle};if(hdFull){up.bio=r.bio||null;up.avatar=r.avatar==null?null:r.avatar;}
+      const up={handle:r.handle};if(hdFull){up.bio=r.bio||null;up.pic=r.pic||null;}
       if(FR.me)Object.assign(FR.me,up);$('handleOverlay').hidden=true;
       toast(hdFull?'프로필을 바꿨어요':`이제 @${r.handle} 로 찾을 수 있어요`);
       if(PF&&PF.user_id===CLOUD.myId()){Object.assign(PF,up);renderProfile(PF);}}
@@ -2272,12 +2283,12 @@ $('pfHandle').onclick=()=>{if(PF&&PF.user_id===CLOUD.myId())openHandle(true);};
 function pplRows(list){
   if(!list.length)return `<p class="none">${{search:$('pplQ').value.trim()?'그런 이름이 없어요':'친구 이름을 적어 보세요',followers:'아직 팔로워가 없어요',following:'아직 팔로우한 사람이 없어요',requests:'새 팔로우 요청이 없어요'}[pplMode]}</p>`;
   const me=CLOUD.myId();
-  return list.map(p=>`<div class="pp"><button class="pp-who" type="button" data-pid="${esc(p.user_id)}"><img src="${stageImg(pfPic(p))}" alt=""><span><b>${esc(p.name)}</b><small>${p.handle?'@'+esc(p.handle):esc(EVO[pfStage(p.stage)].n)}</small></span></button>${
+  return list.map(p=>`<div class="pp"><button class="pp-who" type="button" data-pid="${esc(p.user_id)}">${picHTML(p)}<span><b>${esc(p.name)}</b><small>${p.handle?'@'+esc(p.handle):esc(EVO[pfStage(p.stage)].n)}</small></span></button>${
     p.user_id===me?'<small class="pp-me">나</small>':
     pplMode==='requests'?(p.done?`<small class="pp-me">${p.done}</small>`:`<button class="btn" type="button" data-acc="${esc(p.user_id)}">수락</button><button class="btn ghost" type="button" data-dec="${esc(p.user_id)}">삭제</button>`):
     folBtn(p.user_id,p.state)}</div>`).join('');
 }
-function showPpl(list){PPL=list||[];$('pplList').innerHTML=pplRows(PPL);}
+function showPpl(list){PPL=list||[];$('pplList').innerHTML=pplRows(PPL);paintPics($('pplList'));}
 function markPeople(id,state){const p=PPL.find(x=>x.user_id===id);if(p){p.state=state;showPpl(PPL);}}
 async function openPeople(mode,who){
   closeMenu();pplMode=mode;pplWho=who||null;const seq=++pplSeq;
