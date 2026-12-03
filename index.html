@@ -420,6 +420,21 @@ button{cursor:pointer}
 .story-nav{display:flex;gap:10px}
 .story-nav .btn{flex:1;min-height:50px}
 .story-nav .btn.ghost{flex:0 0 96px}
+/* 이스터에그: 개발자 몬스터 사 주기 */
+.tip-modal{justify-items:center;text-align:center}
+.tip-modal .tip-art{position:relative;width:210px;margin:-4px 0 -6px}
+.tip-modal .tip-art img{width:100%;height:auto;display:block}
+.tip-modal .tip-can{position:absolute;width:58px;right:-14px;top:-6px;transform:rotate(14deg);transform-origin:50% 90%;animation:canwig 1.6s ease-in-out infinite}
+.tip-modal .zap{position:absolute;font-size:22px;color:#E9B10F;font-weight:700;animation:zap 1.2s ease-in-out infinite}
+.tip-modal .zap.z1{left:6px;top:20px}.tip-modal .zap.z2{right:56px;top:-8px;animation-delay:.5s}
+@keyframes canwig{0%,100%{transform:rotate(14deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+@keyframes zap{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.tip-modal .secret{font-size:15px;color:#fff;background:var(--red);border-radius:999px;padding:0 10px;transform:rotate(-3deg)}
+.tip-modal p{font-size:19px;color:var(--ink);line-height:1.45}
+.tip-modal .tnote{font-size:15px;color:var(--muted)}
+.tip-modal .fbtns{display:flex;gap:10px;width:100%}
+.tip-modal .fbtns .btn{min-height:48px}
+@media (prefers-reduced-motion: reduce){.tip-modal .tip-can,.tip-modal .zap{animation:none}}
 /* modal, toast */
 .overlay{position:fixed;inset:0;background:rgba(30,25,45,.5);display:grid;place-items:center;z-index:40;padding:20px;overflow-y:auto}
 .modal{background:var(--sheet);border:2px solid var(--pen);max-width:420px;width:100%;padding:22px 22px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;position:relative;box-shadow:6px 8px 0 rgba(62,91,169,.25)}
@@ -920,6 +935,16 @@ button{cursor:pointer}
     <p class="pmsg" id="pushMsg" aria-live="polite"></p>
     <div class="fbtns" style="display:flex;gap:10px;width:100%"><button class="btn ghost" id="pushClose" type="button" style="flex:0 0 96px">닫기</button><button class="btn" id="pushToggle" type="button" style="flex:1">알림 켜기</button></div>
     <button class="ptest" id="pushTest" type="button" hidden>시험으로 하나 받아 보기</button>
+  </div>
+</div>
+<div class="overlay" id="tipOverlay" hidden>
+  <div class="modal tip-modal" role="dialog" aria-modal="true" aria-labelledby="tipTitle">
+    <span class="secret">비밀 발견!</span>
+    <h2 id="tipTitle">개발자에게 몬스터 사 주기</h2>
+    <div class="tip-art"><img src="podong_wave.webp" width="360" height="300" alt="에너지 드링크 캔을 든 포동이"><svg class="tip-can" viewBox="0 0 60 110" aria-hidden="true"><defs><filter id="crayon"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter></defs><g filter="url(#crayon)" stroke="#2B2A33" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14 Q30 6 50 14 L52 22 L52 94 Q30 104 8 94 L8 22 Z" fill="#2E8B57"/><path d="M8 22 Q30 30 52 22" fill="none"/><path d="M8 88 Q30 96 52 88" fill="none"/><ellipse cx="30" cy="14" rx="20" ry="5.5" fill="#C9CBD3"/><path d="M26 12 h9" stroke-width="3"/><path d="M33 34 L22 58 H31 L26 80 L40 52 H31 L37 34 Z" fill="#F6D24A"/><path d="M14 30 L14 84" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none"/></g></svg><span class="zap z1">⚡</span><span class="zap z2">⚡</span></div>
+    <p>포동이를 만든 개발자 소민이는<br>에너지 드링크 한 캔이면 밤새 코딩해요.<br>한 캔 사 주면 포동이가 더 귀여워질지도?</p>
+    <div class="fbtns"><button class="btn ghost" id="tipClose" type="button" style="flex:0 0 96px">다음에</button><button class="btn" id="tipGo" type="button" style="flex:1">⚡ 한 캔 사 주기</button></div>
+    <div class="tnote">안 사 줘도 괜찮아요. 찾아 준 것만으로 고마워요!</div>
   </div>
 </div>
 <div class="overlay" id="focusOverlay" hidden>
@@ -1877,6 +1902,17 @@ function renderPush(){
   if(Notification.permission==='denied')pushMsg('알림이 막혀 있어요. 휴대폰 설정 → 앱 → 크롬(또는 한알한알) → 알림을 켜 주세요',true);
   else pushMsg(on?hourTxt(pushHour)+'에 오늘 포도알을 확인할게!':'');
 }
+// 이스터에그: 포동이를 빠르게 7번 누르면 '개발자 몬스터 사 주기'가 나와요.
+const TIP_URL=''; // 소민 송금 링크 (토스/카카오페이 등)
+let tipTaps=[];
+$('buddy').addEventListener('click',()=>{const now=Date.now();tipTaps=tipTaps.filter(t=>now-t<2500);tipTaps.push(now);
+  const bud=$('buddy');bud.classList.remove('hop');void bud.offsetWidth;if(!reduce)bud.classList.add('hop');
+  if(tipTaps.length>=7){tipTaps=[];openTip();}});
+function openTip(){$('tipOverlay').hidden=false;sound('harvest');$('tipGo').focus({focusVisible:false});}
+$('tipClose').onclick=()=>{$('tipOverlay').hidden=true;};
+$('tipOverlay').addEventListener('click',e=>{if(e.target===$('tipOverlay'))$('tipClose').click();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tipOverlay').hidden)$('tipClose').click();});
+$('tipGo').onclick=()=>{if(!TIP_URL){toast('송금 링크를 준비하고 있어요. 마음만 받을게요!');return;}window.open(TIP_URL,'_blank','noopener');$('tipOverlay').hidden=true;toast('고마워요! 포동이가 대신 꾸벅 ⚡');};
 function openPush(){renderPush();$('pushOverlay').hidden=false;$('pushClose').focus({focusVisible:false});}
 $('pushBtn').onclick=openPush;
 $('pushClose').onclick=()=>{$('pushOverlay').hidden=true;$('menuBtn').focus();};
